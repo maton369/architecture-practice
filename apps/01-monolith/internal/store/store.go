@@ -1,4 +1,4 @@
-// Package store owns the single SQLite database. It does not import HTTP or business services.
+// Package store は単一のSQLiteデータベースを管理し、HTTPや業務Serviceには依存しない。
 package store
 
 import (
@@ -16,15 +16,19 @@ import (
 )
 
 var (
-	ErrNotFound    = errors.New("resource not found")
+	// ErrNotFound は、指定されたデータが存在しないか、所有者条件に一致しない場合に返す。
+	ErrNotFound = errors.New("resource not found")
+	// ErrUnavailable は、書籍がすでに貸出中である場合に返す。
 	ErrUnavailable = errors.New("book already borrowed")
 )
 
 //go:embed migrations/0001_library.sql
 var migration string
 
+// Store はSQLiteへの接続と、呼び出し元が指定するトランザクション境界を管理する。
 type Store struct{ db *sql.DB }
 
+// Book は蔵書情報と、現在の貸出状態を表す。
 type Book struct {
 	ID         int64
 	Title      string
@@ -33,6 +37,7 @@ type Book struct {
 	MyLoanID   string
 }
 
+// Loan は会員に紐づく貸出と返却状態を表す。
 type Loan struct {
 	ID         string
 	BookID     int64
@@ -41,8 +46,8 @@ type Loan struct {
 	ReturnedAt string
 }
 
-// Open uses immediate write transactions and a finite busy timeout. All connections
-// receive FK enforcement; the partial unique index also protects other processes.
+// Open はSQLiteストアを開き、外部キー制約と有限のbusy timeoutを有効にする。
+// 即時書き込みトランザクションと部分一意indexにより、別接続からの重複貸出も防ぐ。
 func Open(ctx context.Context, path string) (*Store, error) {
 	absolute, err := filepath.Abs(path)
 	if err != nil {
@@ -71,8 +76,13 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	return database, nil
 }
 
-func (s *Store) Close() error                               { return s.db.Close() }
-func (s *Store) Ping(ctx context.Context) error             { return s.db.PingContext(ctx) }
+// Close はSQLite接続を閉じる。
+func (s *Store) Close() error { return s.db.Close() }
+
+// Ping はデータベース接続が応答するか確認する。
+func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
+
+// Begin はSQLiteの即時書き込みトランザクションを開始する。
 func (s *Store) Begin(ctx context.Context) (*sql.Tx, error) { return s.db.BeginTx(ctx, nil) }
 
 func (s *Store) migrate(ctx context.Context) error {
@@ -99,6 +109,8 @@ func (s *Store) migrate(ctx context.Context) error {
 	return tx.Commit()
 }
 
+// Books は蔵書一覧を返し、貸出情報には指定会員本人の記録だけを含める。
+// 取得件数は最大100件に制限する。
 func (s *Store) Books(ctx context.Context, memberID string) ([]Book, error) {
 	rows, err := s.db.QueryContext(ctx, bookSelect+" ORDER BY b.id LIMIT 100", memberID)
 	if err != nil {
@@ -119,8 +131,8 @@ func (s *Store) Books(ctx context.Context, memberID string) ([]Book, error) {
 	return books, nil
 }
 
-// InsertLoan joins existence validation and insertion in the caller's transaction.
-// A conflicting active loan returns ErrUnavailable without overwriting its owner.
+// InsertLoan は書籍の存在確認と貸出登録を呼び出し元のトランザクション内で行う。
+// すでに有効な貸出があれば所有者を上書きせずErrUnavailableを返す。
 func (s *Store) InsertLoan(ctx context.Context, tx *sql.Tx, loan Loan, memberID string) error {
 	var title string
 	err := tx.QueryRowContext(ctx, "SELECT title FROM books WHERE id=?", loan.BookID).Scan(&title)
@@ -157,18 +169,19 @@ func scanLoan(row *sql.Row) (Loan, error) {
 	return loan, nil
 }
 
+// Loan は指定会員が所有する貸出を取得する。他の会員の記録はErrNotFoundとして扱う。
 func (s *Store) Loan(ctx context.Context, loanID, memberID string) (Loan, error) {
 	return scanLoan(s.db.QueryRowContext(ctx, loanSelect, loanID, memberID))
 }
 
-// ReturnRequest scopes the mutation to one owner and supplies a canonical UTC time.
+// ReturnRequest は返却対象の所有者と正規化済みUTC時刻をまとめる。
 type ReturnRequest struct {
 	LoanID     string
 	MemberID   string
 	ReturnedAt string
 }
 
-// ReturnLoan preserves the original return time and scopes the update by owner.
+// ReturnLoan は指定会員の貸出だけを返却し、既存の返却時刻を保持する。
 func (s *Store) ReturnLoan(ctx context.Context, tx *sql.Tx, request ReturnRequest) (Loan, error) {
 	result, err := tx.ExecContext(ctx, "UPDATE loans SET returned_at=COALESCE(returned_at,?) WHERE id=? AND member_id=?", request.ReturnedAt, request.LoanID, request.MemberID)
 	if err != nil {
@@ -184,6 +197,7 @@ func (s *Store) ReturnLoan(ctx context.Context, tx *sql.Tx, request ReturnReques
 	return scanLoan(tx.QueryRowContext(ctx, loanSelect, request.LoanID, request.MemberID))
 }
 
+// Counts は蔵書総数と、返却されていない貸出数を返す。
 func (s *Store) Counts(ctx context.Context) (int, int, error) {
 	var books, active int
 	err := s.db.QueryRowContext(ctx, "SELECT (SELECT COUNT(*) FROM books),(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL)").Scan(&books, &active)

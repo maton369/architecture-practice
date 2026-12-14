@@ -18,13 +18,31 @@
 | 対象 | 設定と実行 |
 | --- | --- |
 | Goの型・API・誤用 | `go vet ./...`と[.golangci.yml](../apps/01-monolith/.golangci.yml)。標準ルール＋bodyclose/errorlint/noctx/modernize |
-| Goの可読性 | funlen: 60行/40文、nestif: 4以上、gocyclo: 10以上、gocognit: 15以上を検出。reviveで早期return・error flow・真偽値引数・引数4個上限・命名を検査。テストも対象 |
+| Goの可読性 | funlen: 60行/40文、nestif: 4以上、gocyclo: 10以上、gocognit: 15以上を検出。reviveで早期return・error flow・真偽値引数・引数4個上限・命名・公開宣言コメントを検査。テストも対象 |
 | 整形・import | gofmt/goimportsの差分を拒否。HTML/CSSは[Prettier設定](../tools/formatting/prettier.json)とGo template pluginで検査 |
 | 再現性・秘密 | `go mod tidy -diff`、gitleaks、固定版とchecksum。整形用npm依存は[package-lock.json](../tools/formatting/package-lock.json)で固定し、`npm ci --ignore-scripts`で取得 |
 | Tier metadata | [check_quality_tier.py](../apps/01-monolith/scripts/check_quality_tier.py)でAGENTS/CLAUDEのTier・override・stack一致を確認し、skillの補助検査を実行 |
-| Python・計画 | [ruff.toml](../ruff.toml)、rootの単体テスト、[check_plan.py](../scripts/check_plan.py)で整形・lint・構造・参照を検査 |
+| Python・計画 | [ruff.toml](../ruff.toml)、rootの単体テスト、[check_plan.py](../scripts/check_plan.py)で整形・lint・構造・参照を検査。RuffはGoogle conventionと公開module/class/function/methodのdocstring欠落、選択したsection形式を確認 |
 
 readable-codeの関数50行は分割の目安であり、Go設定は空白を含む行数60・文数40を上限に採用する。閾値以内でも責務が複数ならレビューで分割する。TypeScript/Reactの実行コードはないため、ESLintやtscは導入しない。Node/npmはHTML/CSS整形だけの開発用依存で、アプリ・runtime imageには含めない。
+
+## Python docstrings と Go doc comments
+
+Pythonの公開module・class・function・methodにはGoogle Python Style Guideに沿ったdocstringを書く。三重ダブルクォートで短い要約から始め、必要な説明を続ける。`Args`, `Returns`, `Yields`, `Raises`は説明が必要な場合だけ記し、型注釈と重複する型情報や空の節は書かない。module docstringはimportより前に置く。節見出しはGoogle形式の英語表記、説明文は日本語を標準とする。
+
+Goの公開宣言にはGoのdoc comment慣習を使い、宣言名から始めて動作・返却値などの契約を正確な文で説明する。Pythonの`Args`/`Returns`見出しは持ち込まない。ファイル概要はimportの後・最初の宣言の前に複数行の`/* ... */`コメントとして置き、公開宣言のコメントとは分ける。
+
+公開moduleや宣言のdocstring/commentはlintが検出できる範囲で機械検査する。privateな関数すべてに文書を要求しない。コメントの正確さ、設計理由、重要なprivate契約の有用性はlintで証明できないため、人のレビューで確認し、機械検査の合格と意味品質の確認を別々に記録する。
+
+出典:
+
+- Google Python Style Guide, Comments and Docstrings: https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings
+- Google Go Style Guide, Commentary: https://google.github.io/styleguide/go/guide
+- Go Documentation Comments: https://go.dev/doc/comment
+- Ruff Rules (pydocstyle): https://docs.astral.sh/ruff/rules/
+- Qiita, flcn-x,「[Python] docstringのスタイルと書き方」(2021-01-30): https://qiita.com/flcn-x/items/393c6f1f1e1e5abec906
+
+Qiita記事はPython向けの古い解説として参照し、現行の形式はGoogleと各言語の公式資料を優先する。記事の日本語記載に関する注記は、既存の日本語コメント方針と一致しないため採用しない。
 
 ## 今回の修正と判定範囲
 

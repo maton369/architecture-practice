@@ -10,12 +10,13 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
-// BookInput contains only editable catalogue fields, never ownership or loan state.
+// BookInput は、所有者や貸出状態を含まず、編集できる蔵書項目だけを表す。
 type BookInput struct {
 	Title  string
 	Author string
 }
 
+// BookUpdate は、更新対象の書籍IDと変更可能な蔵書項目をまとめる。
 type BookUpdate struct {
 	ID int64
 	BookInput
@@ -51,7 +52,7 @@ func validBookField(value string, maximum int) bool {
 	return true
 }
 
-// Book exposes shared catalogue metadata; any loan link is scoped to the actor.
+// Book は共有の蔵書情報を返し、貸出情報があればactor本人の分だけを含める。
 func (s *Service) Book(ctx context.Context, id int64, actor Actor) (store.Book, error) {
 	if id <= 0 {
 		return store.Book{}, ErrInvalid
@@ -59,8 +60,7 @@ func (s *Service) Book(ctx context.Context, id int64, actor Actor) (store.Book, 
 	return s.store.Book(ctx, id, actor.MemberID)
 }
 
-// CreateBook validates before opening a transaction. For example, surrounding
-// spaces are removed from a title; invalid input never writes a row.
+// CreateBook は入力を検証してから書籍を登録する。前後の空白は除去し、不正な入力ではDBを変更しない。
 func (s *Service) CreateBook(ctx context.Context, input BookInput, actor Actor) (store.Book, error) {
 	if err := requireCataloguer(actor); err != nil {
 		return store.Book{}, err
@@ -84,8 +84,8 @@ func (s *Service) CreateBook(ctx context.Context, input BookInput, actor Actor) 
 	return book, nil
 }
 
-// UpdateBook changes title/author atomically without replacing identity or loans.
-// Concurrent metadata edits use the last committed write; no edit history is kept.
+// UpdateBook は書籍IDと貸出履歴を保ったままタイトルと著者を更新する。
+// 同時編集は最後にcommitされた値を採用し、編集履歴は保存しない。
 func (s *Service) UpdateBook(ctx context.Context, request BookUpdate, actor Actor) (store.Book, error) {
 	if err := requireCataloguer(actor); err != nil {
 		return store.Book{}, err
@@ -112,8 +112,8 @@ func (s *Service) UpdateBook(ctx context.Context, request BookUpdate, actor Acto
 	return s.store.Book(ctx, book.ID, actor.MemberID)
 }
 
-// DeleteBook permits only never-borrowed books. The same immediate transaction
-// covers the history condition and deletion, so another connection cannot interleave a loan.
+// DeleteBook は貸出履歴のない書籍だけを削除する。
+// 履歴確認と削除を同じ即時トランザクション内で行い、別接続から貸出が割り込むのを防ぐ。
 func (s *Service) DeleteBook(ctx context.Context, id int64, actor Actor) error {
 	if err := requireCataloguer(actor); err != nil {
 		return err

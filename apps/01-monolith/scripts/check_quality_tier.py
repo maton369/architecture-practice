@@ -1,4 +1,4 @@
-"""Resolve the installed quality-tier checker without hardcoding a personal home path."""
+"""ユーザーのホームに依存せず、Tier 1の補助検査を実行する。"""
 
 import os
 import subprocess
@@ -6,6 +6,14 @@ from pathlib import Path
 
 
 def metadata(path):
+    """規約ファイルから品質Tierに関するmetadataを読み取る。
+
+    Args:
+        path: 読み取るCLAUDE.mdまたはAGENTS.md。
+
+    Returns:
+        品質Tierに関するキーと値の辞書。
+    """
     return {
         key: value.strip()
         for line in path.read_text().splitlines()
@@ -20,6 +28,7 @@ if metadata(Path("CLAUDE.md")) != metadata(Path("AGENTS.md")):
 
 
 paths = [
+    Path(__file__).resolve().parents[3] / "scripts/check_tier.py",
     Path.home() / ".agents/skills/quality-tier/scripts/check_tier.py",
     Path.home() / ".codex/skills/quality-tier/scripts/check_tier.py",
     Path.home() / ".claude/skills/quality-tier/scripts/check_tier.py",

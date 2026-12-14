@@ -1,0 +1,45 @@
+# Implementation Plan
+
+- [x] 1. Establish repository doc-comment standards and contributor guidance
+  - Update `docs/CODING_STANDARDS.md` with the verified Python Google-style and Go doc-comment rules, Japanese-language convention, source references, and the boundary between lint and human review.
+  - Add concise links and summaries to the root `AGENTS.md` and the 01 monolith `AGENTS.md` and `CLAUDE.md`; avoid duplicating the full reference.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.3_
+- [x] 2. Extend the local shared Skills without disturbing existing edits
+  - Update `readable-code` and `human-maintainability` with the language-specific rules, selective documentation coverage, Japanese-language convention, and limits of automated semantic checks.
+  - Inspect and preserve the pre-existing edits in the shared Skills repository; do not stage or create a separate PR for that repository.
+  - _Requirements: 2.2, 2.5_
+- [x] 3. Enforce Go documentation and add justified comments
+  - Run the existing Go checks before changes to establish current failures.
+  - Enable and verify `revive` exported-comment enforcement; document exported declarations that need comments without adding boilerplate to private functions.
+  - Add or revise only useful Go comments in `apps/01-monolith/internal/web/books.go` and other declarations revealed by the check.
+  - Run `make -C apps/01-monolith check` and review comment accuracy and rationale.
+  - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.4, 3.3, 3.4, 3.5_
+- [x] 4. Add Tier 1 Q10 and enforce Python docstrings
+  - Add Q10 to `docs/QUALITY_TIER1.md`, keeping CI/CD itself outside the Tier 1 requirements.
+  - Configure Ruff for Google docstring conventions and missing public documentation checks; keep exceptions narrow and justified.
+  - Run the relevant Python checks before and after the configuration change, then add or revise only docstrings needed to satisfy Q10.
+  - Review module docstring placement, section applicability, annotation redundancy, comment accuracy, and useful private contracts.
+  - _Requirements: 1.1, 1.2, 1.4, 1.5, 3.1, 3.2, 3.4, 3.5, 3.6_
+- [x] 5. Make the Tier 1 checker available without private Skills access
+  - Add the checker snapshot from `maton369/claude-skills` commit `6309fe3a984f7dee46fb8ba7604e67a80875521a` to the repository and record its provenance.
+  - Update the 01 wrapper to prefer the repository-local checker while preserving an explicit `QUALITY_TIER_CHECKER` override.
+  - Verify the check succeeds without the user-local Skills path and that a missing repository checker remains an error.
+  - _Requirements: 3.4, 4.1, 4.6, 4.7_
+- [x] 6. Add the CI workflow and document the decision
+  - Add `docs/adr/0006-github-actions-ci.md` describing the alternatives, the requested GitHub Actions choice, and why deployment is excluded.
+  - Add `.github/workflows/ci.yml` for root checks and 01 `make check` on pull requests and pushes to `main`.
+  - Pin official actions to verified immutable commit SHAs; configure explicit tool versions, read-only permissions, bounded timeouts, concurrency cancellation, and non-persistent checkout credentials.
+  - Add the PR-only no-op placeholder after successful checks; verify it performs no checkout, network access, credential use, or mutation.
+  - Validate the workflow with `actionlint` and inspect its triggers, permissions, action references, and failure gating.
+  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
+- [ ] 7. Prepare the reusable GPT CI/CD investigation prompt
+  - Include the prompt in the PR description and final response rather than adding an unrelated documentation file.
+  - Require evidence-based findings, file/line citations, official-source references, separation of verified facts from recommendations, and explicit limits.
+  - State that deployment, AWS resources, and AWS credentials are out of scope.
+  - _Requirements: 6.1, 6.2, 6.3, 6.4_
+- [ ] 8. Validate the approved scope and verify the hosted pull request
+  - Work from a clean worktree based on `origin/main`; preserve all existing uncommitted changes in the current repository and shared Skills repository.
+  - Run the root plan/document checks, Python tests/lint/format checks, 01 `make check`, Kiro spec check, and workflow lint; report out-of-scope deployment/AWS checks as not run.
+  - Create a feature branch, commit only the approved repository changes, push it, and open a PR against the default branch.
+  - Verify the expected GitHub Actions checks and report their actual status; do not claim success for queued, cancelled, or failed runs.
+  - _Requirements: 5.1, 5.2, 5.3, 5.4_

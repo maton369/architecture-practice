@@ -1,4 +1,4 @@
-"""Download only pinned Go check binaries into the repository cache, verifying release checksums."""
+"""固定版のGo検査binaryだけをchecksum検証後にrepository cacheへ配置する。"""
 
 import hashlib
 import io
@@ -16,6 +16,12 @@ TOOLS = [
 
 
 def install_binary(path, payload):
+    """検証済みbinaryを一時file経由で配置し、完了後に置き換える。
+
+    Args:
+        path: binaryの配置先。
+        payload: checksum検証済みのbinary bytes。
+    """
     # Replacing the inode also avoids stale executable mappings after a reinstall
     # on macOS; the existing tool remains intact until the new file is complete.
     with tempfile.NamedTemporaryFile(
@@ -32,6 +38,11 @@ def install_binary(path, payload):
 
 
 def main():
+    """対応するOS/architectureの固定版検査toolを取得してchecksum検証する。
+
+    Raises:
+        SystemExit: 対応外platformまたはchecksum不一致の場合。
+    """
     system = platform.system().lower()
     architecture = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64"}.get(
         platform.machine()

@@ -7,6 +7,7 @@ import (
 	"fmt"
 )
 
+// ErrBookReferenced は、貸出履歴がある書籍を削除できない場合に返す。
 var ErrBookReferenced = errors.New("book has loan history")
 
 const bookSelect = `SELECT b.id,b.title,b.author,
@@ -14,6 +15,7 @@ const bookSelect = `SELECT b.id,b.title,b.author,
  COALESCE((SELECT l.id FROM loans l WHERE l.book_id=b.id AND l.returned_at IS NULL AND l.member_id=?),'')
  FROM books b`
 
+// Book は書籍の公開情報と、指定会員本人の貸出状態を取得する。
 func (s *Store) Book(ctx context.Context, id int64, memberID string) (Book, error) {
 	var book Book
 	err := s.db.QueryRowContext(ctx, bookSelect+" WHERE b.id=?", memberID, id).
@@ -27,6 +29,7 @@ func (s *Store) Book(ctx context.Context, id int64, memberID string) (Book, erro
 	return book, nil
 }
 
+// InsertBook は呼び出し元のトランザクション内で蔵書を追加し、新しいIDを返す。
 func (s *Store) InsertBook(ctx context.Context, tx *sql.Tx, book Book) (int64, error) {
 	var id int64
 	if err := tx.QueryRowContext(ctx, "INSERT INTO books(title,author) VALUES(?,?) RETURNING id", book.Title, book.Author).Scan(&id); err != nil {
@@ -35,6 +38,7 @@ func (s *Store) InsertBook(ctx context.Context, tx *sql.Tx, book Book) (int64, e
 	return id, nil
 }
 
+// UpdateBook は呼び出し元のトランザクション内でタイトルと著者を更新する。
 func (s *Store) UpdateBook(ctx context.Context, tx *sql.Tx, book Book) error {
 	var id int64
 	err := tx.QueryRowContext(ctx, "UPDATE books SET title=?,author=? WHERE id=? RETURNING id", book.Title, book.Author, book.ID).Scan(&id)
@@ -47,8 +51,7 @@ func (s *Store) UpdateBook(ctx context.Context, tx *sql.Tx, book Book) error {
 	return nil
 }
 
-// DeleteBook does not cascade loans. A returned loan is history too; both it and
-// an active loan block the conditional DELETE within the caller's transaction.
+// DeleteBook は貸出履歴を連鎖削除しない。返却済みを含む履歴があれば呼び出し元のトランザクション内で削除を拒否する。
 func (s *Store) DeleteBook(ctx context.Context, tx *sql.Tx, id int64) error {
 	var deletedID int64
 	err := tx.QueryRowContext(ctx, `DELETE FROM books WHERE id=?

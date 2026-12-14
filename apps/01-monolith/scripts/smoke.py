@@ -1,4 +1,4 @@
-"""Exercise the real HTTP forms without a browser or external network access."""
+"""browserや外部networkを使わず、実HTTP formの主要導線を検証する。"""
 
 import http.cookiejar
 import re
@@ -10,13 +10,25 @@ BASE = "http://127.0.0.1:18001"
 
 
 class Browser:
+    """cookieとCSRF tokenを保持してlocal HTTP requestを送るclient。"""
+
     def __init__(self):
+        """cookie jar付きのHTTP openerを作成する。"""
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
         )
         self.csrf = ""
 
     def request(self, path="/", form=None):
+        """local serverへrequestを送り、応答と遷移先を返す。
+
+        Args:
+            path: requestするpath。
+            form: POSTするform値。省略時はGET requestになる。
+
+        Returns:
+            HTTP status、HTML本文、応答URLのpath。
+        """
         body = None if form is None else urllib.parse.urlencode(form).encode()
         request = urllib.request.Request(BASE + path, data=body)
         try:
@@ -31,6 +43,14 @@ class Browser:
             return response.status, html, urllib.parse.urlsplit(response.url).path
 
     def choose(self, member):
+        """指定した合成会員をsessionへ選択する。
+
+        Args:
+            member: fixtureに定義された会員名。
+
+        Raises:
+            SystemExit: 会員選択requestが成功しない場合。
+        """
         self.request()
         status, _, _ = self.request("/session", {"csrf": self.csrf, "member": member})
         if status != 200:
@@ -38,11 +58,26 @@ class Browser:
 
 
 def require(condition, message):
+    """条件が偽なら理由を示してsmoke checkを停止する。
+
+    Args:
+        condition: 成立している必要がある条件。
+        message: 条件に違反したときのエラー内容。
+
+    Raises:
+        SystemExit: 条件が偽の場合。
+    """
     if not condition:
         raise SystemExit(message)
 
 
 def check_book_crud(alice, bob):
+    """書籍CRUDと閲覧のみ会員の更新拒否をHTTP経由で確かめる。
+
+    Args:
+        alice: 書籍作成・削除を行う会員client。
+        bob: 書籍更新を行う会員client。
+    """
     status, html, path = alice.request(
         "/books",
         {"csrf": alice.csrf, "title": "CRUD確認用の架空本", "author": "架空 著者"},
@@ -69,6 +104,7 @@ def check_book_crud(alice, bob):
 
 
 def main():
+    """貸出、返却、所有者分離、書籍CRUDのsmoke checkを実行する。"""
     alice, bob = Browser(), Browser()
     alice.choose("alice")
     bob.choose("bob")

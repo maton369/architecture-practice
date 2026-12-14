@@ -1,7 +1,7 @@
-"""Check learning documents and Terraform boundaries using only the standard library.
+"""学習資料とTerraform構造を標準ライブラリだけで検査する。
 
-This is a structural check, not a Terraform parser or provider schema validator.
-It never executes Terraform, shell commands, downloads, or AWS requests.
+Terraform構文解析やprovider schema検証ではなく、構造だけを確認する。
+Terraform、shell command、download、AWS requestは実行しない。
 """
 
 import json
@@ -14,12 +14,28 @@ TF = ROOT / "infra/terraform"
 
 
 def require(condition, message):
+    """条件を検査し、満たされない場合は理由を示して失敗する。
+
+    Args:
+        condition: 成立している必要がある条件。
+        message: 条件に違反したときに示す理由。
+
+    Raises:
+        ValueError: 条件が偽の場合。
+    """
     if not condition:
         raise ValueError(message)
 
 
 def tokens(text):
-    """Ignore comments/quoted strings while tracking HCL delimiters."""
+    """HCLのコメントと文字列を除外して構造tokenを列挙する。
+
+    Args:
+        text: tokenを抽出するHCLテキスト。
+
+    Yields:
+        token文字列と、元テキスト内の開始位置。
+    """
     pattern = r'"(?:\\.|[^"\\])*"|//[^\n]*|\#[^\n]*|/\*.*?\*/|[{}\[\]()]'
     for match in re.finditer(pattern, text, re.S):
         token = match.group()
@@ -28,6 +44,14 @@ def tokens(text):
 
 
 def balanced(text):
+    """HCLテキスト内の括弧が正しく対応していることを確認する。
+
+    Args:
+        text: 検査するHCLテキスト。
+
+    Raises:
+        ValueError: 開き括弧と閉じ括弧が対応しない場合。
+    """
     stack = []
     matching = {"}": "{", "]": "[", ")": "("}
     for token, _ in tokens(text):
@@ -42,6 +66,15 @@ def balanced(text):
 
 
 def resource_blocks(text, resource_type):
+    """指定した型のHCL resource blockを抽出する。
+
+    Args:
+        text: resource定義を含むHCLテキスト。
+        resource_type: 抽出するresource型。
+
+    Returns:
+        resource blockの文字列一覧。
+    """
     blocks = []
     pattern = rf'resource\s+"{re.escape(resource_type)}"\s+"[^"]+"\s*\{{'
     for match in re.finditer(pattern, text):
@@ -59,12 +92,30 @@ def resource_blocks(text, resource_type):
 
 
 def has_assignment(text, name, value):
+    """HCLテキストに指定値のassignmentがあるか判定する。
+
+    Args:
+        text: 検査するHCLテキスト。
+        name: assignmentの属性名。
+        value: 属性に要求する値。
+
+    Returns:
+        指定したassignmentが存在する場合はTrue。
+    """
     return bool(
         re.search(rf"\b{re.escape(name)}\s*=\s*{re.escape(value)}(?:\s|$)", text)
     )
 
 
 def check_host_security(text):
+    """EC2 host moduleのネットワーク、metadata、disk制約を検査する。
+
+    Args:
+        text: host moduleのHCLテキスト。
+
+    Raises:
+        ValueError: hostのセキュリティ要件に違反する場合。
+    """
     balanced(text)
     ingress = resource_blocks(text, "aws_vpc_security_group_ingress_rule")
     require(len(ingress) == 1, "Use one explicit SG-based ingress edge definition")
@@ -100,6 +151,14 @@ def check_host_security(text):
 
 
 def check_image_security(text):
+    """Lambda image moduleの公開範囲と資源上限を検査する。
+
+    Args:
+        text: image moduleのHCLテキスト。
+
+    Raises:
+        ValueError: image moduleの制約に違反する場合。
+    """
     balanced(text)
     bucket = resource_blocks(text, "aws_s3_bucket")
     require(
@@ -129,6 +188,14 @@ def check_image_security(text):
 
 
 def check_documents():
+    """学習計画の構成、必須資料、Markdown参照を検査する。
+
+    Returns:
+        Markdown文書数とarchitecture plan数。
+
+    Raises:
+        ValueError: 文書構造や参照が要件に合わない場合。
+    """
     plans = sorted((DOCS / "architectures").glob("*.md"))
     require(len(plans) == 25, "Expected all 25 architecture plans")
     expected = {
@@ -189,6 +256,14 @@ def check_documents():
 
 
 def check_topologies():
+    """JSONのhost topologyとTerraform/AWS図の対応を検査する。
+
+    Returns:
+        検査したhost topology数。
+
+    Raises:
+        ValueError: node、edge、図、Terraform間に不整合がある場合。
+    """
     topologies = json.loads((DOCS / "aws-topology.json").read_text())
     require(len(topologies) == 24, "Expected 24 host topologies plus the Lambda root")
     for topology in topologies:
@@ -265,6 +340,14 @@ def check_topologies():
 
 
 def check_terraform_structure():
+    """Terraform filesの構造とAWS利用制約を検査する。
+
+    Returns:
+        検査したHCLファイル数。
+
+    Raises:
+        ValueError: HCL構造またはインフラ制約に違反する場合。
+    """
     files = (
         list(TF.rglob("*.tf")) + list(TF.rglob("*.tftest.hcl")) + [TF / ".tflint.hcl"]
     )
@@ -298,6 +381,11 @@ def check_terraform_structure():
 
 
 def check_estimate():
+    """全教材の作業時間合計とLambda例の費用計算を検査する。
+
+    Raises:
+        ValueError: 計画値または計算結果が期待値と異なる場合。
+    """
     text = (DOCS / "PLAN.md").read_text()
     times = [(int(a), int(b)) for a, b in re.findall(r"\| (\d+)〜(\d+)h \|", text)]
     require(len(times) == 25, "Expected one effort estimate per lab")
@@ -319,6 +407,7 @@ def check_estimate():
 
 
 def main():
+    """学習計画の全構造検査を実行し、結果を標準出力へ出す。"""
     documents, plans = check_documents()
     topologies = check_topologies()
     hcl_files = check_terraform_structure()

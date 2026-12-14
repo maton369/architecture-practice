@@ -1,6 +1,6 @@
 # Tier 1の技術検証と未確認
 
-2026-12-14。本人だけ・合成データ・localhostの学習用MVP。品質目標はTier 1。[共通Q01〜Q09](https://github.com/maton369/architecture-practice/blob/main/docs/QUALITY_TIER1.md)を適用。技術実装・自動検証と、本人の理解/手動UI確認は別の判定。
+2026-12-14。本人だけ・合成データ・localhostの学習用MVP。品質目標はTier 1。[共通Q01〜Q10](https://github.com/maton369/architecture-practice/blob/main/docs/QUALITY_TIER1.md)を適用。技術実装・自動検証と、本人の理解/手動UI確認は別の判定。
 
 | 項目 | 実装・証拠 | 状態 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | Q07 | health、JSONエラーログ/request ID、実HTTPsmoke、checkpoint/rollback、DB失敗のHTTP500試験 | 合格。外部監視/通知は不要 |
 | Q08 | 破棄可能fixture。停止付きsnapshotとrestoreを実volume・実DBで確認。無関係SQLiteのrestore拒否と元DB維持 | 合格。同volume内snapshotは災害対策backupではない |
 | Q09 | README、構成preview、Code Tour、依存/通信/シーケンス、ADR、デバッグ、変更演習 | 文書作成・参照検査済み。本人の理解は未確認 |
+| Q10 | Python公開APIはGoogle形式、Go公開宣言はGo doc comment。Ruff/reviveで欠落と対応可能な形式を検査し、意味品質を人がレビュー | 合格。Ruffのdocstring検査、golangci-lintのrevive検査、変更対象コメントの意味レビュー済み |
 
 ## ASVS L1の適用
 

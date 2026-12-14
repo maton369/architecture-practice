@@ -7,6 +7,12 @@ import (
 	"architecture-practice/01-monolith/internal/library"
 )
 
+/*
+このファイルは書籍画面のHTTP境界を担う。
+フォーム値を入力型へ変換し、セッションのActorとともにlibrary Serviceへ渡して応答を組み立てる。
+編集権限と書籍の業務ルールはServiceに委ね、handlerごとに異なる認可判定を持たない。
+*/
+
 func bookID(r *http.Request) (int64, error) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {

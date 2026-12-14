@@ -20,6 +20,7 @@ linters:
         - name: argument-limit
           arguments: [4]
         - name: var-naming
+        - name: exported
 formatters:
   enable: [gofmt, goimports]
   settings:

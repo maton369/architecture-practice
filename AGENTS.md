@@ -14,6 +14,7 @@
 - 関心の分離、状態とロジックの分離、API/型/schemaの厳密な契約、可読性・保守性を重視する。
 - AIなしで人が理解・修正・デバッグできることを開発効率と同じ重さで扱う。
 - コメントには「なぜ」と契約を書く。コードの言い換えや未確認の設計意図は書かない。
+- PythonのdocstringsはGoogle形式、Goの公開宣言はGo doc comment形式とし、説明文は日本語を標準にする。書式と検査範囲は[コーディング規約](docs/CODING_STANDARDS.md)と[共通Tier 1基準Q10](docs/QUALITY_TIER1.md)を参照する。
 - 判断はADR/docsへ記録。重要な変更の報告には読む順番・判断理由・影響・不変条件・未検証事項を含める。
 - テスト・AIレビュー成功を人間の理解の証拠としない。readable-code、human-maintainability、quality-tierを適用する。
 

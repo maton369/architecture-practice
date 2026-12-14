@@ -1,4 +1,4 @@
-"""Serialize Compose lifecycle commands for one local learning product at a time."""
+"""Composeのライフサイクル操作を一度に一教材だけへ直列化する。"""
 
 import argparse
 import fcntl
@@ -13,6 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def ensure_single_product(slug, active):
+    """指定教材以外に稼働中の教材がないことを確認する。
+
+    Args:
+        slug: 操作対象の教材slug。
+        active: 現在稼働しているCompose project名の一覧。
+
+    Raises:
+        RuntimeError: 別の教材が稼働している場合。
+    """
     others = set(active) - {f"arch-{slug}"}
     if others:
         raise RuntimeError(
@@ -22,6 +31,17 @@ def ensure_single_product(slug, active):
 
 @contextmanager
 def exclusive_lock(path):
+    """指定ファイルの排他lockをcontextの終了まで保持する。
+
+    Args:
+        path: lock fileの保存先。
+
+    Yields:
+        排他lockを保持している間、呼び出し側へ制御を渡す。
+
+    Raises:
+        RuntimeError: 別の教材操作がすでにlockを保持している場合。
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as lock:
         try:
@@ -37,6 +57,14 @@ def exclusive_lock(path):
 
 
 def remove_generated(app):
+    """教材directory内の生成済みdataとbuild成果物を削除する。
+
+    Args:
+        app: 削除対象の教材directory。
+
+    Raises:
+        RuntimeError: 削除対象がsymlinkの場合。
+    """
     for name in [".data", ".build"]:
         directory = app / name
         if directory.is_symlink():
@@ -46,6 +74,11 @@ def remove_generated(app):
 
 
 def active_projects():
+    """稼働中のCompose projectから教材用projectだけを返す。
+
+    Returns:
+        `arch-`で始まる稼働中project名のsort済み一覧。
+    """
     # Inspect every Compose project, not just the requested product.
     result = subprocess.run(
         ["docker", "ps", "--format", '{{.Label "com.docker.compose.project"}}'],
@@ -60,6 +93,16 @@ def active_projects():
 
 
 def execute(action, slug):
+    """教材の検証済みCompose lifecycle操作を実行する。
+
+    Args:
+        action: 実行するlifecycle操作。
+        slug: 対象の教材slug。
+
+    Raises:
+        RuntimeError: 教材、稼働状態、操作の組み合わせが許可されない場合。
+        subprocess.SubprocessError: Docker commandが失敗した場合。
+    """
     if not re.fullmatch(r"[0-9]{2}-[a-z0-9-]+", slug):
         raise RuntimeError("Invalid learning-product slug")
     app = ROOT / "apps" / slug
@@ -156,6 +199,11 @@ def execute(action, slug):
 
 
 def main():
+    """CLI引数を検証し、教材操作の終了statusを返す。
+
+    Returns:
+        成功時は0、操作失敗時は1。
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action",

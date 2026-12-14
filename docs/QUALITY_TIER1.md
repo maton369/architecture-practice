@@ -27,6 +27,7 @@
 | Q07 | ローカルで故障を見つけ、元に戻せる | エラーログと、主要HTTP導線またはCLIのsmoke checkを1本用意。故障注入で失敗を検知し、直前の正常artifact/ソース状態へ戻す手順をREADMEに記載。外部エラー収集・スマホ通知は導入しない |
 | Q08 | データを失ってよい範囲と再生成方法を明示 | 全データは破棄可能な合成データ。seedによる再生成を確認。演習途中の保存が必要なDB/fileは停止付きexport/backup・restore手順をREADMEへ記載し、使用するなら復元確認。自動backup基盤は要求しない |
 | Q09 | 人が動かし、理解・修正できる資料を残す | README、軽量ADR、Code Tour、依存/通信図、debugging、exercise-log。入口→業務→保存/送信の経路を本人が説明し、指定変更をAIなしで実施。人間の理解は別途確認 |
+| Q10 | 公開APIのdocstrings/doc commentsを言語慣習に沿って記録し、機械検査と意味品質のレビューを分ける | PythonはGoogle形式の公開module/class/function/method docstrings、Goは識別子名から始まる公開宣言のGo doc comments。選択したlintで欠落・対応可能な形式を検査し、正確さ・理由・重要なprivate契約は人がレビュー |
 
 一括の高いカバレッジ目標、全画面E2E、監視基盤、CI/CD、Kubernetes、HA、SLO、クラウド配備はTier 1達成の必須条件にしない。必要なサービス分割、RLS、Saga補償、grid、図やCode Tourはアーキテクチャの学習要件であり、Tier 1を理由に削除しない。
 
@@ -42,6 +43,6 @@ ASVSの適用表では、非公開localhost HTTPと公開HTTPS、合成fixture�
 
 `make check`は言語別の型・lint・整形・主要テスト・禁止依存とsecret scanをまとめる。利用可能なquality-tierの `scripts/check_tier.py <app-dir> --tier 1` も補助検査として実行する。skillの設置場所は環境ごとに解決し、他PCに存在しない絶対パスをMakefileへ固定しない。補助検査は実動作・認可・人間の理解の代わりにならない。
 
-各アプリのexercise-logにはQ01〜Q09について「適用/対象外と理由、コマンドまたは手順、結果、証拠の場所、未達」を記録する。主要導線・テナント分離・静的検査に未達があればそのアプリは未完了とする。環境不足があれば残作業を明記し、達成済みとは報告しない。
+各アプリのexercise-logにはQ01〜Q10について「適用/対象外と理由、コマンドまたは手順、結果、証拠の場所、未達」を記録する。Q10はlint結果とコメントの意味品質レビューを分けて記録する。主要導線・テナント分離・静的検査に未達があればそのアプリは未完了とする。環境不足があれば残作業を明記し、達成済みとは報告しない。
 
 この基準追加時点の作業は計画と文書検査まで。その後01の実装指示により、01のコード・必要依存・検査・CLAUDE.mdを作成した。02以降とAWSは未実施。Terraformの未検証事項は[VALIDATION.md](VALIDATION.md)に残し、将来AWSへの移植完了を判定する際には別途解消する。

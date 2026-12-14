@@ -1,4 +1,4 @@
-// Package web adapts the three HTML screens to the library use cases.
+// Package web はlibraryのユースケースをHTTPとHTML画面へ適合させる。
 package web
 
 import (
@@ -22,6 +22,7 @@ import (
 //go:embed assets/*
 var assets embed.FS
 
+// Options はHTTP handlerのロガーと簡易レート制限を設定する。
 type Options struct {
 	Logger    *slog.Logger
 	RateLimit int
@@ -48,8 +49,8 @@ type view struct {
 	Loan           store.Loan
 }
 
-// New keeps the transport boundary in one place; security checks also cover
-// unknown routes. Fixture identity selection is intentionally local-only.
+// New はlibrary ServiceをHTTP handlerとして公開する。
+// 不明なrouteも含めてtransport境界の防御を適用し、合成会員の選択はローカル利用に限定する。
 func New(service *library.Service, database *store.Store, options Options) http.Handler {
 	if options.Logger == nil {
 		options.Logger = slog.Default()
