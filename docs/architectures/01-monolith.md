@@ -1,6 +1,6 @@
 # 01 モノリス：個別学習計画
 
-品質目標: **Tier 1**（実装・技術検証済み。lockfileコミット・本人の操作と理解確認が残り総合未完了）。[共通の完了基準Q01〜Q09](../QUALITY_TIER1.md)を適用。
+品質目標: **Tier 1**（実装・技術検証済み。本人の操作と理解確認が残り総合未完了）。[共通の完了基準Q01〜Q09](../QUALITY_TIER1.md)を適用。
 
 元優先度S。分類: 配置・分割。[全体計画](../PLAN.md)の順に進める。実コードと教材は[01 README](../../apps/01-monolith/README.md)、判定証拠は[quality.md](../../apps/01-monolith/docs/quality.md)。関数名・パスは実装に合わせて更新した。共通仕様は[COMMON.md](../COMMON.md)。
 

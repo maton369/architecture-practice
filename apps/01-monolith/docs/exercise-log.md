@@ -41,7 +41,7 @@ Gitは未初期化で、Red/Greenのcommit履歴は作成していない。テ�
 
 `make check`、rootのPython9試験・lint・整形・文書参照検査が合格。更新imageのbuild/upがhealthyとなり、`make smoke`も合格した。smokeが作った貸出は返却済みとなり履歴は残る。今回destroy/restoreで利用データを置き換えていない。
 
-技術検証とは別に、lockfileコミット、本人の実操作・理解確認が残る。Tier 1総合完了とは判定しない。初期TDD履歴の証拠の限界も[品質記録](quality.md)へ追記した。
+技術検証とは別に、本人の実操作・理解確認が残る。Tier 1総合完了とは判定しない。初期TDD履歴の証拠の限界も[品質記録](quality.md)へ追記した。
 
 ## 蔵書CRUD（2026-12-14）
 
@@ -51,3 +51,7 @@ Gitは未初期化で、Red/Greenのcommit履歴は作成していない。テ�
 4. `make check`がlint0・race・secret scanを含めて合格。down/upでデータを保持しつつ更新imageをbuildしてhealthy。`make smoke`で実HTTPの蔵書CRUD・見学者更新拒否・貸出履歴削除拒否・従来の貸出/返却が成功。CRUD用の一時蔵書は最後に削除、smokeの貸出は返却済みで履歴は残る。destroyやrestoreは実施していない。
 
 本人による3画面の目視・操作・説明は未確認。今回の技術検証を本人の学習完了とは扱わない。
+
+## 単一リポジトリのGit記録（2026-12-14）
+
+ルートrepoに01の`go.sum`、整形用`package-lock.json`を含めてcommitし、publicな`maton369/architecture-practice`の`main`へpushした。したがってQ04のlockfile Git記録条件は完了。secret scanと除外対象の確認も実施済み。本人の画面操作・AIなしの説明と変更演習は引き続き未確認。
