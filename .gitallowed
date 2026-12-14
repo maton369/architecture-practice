@@ -1,3 +1,3 @@
 # SQLite schema identifiers are syntax, not credential material.
-^apps/01-monolith/internal/store/migrations/0001_library\.sql:[0-9]+:[[:space:]]+id[[:space:]]+(INTEGER|TEXT)[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y,$
-^apps/01-monolith/internal/store/store\.go:[0-9]+:.*schema_migrations.*version[[:space:]]+INTEGER[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y.*$
+^([0-9a-f]{40}:)?apps/01-monolith/internal/store/migrations/0001_library\.sql:[0-9]+:[[:space:]]+id[[:space:]]+(INTEGER|TEXT)[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y,$
+^([0-9a-f]{40}:)?apps/01-monolith/internal/store/store\.go:[0-9]+:[[:space:]]+if[[:space:]]+_,[[:space:]]+err[[:space:]]+:=[[:space:]]+tx\.ExecContext\(ctx,[[:space:]]+"CREATE[[:space:]]+TABLE[[:space:]]+IF[[:space:]]+NOT[[:space:]]+EXISTS[[:space:]]+schema_migrations[[:space:]]+\(version[[:space:]]+INTEGER[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y\)"\);[[:space:]]+err[[:space:]]+!=[[:space:]]+nil[[:space:]]+\{$
