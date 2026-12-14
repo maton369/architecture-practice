@@ -1,0 +1,58 @@
+# 作成物の検証記録
+
+確認日2026-12-14。対象は計画文書、Terraform資源定義、ローカル検査スクリプト。当初の計画作成時にはアプリとAWS環境は作成していなかった。01の実装後の結果は末尾に追記。AWSは未作成のまま。
+
+## 実施した検証
+
+- `python3 scripts/check_plan.py`: 全25計画の11項目、各3図、全体/比較表からの参照、相対リンク、空白・fence、Terraform root対応、host/disk所有・有向edge・図の一致、設定境界、時間とLambda参考費用の算術を検査。
+- `python3 -m unittest discover -s scripts -p 'test_plan_checks.py'`: 公開ingress、IMDSv2の無効化、非暗号化disk、S3の無条件削除を持ち込む変更を検査が拒否する試験と、現在の設定が契約を満たす試験。
+- `python3 -m compileall -q scripts`: 検査スクリプトの構文検査。
+- `ruff check scripts` と `ruff format --check scripts`: Pythonのlint・整形検査。既存環境のruffで警告・エラーなし。規約はルートのruff.tomlに記載。
+- Terraform定義はAWS providerの公開resource仕様を参照し、実行設定なしで作成。実アカウント情報・秘密・artifactを埋め込んでいない。
+
+検査実装は失敗するテスト（検査module未実装）を確認してから追加し、上記5試験が通ることを確認した。構造検査はHCLの完全な構文/型検査ではなく、重要な設定境界の補助検査。
+
+## 未検証と理由
+
+| 項目 | 状態・理由・残作業 |
+| --- | --- |
+| Terraform fmt/validate/test | terraformはtfenv shimだけが見つかり、本体versionが未選択。`TFENV_AUTO_INSTALL=false terraform version`と`terraform fmt -check -recursive`はversion解決失敗。依存導入は禁止範囲のためinstall/initはしない。将来本体/providerを用意して全root・両moduleを検証 |
+| tflint | 実行環境なし。将来組込みterraformルールでlintし警告も解消 |
+| provider lockfile | initしていないため未作成。将来実際のprovider hashで固定 |
+| Mermaid表示 | テキスト/fence確認のみ。rendererでの実描画は未実施。ブラウザー自動化は別の使い捨てVMが必要 |
+| 外部URL全件 | 検索・主要資料の取得は実施、全リンクのHTTP健全性は未検査 |
+| EC2/EBS東京単価 | 参考集計値は調査済み、公式SKUとの照合は未完了。実行前に再見積もり。Lambda/S3/Logs/転送は公式地域別Price Listを取得 |
+| アプリ型・lint・テスト | アプリコード/依存/設定は今回作っていない。tsc/ESLint/Go/Javaの検証は実装時 |
+| M4/16GBでの実測 | メモリ予算・arm64構成の計画のみ。実行アプリがないため未測定 |
+| AWS資源の作成・動作 | 未実施。Terraform定義はAMI/runtime配備を含まず、applyだけではアプリは動かない |
+| 人間の理解 | 本人のCode Tour・変更・説明を実施していないため未確認 |
+
+実装・依存導入・AWS作成へ進まず、計画と参照定義の作成までで終了する。将来の検査コマンドと入力は[Terraform README](../infra/terraform/README.md)を参照。
+
+## Tier 1目標の追加
+
+全25個別計画とPLAN/COMMON/COMPARISON/ADRに、Tier 1の実装目標と共通基準への参照を追加した。文書更新に既存の構造・リンク検査、Pythonのlint・整形・構文検査、既存5試験を適用する。品質基準の記載確認とアプリの達成確認を区別する。
+
+アプリは存在しないため、アプリに対するquality-tierの静的検査、secret scan、主要導線・ASVS適用項目・復旧確認は未実施。全アプリのTier 1判定は未達のまま。これらは実装時に各アプリ単位で実行し、Q01〜Q09の証拠を残す。Terraformの未検証事項も継続する。
+
+## 01の実装と実行検証（2026-12-14）
+
+01の指示後、Goの図書館モノリスとCompose起動を実装。型/vet/lint/race、secret scan、Tier補助7/7、実HTTP操作と所有者拒否、保持/backup/restore/rollback/destroy/seed再生成を検証した。詳細は[01品質記録](../apps/01-monolith/docs/quality.md)と[実験記録](../apps/01-monolith/docs/exercise-log.md)。
+
+rootの起動管理に、全教材1つずつの稼働を確認する排他と4件の試験を追加した。既存5件と合わせてPythonの9試験を実行。本人の理解、UIの目視・自動描画、UI screenshotは未確認。TerraformとAWSの未実施事項は継続する。
+
+## CLAUDE規約の反映とTier 1再確認（2026-12-14）
+
+rootと01にAGENTS.mdを用意し、共通規約とTier/stackを反映した。由来・機械検査・判断が必要な項目は[CODING_STANDARDS.md](CODING_STANDARDS.md)にまとめた。ホーム配下の設定は変更していない。
+
+Goに関数長・複雑度・引数数などの検査を追加した際の6件の違反を修正し、HTML/CSSを固定版Prettierで整形。AGENTS/CLAUDE metadataの一致も検査する。`make check`は整形・tidy・vet・lint 0件・race/shuffle test・secret scan・依存方向・Tier補助7/7を通過した。補助7/7はコミットの実在などを検証しない。
+
+更新版をDockerでbuildし、healthyを確認。実HTTPの貸出、他利用者GET/返却の拒否、重複拒否、CSRF拒否、返却/再送、healthのsmokeを再実行して合格した。既存のDBを削除する検証は繰り返していない。rootの計画検査、Python lint/整形/構文、9試験、教材文書の参照検査も合格。
+
+01の総合判定は未完了。skillにあるlockfileコミット条件はGit未初期化のため未達、本人の操作・理解は未確認。初期実装すべてのTDD履歴を証明する記録もなく、環境不足による失敗を業務上のRedとは扱わない。詳細は[01品質記録](../apps/01-monolith/docs/quality.md)。AWS/Terraformとブラウザー描画の未検証事項も継続する。
+
+## 01の蔵書CRUD追加（2026-12-14）
+
+利用者の追加指示に基づき、3画面で蔵書の登録・参照・編集・削除を実装。schemaとruntime依存は追加していない。実装前のHTTP404をRedとして記録し、実DBの入力・認可・履歴保護・独立DB接続間の競合を含めてGreenを確認した。[仕様](../apps/01-monolith/docs/spec/requirements.md)、[Code Tour](../apps/01-monolith/docs/code-tour.md)、[ADR](../apps/01-monolith/docs/adr/0002-book-crud.md)、READMEの構成previewも更新。
+
+`make check`が整形・vet/lint0・race・secret scan・依存・Tier補助7/7を通過し、更新imageのDocker build/upがhealthy、実HTTP smokeでCRUDと従来の導線が合格。既存データをresetするdestroy/restoreは使っていない。静的検査ツールの再installは直接上書きからatomic置換へ修正し、回帰試験を追加。rootはPython10試験・ruff・文書参照・計画検査が合格。Gitコミット・本人の理解・描画確認・Terraform/AWSの未達/未検証は継続する。

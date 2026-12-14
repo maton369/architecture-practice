@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.data/
+.build/
+.cache/
+.runtime/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+.aws/
+.agents/
+.codex/
+*.pem
+*.key

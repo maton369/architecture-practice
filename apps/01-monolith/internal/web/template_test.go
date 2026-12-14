@@ -1,0 +1,26 @@
+package web
+
+import (
+	"bytes"
+	"html/template"
+	"strings"
+	"testing"
+
+	"architecture-practice/01-monolith/internal/store"
+)
+
+func TestCatalogueAndBookEscapeStoredHTML(t *testing.T) {
+	templates := template.Must(template.New("pages").Funcs(template.FuncMap{"jst": formatJST}).ParseFS(assets, "assets/*.html"))
+	book := store.Book{ID: 1, Title: `<script>alert("stored")</script>`, Author: `<img src=x onerror=alert(1)>`}
+	page := view{Books: []store.Book{book}, Book: book, CanManageBooks: true}
+	for _, name := range []string{"catalogue", "book"} {
+		var rendered bytes.Buffer
+		if err := templates.ExecuteTemplate(&rendered, name, page); err != nil {
+			t.Fatal(err)
+		}
+		html := rendered.String()
+		if strings.Contains(html, "<script>") || strings.Contains(html, "<img src=x") || !strings.Contains(html, "&lt;script&gt;") {
+			t.Fatalf("%s: stored title/author were rendered as HTML", name)
+		}
+	}
+}

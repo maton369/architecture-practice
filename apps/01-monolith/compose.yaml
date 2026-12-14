@@ -1,0 +1,25 @@
+name: arch-01-monolith
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:18001:8080"
+    volumes:
+      - library-data:/data
+    labels:
+      architecture.practice.lab: "01-monolith"
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, /library, -mode, health]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+      start_period: 3s
+    stop_grace_period: 8s
+volumes:
+  library-data:

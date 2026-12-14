@@ -1,0 +1,3 @@
+# SQLite schema identifiers are syntax, not credential material.
+^apps/01-monolith/internal/store/migrations/0001_library\.sql:[0-9]+:[[:space:]]+id[[:space:]]+(INTEGER|TEXT)[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y,$
+^apps/01-monolith/internal/store/store\.go:[0-9]+:.*schema_migrations.*version[[:space:]]+INTEGER[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y.*$

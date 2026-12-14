@@ -1,0 +1,215 @@
+{{ define "head" }}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>小さな図書館 · 01 Monolith</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+{{ end }}
+{{ define "header" }}
+  <a class="skip" href="#main">本文へ移動</a>
+  <header>
+    <a class="brand" href="/">小さな図書館<span>ARCHITECTURE PRACTICE / 01</span></a
+    ><span class="tag">モノリス</span>
+  </header>
+  <div class="session">
+    <div>
+      <span class="eyebrow">LOCAL FIXTURE</span>
+      <p>{{ .ActorLabel }}</p>
+    </div>
+    <form method="post" action="/session">
+      <input type="hidden" name="csrf" value="{{ .CSRF }}" /><label for="member">合成利用者</label
+      ><select name="member" id="member">
+        <option value="alice" {{ if eq .ActorID "alice" }}selected{{ end }}>利用者A</option>
+        <option value="bob" {{ if eq .ActorID "bob" }}selected{{ end }}>利用者B</option>
+        <option value="viewer" {{ if eq .ActorID "viewer" }}selected{{ end }}>
+          見学者
+        </option></select
+      ><button class="secondary" type="submit">切り替える</button>
+    </form>
+  </div>
+{{ end }}
+{{ define "foot" }}
+  <footer>架空の蔵書・合成利用者のみ。Goの単一バイナリとSQLiteで動作します。</footer>
+{{ end }}
+{{ define "catalogue" }}
+  <!doctype html>
+  <html lang="ja">
+    {{ template "head" . }}
+    <body>
+      {{ template "header" . }}
+      <main id="main">
+        <section class="intro">
+          <span class="eyebrow">LIBRARY CATALOGUE</span>
+          <h1>次の一冊を、借りる。</h1>
+          <p>蔵書を登録・編集して、貸出と返却の流れを体験しましょう。</p>
+        </section>
+        <div class="section-title">
+          <h2>蔵書一覧</h2>
+          <span>表示{{ len .Books }}冊（ID順・最大100冊）</span>
+        </div>
+        <div class="books">
+          {{ range .Books }}
+            <article>
+              <div class="book-top">
+                <span class="number">BOOK / {{ printf "%02d" .ID }}</span
+                ><span class="badge {{ if .IsBorrowed }}busy{{ end }}"
+                  >{{ if .IsBorrowed }}
+                    貸出中
+                  {{ else }}
+                    貸出可能
+                  {{ end }}</span
+                >
+              </div>
+              <h3><a href="/books/{{ .ID }}">{{ .Title }}</a></h3>
+              <p class="author">{{ .Author }}</p>
+              <div class="book-action">
+                {{ if .MyLoanID }}
+                  <a class="button" href="/loans/{{ .MyLoanID }}">自分の貸出を確認</a>
+                {{ else if .IsBorrowed }}
+                  <span class="muted">現在は貸し出せません</span>
+                {{ else if $.CanBorrow }}
+                  <form method="post" action="/books/{{ .ID }}/borrow">
+                    <input type="hidden" name="csrf" value="{{ $.CSRF }}" /><button type="submit">
+                      この本を借りる <span aria-hidden="true">↗</span>
+                    </button>
+                  </form>
+                {{ else }}
+                  <span class="muted">利用者を切り替えると貸出できます</span>
+                {{ end }}
+              </div>
+            </article>
+          {{ end }}
+        </div>
+        {{ if .CanManageBooks }}
+          <section class="record management">
+            <h2>蔵書を登録する</h2>
+            <p>タイトルは200文字、著者は100文字まで。架空のデータで試してください。</p>
+            <form class="book-form" method="post" action="/books">
+              <input type="hidden" name="csrf" value="{{ .CSRF }}" />
+              <label for="title">タイトル</label>
+              <input id="title" name="title" type="text" maxlength="200" required />
+              <label for="author">著者</label>
+              <input id="author" name="author" type="text" maxlength="100" required />
+              <button type="submit">蔵書を登録する</button>
+            </form>
+          </section>
+        {{ else }}
+          <p class="muted">利用者A/Bを選ぶと蔵書の登録・編集・削除も操作できます。</p>
+        {{ end }}
+      </main>
+      {{ template "foot" . }}
+    </body>
+  </html>
+{{ end }}
+{{ define "book" }}
+  <!doctype html>
+  <html lang="ja">
+    {{ template "head" . }}
+    <body>
+      {{ template "header" . }}
+      <main id="main">
+        <a class="back" href="/">← 蔵書一覧へ</a>
+        <section class="intro">
+          <span class="eyebrow">BOOK / {{ .Book.ID }}</span>
+          <h1>{{ .Book.Title }}</h1>
+          <p>{{ .Book.Author }}</p>
+          <p>{{ if .Book.IsBorrowed }}貸出中{{ else }}貸出可能{{ end }}</p>
+        </section>
+        {{ if .Book.MyLoanID }}
+          <a class="button" href="/loans/{{ .Book.MyLoanID }}">自分の貸出を確認</a>
+        {{ else if and .CanBorrow (not .Book.IsBorrowed) }}
+          <form method="post" action="/books/{{ .Book.ID }}/borrow">
+            <input type="hidden" name="csrf" value="{{ .CSRF }}" />
+            <button type="submit">この本を借りる</button>
+          </form>
+        {{ end }}
+        {{ if .CanManageBooks }}
+          <section class="record management">
+            <h2>蔵書を編集する</h2>
+            <p>貸出記録のタイトルにも現在の蔵書名が表示されます。</p>
+            <form class="book-form" method="post" action="/books/{{ .Book.ID }}">
+              <input type="hidden" name="csrf" value="{{ .CSRF }}" />
+              <label for="title">タイトル（200文字まで）</label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                maxlength="200"
+                value="{{ .Book.Title }}"
+                required
+              />
+              <label for="author">著者（100文字まで）</label>
+              <input
+                id="author"
+                name="author"
+                type="text"
+                maxlength="100"
+                value="{{ .Book.Author }}"
+                required
+              />
+              <button type="submit">変更を保存する</button>
+            </form>
+          </section>
+          <section class="record management">
+            <h2>蔵書を削除する</h2>
+            <p>
+              貸出履歴がない蔵書のみ削除できます。返却済みでも履歴があれば削除できません。削除は元に戻せません。
+            </p>
+            <form class="book-form" method="post" action="/books/{{ .Book.ID }}/delete">
+              <input type="hidden" name="csrf" value="{{ .CSRF }}" />
+              <label class="confirmation">
+                <input
+                  name="confirm"
+                  type="checkbox"
+                  value="yes"
+                  required
+                />この蔵書を削除することを確認しました
+              </label>
+              <button class="danger" type="submit">この蔵書を削除する</button>
+            </form>
+          </section>
+        {{ end }}
+      </main>
+      {{ template "foot" . }}
+    </body>
+  </html>
+{{ end }}
+{{ define "detail" }}
+  <!doctype html>
+  <html lang="ja">
+    {{ template "head" . }}
+    <body>
+      {{ template "header" . }}
+      <main id="main">
+        <a class="back" href="/">← 蔵書一覧へ</a>
+        <section class="intro">
+          <span class="eyebrow">YOUR LOAN</span>
+          <h1>{{ .Loan.Title }}</h1>
+          <p>自分の貸出記録を確認できます。</p>
+        </section>
+        <section class="record">
+          <h2>{{ if .Loan.ReturnedAt }}返却済み{{ else }}貸出中{{ end }}</h2>
+          <dl>
+            <dt>貸出日時</dt>
+            <dd>{{ jst .Loan.BorrowedAt }}</dd>
+            <dt>返却日時</dt>
+            <dd>{{ jst .Loan.ReturnedAt }}</dd>
+            <dt>記録ID</dt>
+            <dd class="mono">{{ .Loan.ID }}</dd>
+          </dl>
+          {{ if not .Loan.ReturnedAt }}
+            <form method="post" action="/loans/{{ .Loan.ID }}/return">
+              <input type="hidden" name="csrf" value="{{ .CSRF }}" /><button type="submit">
+                この本を返す <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+          {{ else }}
+            <p>返却が完了しました。次の本を一覧から選べます。</p>
+          {{ end }}
+        </section>
+      </main>
+      {{ template "foot" . }}
+    </body>
+  </html>
+{{ end }}

@@ -1,0 +1,31 @@
+{
+  "repository": "maton369/architecture-practice",
+  "visibility": "public",
+  "products": [
+    { "slug": "01-monolith", "path": "apps/01-monolith", "status": "implemented" },
+    { "slug": "02-layered", "path": "apps/02-layered", "status": "planned" },
+    { "slug": "03-modular-monolith", "path": "apps/03-modular-monolith", "status": "planned" },
+    { "slug": "04-service-based", "path": "apps/04-service-based", "status": "planned" },
+    { "slug": "05-tenant-pool", "path": "apps/05-tenant-pool", "status": "planned" },
+    { "slug": "06-tenant-bridge", "path": "apps/06-tenant-bridge", "status": "planned" },
+    { "slug": "07-tenant-silo", "path": "apps/07-tenant-silo", "status": "planned" },
+    { "slug": "08-web-queue-worker", "path": "apps/08-web-queue-worker", "status": "planned" },
+    { "slug": "09-event-driven", "path": "apps/09-event-driven", "status": "planned" },
+    { "slug": "10-microservices", "path": "apps/10-microservices", "status": "planned" },
+    { "slug": "11-cell-based", "path": "apps/11-cell-based", "status": "planned" },
+    { "slug": "12-serverless", "path": "apps/12-serverless", "status": "planned" },
+    { "slug": "13-clean", "path": "apps/13-clean", "status": "planned" },
+    { "slug": "14-hexagonal", "path": "apps/14-hexagonal", "status": "planned" },
+    { "slug": "15-onion", "path": "apps/15-onion", "status": "planned" },
+    { "slug": "16-vertical-slice", "path": "apps/16-vertical-slice", "status": "planned" },
+    { "slug": "17-cqrs", "path": "apps/17-cqrs", "status": "planned" },
+    { "slug": "18-event-sourcing", "path": "apps/18-event-sourcing", "status": "planned" },
+    { "slug": "19-microkernel", "path": "apps/19-microkernel", "status": "planned" },
+    { "slug": "20-pipeline", "path": "apps/20-pipeline", "status": "planned" },
+    { "slug": "21-saga", "path": "apps/21-saga", "status": "planned" },
+    { "slug": "22-micro-frontends", "path": "apps/22-micro-frontends", "status": "planned" },
+    { "slug": "23-soa", "path": "apps/23-soa", "status": "planned" },
+    { "slug": "24-space-based", "path": "apps/24-space-based", "status": "planned" },
+    { "slug": "25-hybrid", "path": "apps/25-hybrid", "status": "planned" }
+  ]
+}

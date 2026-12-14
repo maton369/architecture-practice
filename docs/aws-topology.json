@@ -1,0 +1,535 @@
+[
+  {
+    "slug": "01-monolith",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "02-layered",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "03-modular-monolith",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "04-service-based",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "hr": {
+        "data": false
+      },
+      "attendance": {
+        "data": false
+      },
+      "postgres": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "hr",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "attendance",
+        "port": 8080
+      },
+      {
+        "source": "hr",
+        "target": "postgres",
+        "port": 5432
+      },
+      {
+        "source": "attendance",
+        "target": "postgres",
+        "port": 5432
+      }
+    ]
+  },
+  {
+    "slug": "05-tenant-pool",
+    "nodes": {
+      "app": {
+        "data": false
+      },
+      "postgres": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "app",
+        "target": "postgres",
+        "port": 5432
+      }
+    ]
+  },
+  {
+    "slug": "06-tenant-bridge",
+    "nodes": {
+      "app": {
+        "data": false
+      },
+      "postgres": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "app",
+        "target": "postgres",
+        "port": 5432
+      }
+    ]
+  },
+  {
+    "slug": "07-tenant-silo",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "tenant-a": {
+        "data": true
+      },
+      "tenant-b": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "tenant-a",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "tenant-b",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "08-web-queue-worker",
+    "nodes": {
+      "web": {
+        "data": true
+      },
+      "worker": {
+        "data": true
+      },
+      "nats": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "web",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "worker",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "worker",
+        "target": "web",
+        "port": 8080
+      },
+      {
+        "source": "web",
+        "target": "worker",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "09-event-driven",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "sensor": {
+        "data": false
+      },
+      "history": {
+        "data": true
+      },
+      "alarm": {
+        "data": true
+      },
+      "nats": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "history",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "alarm",
+        "port": 8080
+      },
+      {
+        "source": "sensor",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "history",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "alarm",
+        "target": "nats",
+        "port": 4222
+      }
+    ]
+  },
+  {
+    "slug": "10-microservices",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "shipment": {
+        "data": true
+      },
+      "dispatch": {
+        "data": true
+      },
+      "nats": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "shipment",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "dispatch",
+        "port": 8080
+      },
+      {
+        "source": "shipment",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "dispatch",
+        "target": "nats",
+        "port": 4222
+      }
+    ]
+  },
+  {
+    "slug": "11-cell-based",
+    "nodes": {
+      "router": {
+        "data": true
+      },
+      "cell-a": {
+        "data": true
+      },
+      "cell-b": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "router",
+        "target": "cell-a",
+        "port": 8080
+      },
+      {
+        "source": "router",
+        "target": "cell-b",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "13-clean",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "14-hexagonal",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "15-onion",
+    "nodes": {
+      "app": {
+        "data": false
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "16-vertical-slice",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "17-cqrs",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "command": {
+        "data": true
+      },
+      "projection": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "command",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "projection",
+        "port": 8080
+      },
+      {
+        "source": "projection",
+        "target": "command",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "18-event-sourcing",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "19-microkernel",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "20-pipeline",
+    "nodes": {
+      "app": {
+        "data": true
+      }
+    },
+    "edges": []
+  },
+  {
+    "slug": "21-saga",
+    "nodes": {
+      "coordinator": {
+        "data": true
+      },
+      "flight": {
+        "data": true
+      },
+      "stay": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "coordinator",
+        "target": "flight",
+        "port": 8080
+      },
+      {
+        "source": "coordinator",
+        "target": "stay",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "22-micro-frontends",
+    "nodes": {
+      "edge": {
+        "data": false
+      },
+      "announcements": {
+        "data": false
+      },
+      "supplies": {
+        "data": false
+      },
+      "api": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "edge",
+        "target": "announcements",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "supplies",
+        "port": 8080
+      },
+      {
+        "source": "edge",
+        "target": "api",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "23-soa",
+    "nodes": {
+      "purchasing": {
+        "data": true
+      },
+      "integration": {
+        "data": false
+      },
+      "warehouse": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "purchasing",
+        "target": "integration",
+        "port": 8080
+      },
+      {
+        "source": "integration",
+        "target": "warehouse",
+        "port": 8080
+      }
+    ]
+  },
+  {
+    "slug": "24-space-based",
+    "nodes": {
+      "gateway": {
+        "data": false
+      },
+      "node-a": {
+        "data": false
+      },
+      "node-b": {
+        "data": false
+      }
+    },
+    "edges": [
+      {
+        "source": "gateway",
+        "target": "node-a",
+        "port": 10800
+      },
+      {
+        "source": "gateway",
+        "target": "node-b",
+        "port": 10800
+      },
+      {
+        "source": "node-a",
+        "target": "node-b",
+        "port": 47100
+      },
+      {
+        "source": "node-b",
+        "target": "node-a",
+        "port": 47100
+      },
+      {
+        "source": "node-a",
+        "target": "node-b",
+        "port": 47500
+      },
+      {
+        "source": "node-b",
+        "target": "node-a",
+        "port": 47500
+      }
+    ]
+  },
+  {
+    "slug": "25-hybrid",
+    "nodes": {
+      "web": {
+        "data": true
+      },
+      "worker": {
+        "data": true
+      },
+      "nats": {
+        "data": true
+      }
+    },
+    "edges": [
+      {
+        "source": "web",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "worker",
+        "target": "nats",
+        "port": 4222
+      },
+      {
+        "source": "worker",
+        "target": "web",
+        "port": 8080
+      }
+    ]
+  }
+]
