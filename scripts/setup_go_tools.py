@@ -37,6 +37,15 @@ def install_binary(path, payload):
             pending.unlink(missing_ok=True)
 
 
+def _archive_name(name: str, version: str, system: str, architecture: str) -> str:
+    if name == "gitleaks":
+        asset_architecture = "x64" if architecture == "amd64" else architecture
+        return f"gitleaks_{version}_{system}_{asset_architecture}.tar.gz"
+    if name == "golangci-lint":
+        return f"golangci-lint-{version}-{system}-{architecture}.tar.gz"
+    raise ValueError(f"Unsupported check tool: {name}")
+
+
 def main():
     """対応するOS/architectureの固定版検査toolを取得してchecksum検証する。
 
@@ -53,11 +62,10 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     for name, version, repository in TOOLS:
         if name == "gitleaks":
-            archive = f"gitleaks_{version}_{system}_{architecture}.tar.gz"
             checksum_file = f"gitleaks_{version}_checksums.txt"
         else:
-            archive = f"golangci-lint-{version}-{system}-{architecture}.tar.gz"
             checksum_file = f"golangci-lint-{version}-checksums.txt"
+        archive = _archive_name(name, version, system, architecture)
         base = f"https://github.com/{repository}/releases/download/v{version}/"
         with urllib.request.urlopen(base + checksum_file, timeout=60) as response:
             sums = response.read().decode()
