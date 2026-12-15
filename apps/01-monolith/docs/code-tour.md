@@ -37,4 +37,12 @@ web・library・storeは別ファイルでも同じGoバイナリです。関数
 
 ## 最初に変更する箇所
 
+## ER図をmigrationから追う
+
+`make erd` / `make erd-check` → `cmd/schema-docs/main.go#run` → `generateDocumentation` → `store.Open`の順で一時DBへmigrationを適用し、`runTblsCommand`が固定版tblsへschemaだけを渡します。実行中アプリのDBやvolumeは読みません。
+
+更新modeは生成が完了してから`replaceDirectory`でdocs/schemaだけを置き換え、検査modeは`compareDirectories`がfile名とbyteを照合して差分時に失敗します。一時DB・出力は成功/失敗の両方でcleanupします。ER図から読めない制約はmigrationと[architecture](architecture.md)を確認し、生成物を直接編集しないでください。
+
+## 業務ルールを変更する箇所
+
 業務ルールはlibrary、SQL制約・保存はstore、応答やフォームはweb。貸出上限の変更演習は[exercises.md](exercises.md)から始めてください。HTTP handlerだけへルールを書き足すと、直接serviceを呼ぶテストで守れなくなる点を確認します。

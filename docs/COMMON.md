@@ -18,6 +18,8 @@ HTMLはGoの `html/template` とフォームを既定とし、画面で状態を
 
 SQLiteは `database/sql` ＋ `modernc.org/sqlite` を第一候補にする。他サービスが所有するDBファイルを直接開かない。単一プロセス内ではTxと制約で整合性を守る。PostgreSQLは `pgx`、マイグレーションは教材ごとの番号付きSQLとする。ORMと自動schema同期は使わない。外部キー・一意制約・条件付き更新のどれが業務ルールを支えるか説明する。
 
+リレーショナルDBを持つ教材は、migrationを唯一のschema正本とし、適用後DBから再生成したER図を `docs/` にコミットする。生成物と手書き説明を分離し、`make check` とCIでは一時DBからの再生成結果を読み取り専用で比較する。非リレーショナルな正本を使う教材は、実際のdata modelを表す適切な図を用意し、正本と生成・確認方法を個別計画に記す。ER図だけでCHECK制約、index、state transition、transactionの意味を表現できるとは限らないため、migrationとarchitecture説明への参照を残す。
+
 NATS JetStreamは単一ノード＋永続volume。ジョブ教材は1 durable consumer、イベント教材は用途ごとの独立durable consumerを作る。ackは保存成功後。重複は必ず起こり得るものとして `event_id` / `job_id` の一意制約で効果を重複させない。consumer再起動時には未ackが再配送される。再試行回数上限・保留状態・手動再投入を実装し、無限ループを避ける。NATSとSQS/SNSは保証が同一ではない。
 
 DB更新とpublishが両方必要な箇所は、同じDB Tx内にoutboxを記録してrelayが再送する。業務更新→publishだけの二重書込は採らない。ack消失による重複にも対応する。[AWS outbox解説](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)

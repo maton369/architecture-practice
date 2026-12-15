@@ -26,7 +26,7 @@
 | Q06 | 境界に応じたWeb/APIの基本防御と資源上限 | 該当するASVS L1要件を選別し、適用/対象外・理由・証拠を記録。HTML escape、CSRF（cookie利用時）、内部エラーの非露出、HTTP timeout、簡易レート制限、upload/取得量上限を実装して拒否側を確認 |
 | Q07 | ローカルで故障を見つけ、元に戻せる | エラーログと、主要HTTP導線またはCLIのsmoke checkを1本用意。故障注入で失敗を検知し、直前の正常artifact/ソース状態へ戻す手順をREADMEに記載。外部エラー収集・スマホ通知は導入しない |
 | Q08 | データを失ってよい範囲と再生成方法を明示 | 全データは破棄可能な合成データ。seedによる再生成を確認。演習途中の保存が必要なDB/fileは停止付きexport/backup・restore手順をREADMEへ記載し、使用するなら復元確認。自動backup基盤は要求しない |
-| Q09 | 人が動かし、理解・修正できる資料を残す | README、軽量ADR、Code Tour、依存/通信図、debugging、exercise-log。入口→業務→保存/送信の経路を本人が説明し、指定変更をAIなしで実施。人間の理解は別途確認 |
+| Q09 | 人が動かし、理解・修正できる資料を残す | README、軽量ADR、Code Tour、依存/通信図、debugging、exercise-log。リレーショナルDBがあればmigrationから生成したER図を含め、`make check`で同期を確認。入口→業務→保存/送信の経路を本人が説明し、指定変更をAIなしで実施。人間の理解は別途確認 |
 | Q10 | 言語標準に沿うdocstring/doc commentをすべてのfirst-party module・名前付き宣言に付ける | Goの全function/method/type（private・testを含む）は識別子から始まる日本語doc comment、Pythonの全module/class/function/method（private・nested・testを含む）はGoogle形式の日本語docstringを付ける。Go/Python AST checkerとRuffを `make check` で実行し、生成物・third-party/vendorは範囲外。意味の正確さと有用性は人がレビュー |
 
 一括の高いカバレッジ目標、全画面E2E、監視基盤、CI/CD、Kubernetes、HA、SLO、クラウド配備はTier 1達成の必須条件にしない。必要なサービス分割、RLS、Saga補償、grid、図やCode Tourはアーキテクチャの学習要件であり、Tier 1を理由に削除しない。

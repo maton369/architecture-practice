@@ -42,6 +42,8 @@ make up
 これは実装の構成図で、UIスクリーンショットではありません。通常の方針ではホストのブラウザー自動化は禁止です。この作業ではユーザーの明示承認を得た一回限りの例外としてPlaywrightでUIを確認しました。画面画像とJSON結果は無視対象の`.cache/playwright-ui-*`にあり、READMEやGitには含めていません。この実行は今後のホスト自動化を許可するものではありません。
 
 
+データ構造は[生成されたER図とschema文書](docs/schema/README.md)を参照してください。migrationから再生成し、`make check`で差分を確認します。
+
 読む順: [仕様・設計](docs/spec/requirements.md) → [Code Tour](docs/code-tour.md) → [依存と通信の図](docs/architecture.md) → [デバッグ](docs/debugging.md) → [変更演習](docs/exercises.md)。構成の判断は[ADR 0001](docs/adr/0001-single-process.md)、CRUDと履歴の保護は[ADR 0002](docs/adr/0002-book-crud.md)。
 
 ## 検証
@@ -49,6 +51,8 @@ make up
 ```sh
 make setup     # 固定版Go検査ツール/checksumと、lockfile指定の整形用npm依存を取得
 make check     # 型、lint、整形、race、secret scan、ER図同期、規約metadata/Tier補助検査
+make erd       # migration適用後の一時DBからER図とschema文書を再生成
+make erd-check # 生成物がmigrationから再生成した内容と一致するか確認
 make smoke     # 起動中の実HTTPで蔵書CRUD・権限拒否・履歴保護・貸出/返却を確認
 make inspect   # DBの蔵書数と有効貸出数。個人情報やsessionは出力しない
 ```

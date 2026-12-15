@@ -9,7 +9,7 @@ FORMAT := $(ROOT)/tools/formatting/node_modules/.bin/prettier --config $(ROOT)/t
 TOOLS := $(ROOT)/.cache/tools
 LAB := python3 $(ROOT)/scripts/labctl.py
 
-.PHONY: setup up down destroy status inspect backup restore check build test smoke test-ui checkpoint rollback
+.PHONY: setup up down destroy status inspect backup restore check build test smoke test-ui checkpoint rollback erd erd-check
 setup:
 	python3 $(ROOT)/scripts/setup_go_tools.py
 	npm ci --ignore-scripts --no-audit --no-fund --prefix $(ROOT)/tools/formatting --cache $(ROOT)/.cache/npm
@@ -20,6 +20,10 @@ build:
 	CGO_ENABLED=0 go build -trimpath -o .build/library ./cmd/library
 test:
 	go test -race -shuffle=on ./...
+erd:
+	PATH="$(TOOLS):$$PATH" go run ./cmd/schema-docs generate
+erd-check:
+	PATH="$(TOOLS):$$PATH" go run ./cmd/schema-docs check
 # 静的検査・振る舞いの test・依存検査・Tier 1 の静的補助検査を一括実行する。
 check:
 	@test -z "$$(gofmt -l cmd internal)" || (echo 'Run gofmt on Go files'; exit 1)
@@ -29,6 +33,7 @@ check:
 	go vet ./...
 	$(TOOLS)/golangci-lint run
 	go test -race -shuffle=on ./...
+	PATH="$(TOOLS):$$PATH" go run ./cmd/schema-docs check
 	$(TOOLS)/gitleaks dir . --redact --no-banner
 	go run ./scripts
 	python3 $(ROOT)/scripts/check_python_docstrings.py $(ROOT)
