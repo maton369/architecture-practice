@@ -30,14 +30,15 @@
   - Add `.github/workflows/ci.yml` for root checks and 01 `make check` on pull requests and pushes to `main`.
   - Pin official actions to verified immutable commit SHAs; configure explicit tool versions, read-only permissions, bounded timeouts, concurrency cancellation, and non-persistent checkout credentials.
   - Add the PR-only no-op placeholder after successful checks; verify it performs no checkout, network access, credential use, or mutation.
+  - Ensure pinned tool setup selects each platform's published asset name and cover Linux architecture naming with regression tests.
   - Validate the workflow with `actionlint` and inspect its triggers, permissions, action references, and failure gating.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
-- [ ] 7. Prepare the reusable GPT CI/CD investigation prompt
+- [x] 7. Prepare the reusable GPT CI/CD investigation prompt
   - Include the prompt in the PR description and final response rather than adding an unrelated documentation file.
   - Require evidence-based findings, file/line citations, official-source references, separation of verified facts from recommendations, and explicit limits.
   - State that deployment, AWS resources, and AWS credentials are out of scope.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
-- [ ] 8. Validate the approved scope and verify the hosted pull request
+- [x] 8. Validate the approved scope and verify the hosted pull request
   - Work from a clean worktree based on `origin/main`; preserve all existing uncommitted changes in the current repository and shared Skills repository.
   - Run the root plan/document checks, Python tests/lint/format checks, 01 `make check`, Kiro spec check, and workflow lint; report out-of-scope deployment/AWS checks as not run.
   - Create a feature branch, commit only the approved repository changes, push it, and open a PR against the default branch.
