@@ -1,0 +1,72 @@
+"""CIで使うTier 1補助検査が個人のSkillなしでも拒否側を検査することを確認する."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from check_quality_baseline import check_baseline
+
+
+class QualityBaselineTests(unittest.TestCase):
+    """最小fixtureの合格とmetadata・依存・秘密対策の欠落を検査する."""
+
+    def setUp(self):
+        """外部通信やGit操作のない合成repositoryを各試験へ用意する."""
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.app = self.root / "apps/01-monolith"
+        self.app.mkdir(parents=True)
+        self.files = {
+            "apps/01-monolith/CLAUDE.md": "quality-tier: 1\nstack: Go, SQLite\n",
+            "apps/01-monolith/AGENTS.md": "quality-tier: 1\nstack: Go, SQLite\n",
+            "apps/01-monolith/go.mod": "module example\n",
+            "apps/01-monolith/go.sum": "checksum\n",
+            "tools/formatting/package-lock.json": "{}\n",
+            "apps/01-monolith/.gitignore": ".env\n.env.*\n",
+            "apps/01-monolith/.dockerignore": ".env\n.env.*\n",
+            "apps/01-monolith/Makefile": "check:\n\tgitleaks dir .\n",
+        }
+        for name, content in self.files.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+
+    def test_accepts_repository_baseline_without_home_skills(self):
+        """repository内の設定だけで補助検査を完了できることを確認する."""
+        check_baseline(self.root)
+
+    def test_rejects_missing_lock_or_env_exclusion(self):
+        """依存checksumやignoreの欠落を成功として扱わないことを確認する."""
+        for name in [
+            "apps/01-monolith/go.sum",
+            "tools/formatting/package-lock.json",
+            "apps/01-monolith/.gitignore",
+            "apps/01-monolith/.dockerignore",
+        ]:
+            with self.subTest(name=name):
+                path = self.root / name
+                path.unlink()
+                with self.assertRaises(ValueError):
+                    check_baseline(self.root)
+                path.write_text(self.files[name])
+
+    def test_rejects_mismatched_or_unsupported_tier(self):
+        """metadata不一致と未対応Tierを暗黙にTier 1として検査しない."""
+        for content in ["quality-tier: 2\nstack: Go, SQLite\n", "stack: Go, SQLite\n"]:
+            with self.subTest(content=content):
+                (self.app / "AGENTS.md").write_text(content)
+                with self.assertRaises(ValueError):
+                    check_baseline(self.root)
+
+    def test_rejects_removed_scan_and_privileged_pr_trigger(self):
+        """Secret scan欠落とpull_request_targetの持込みを拒否する."""
+        (self.app / "Makefile").write_text("check:\n\ttrue\n")
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)
+        (self.app / "Makefile").write_text(self.files["apps/01-monolith/Makefile"])
+        workflow = self.root / ".github/workflows/ci.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_text("on:\n  pull_request_target:\n")
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)

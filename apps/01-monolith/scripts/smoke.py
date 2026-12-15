@@ -1,4 +1,4 @@
-"""browserや外部networkを使わず、実HTTP formの主要導線を検証する。"""
+"""localhostの実HTTP formを使って図書館の主要導線を検証する."""
 
 import http.cookiejar
 import re
@@ -6,29 +6,22 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+# loopback 上の実 HTTP form を操作し、browser automation や外部通信なしで主要導線を確認する。
 BASE = "http://127.0.0.1:18001"
 
 
 class Browser:
-    """cookieとCSRF tokenを保持してlocal HTTP requestを送るclient。"""
+    """cookieとCSRF tokenを保持してHTTP formを送る教材用client."""
 
     def __init__(self):
-        """cookie jar付きのHTTP openerを作成する。"""
+        """Cookie jarを初期化し、未取得のCSRF tokenを空にする."""
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
         )
         self.csrf = ""
 
     def request(self, path="/", form=None):
-        """local serverへrequestを送り、応答と遷移先を返す。
-
-        Args:
-            path: requestするpath。
-            form: POSTするform値。省略時はGET requestになる。
-
-        Returns:
-            HTTP status、HTML本文、応答URLのpath。
-        """
+        """Loopback serverへ要求し、status・HTML・最終pathを返す."""
         body = None if form is None else urllib.parse.urlencode(form).encode()
         request = urllib.request.Request(BASE + path, data=body)
         try:
@@ -43,14 +36,7 @@ class Browser:
             return response.status, html, urllib.parse.urlsplit(response.url).path
 
     def choose(self, member):
-        """指定した合成会員をsessionへ選択する。
-
-        Args:
-            member: fixtureに定義された会員名。
-
-        Raises:
-            SystemExit: 会員選択requestが成功しない場合。
-        """
+        """CSRF保護を通して合成利用者を選択する."""
         self.request()
         status, _, _ = self.request("/session", {"csrf": self.csrf, "member": member})
         if status != 200:
@@ -58,26 +44,13 @@ class Browser:
 
 
 def require(condition, message):
-    """条件が偽なら理由を示してsmoke checkを停止する。
-
-    Args:
-        condition: 成立している必要がある条件。
-        message: 条件に違反したときのエラー内容。
-
-    Raises:
-        SystemExit: 条件が偽の場合。
-    """
+    """条件が偽ならsmoke testを理由付きで失敗させる."""
     if not condition:
         raise SystemExit(message)
 
 
 def check_book_crud(alice, bob):
-    """書籍CRUDと閲覧のみ会員の更新拒否をHTTP経由で確かめる。
-
-    Args:
-        alice: 書籍作成・削除を行う会員client。
-        bob: 書籍更新を行う会員client。
-    """
+    """蔵書CRUDとread-only利用者による更新拒否をHTTP経由で確認する."""
     status, html, path = alice.request(
         "/books",
         {"csrf": alice.csrf, "title": "CRUD確認用の架空本", "author": "架空 著者"},
@@ -104,7 +77,7 @@ def check_book_crud(alice, bob):
 
 
 def main():
-    """貸出、返却、所有者分離、書籍CRUDのsmoke checkを実行する。"""
+    """貸出・返却・権限拒否・CRUD・healthの主要HTTP導線を検証する."""
     alice, bob = Browser(), Browser()
     alice.choose("alice")
     bob.choose("bob")

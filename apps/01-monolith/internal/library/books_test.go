@@ -9,9 +9,16 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+/*
+蔵書の CRUD、入力境界、権限、貸出履歴の保護を検証する。
+
+競合テストでは別々の SQLite 接続から貸出と削除を行い、履歴の確認と変更が競合しても
+両方が成功しないことを確かめる。
+*/
+
 var cataloguer = library.Actor{MemberID: "alice", CanBorrow: true, CanManageBooks: true}
 
-// createBook は編集可能な蔵書fixtureを作成し、失敗時はテストを停止する。
+// createBook は管理者fixtureを使い、前後空白を含む蔵書を作成する。
 func createBook(t *testing.T, service *library.Service) store.Book {
 	t.Helper()
 	book, err := service.CreateBook(t.Context(), library.BookInput{Title: " 追加する本 ", Author: " 架空 著者 "}, cataloguer)
@@ -21,7 +28,7 @@ func createBook(t *testing.T, service *library.Service) store.Book {
 	return book
 }
 
-// TestCreateAndUpdateBookPersist は入力正規化後の変更がDB再接続後も残ることを確認する。
+// TestCreateAndUpdateBookPersist はCRUD更新値が別connectionからも読めることを確認する。
 func TestCreateAndUpdateBookPersist(t *testing.T) {
 	service, path := newService(t)
 	book := createBook(t, service)
@@ -43,7 +50,7 @@ func TestCreateAndUpdateBookPersist(t *testing.T) {
 	}
 }
 
-// TestDeleteBookWithoutHistoryRemovesOnlyThatBook は履歴のない削除とseed蔵書の保持を確認する。
+// TestDeleteBookWithoutHistoryRemovesOnlyThatBook は履歴なし削除がseed蔵書を変えないことを確認する。
 func TestDeleteBookWithoutHistoryRemovesOnlyThatBook(t *testing.T) {
 	service, _ := newService(t)
 	book := createBook(t, service)
@@ -62,7 +69,7 @@ func TestDeleteBookWithoutHistoryRemovesOnlyThatBook(t *testing.T) {
 	}
 }
 
-// TestBookInputValidationHasNoWriteSideEffect は不正入力でcreateとupdateがDBを変更しないことを確認する。
+// TestBookInputValidationHasNoWriteSideEffect は不正入力が作成・更新を変更しないことを確認する。
 func TestBookInputValidationHasNoWriteSideEffect(t *testing.T) {
 	service, _ := newService(t)
 	for _, input := range []library.BookInput{
@@ -85,7 +92,7 @@ func TestBookInputValidationHasNoWriteSideEffect(t *testing.T) {
 	}
 }
 
-// TestBookInputAcceptsUnicodeLengthBoundaries は日本語文字を文字数上限ちょうどで保存できることを確認する。
+// TestBookInputAcceptsUnicodeLengthBoundaries は文字数上限がbyte数でなくUnicode文字数であることを確認する。
 func TestBookInputAcceptsUnicodeLengthBoundaries(t *testing.T) {
 	service, _ := newService(t)
 	input := library.BookInput{Title: strings.Repeat("本", 200), Author: strings.Repeat("著", 100)}
@@ -95,7 +102,7 @@ func TestBookInputAcceptsUnicodeLengthBoundaries(t *testing.T) {
 	}
 }
 
-// TestBookMutationsRequireCatalogPermission は認証・権限の拒否で蔵書が変化しないことを確認する。
+// TestBookMutationsRequireCatalogPermission は認証・管理権限のない変更を拒否する。
 func TestBookMutationsRequireCatalogPermission(t *testing.T) {
 	service, _ := newService(t)
 	input := library.BookInput{Title: "変更不可", Author: "著者"}
@@ -122,7 +129,7 @@ func TestBookMutationsRequireCatalogPermission(t *testing.T) {
 	}
 }
 
-// TestBookReadUpdateDeleteRejectInvalidOrMissingID は無効IDと未登録IDの操作結果を確認する。
+// TestBookReadUpdateDeleteRejectInvalidOrMissingID はID不正と未登録IDを区別して拒否する。
 func TestBookReadUpdateDeleteRejectInvalidOrMissingID(t *testing.T) {
 	service, _ := newService(t)
 	for _, tc := range []struct {
@@ -140,7 +147,7 @@ func TestBookReadUpdateDeleteRejectInvalidOrMissingID(t *testing.T) {
 	}
 }
 
-// TestDeleteProtectsActiveAndReturnedLoanHistory は貸出中・返却済みの履歴を削除から保護する。
+// TestDeleteProtectsActiveAndReturnedLoanHistory は貸出中・返却済み両方の履歴を削除から守る。
 func TestDeleteProtectsActiveAndReturnedLoanHistory(t *testing.T) {
 	for _, state := range []string{"active", "returned"} {
 		t.Run(state, func(t *testing.T) {
@@ -157,7 +164,7 @@ func TestDeleteProtectsActiveAndReturnedLoanHistory(t *testing.T) {
 	}
 }
 
-// loanInState は指定状態の貸出を準備し、後続テストの履歴条件を揃える。
+// loanInState は指定状態の貸出fixtureを作成して返す。
 func loanInState(t *testing.T, service *library.Service, state string) store.Loan {
 	t.Helper()
 	loan, err := service.BorrowBook(t.Context(), 1, cataloguer)
@@ -173,7 +180,7 @@ func loanInState(t *testing.T, service *library.Service, state string) store.Loa
 	return loan
 }
 
-// TestUpdateBookPreservesLoanAndOwnership は書籍編集で貸出ID・状態・他会員への秘匿が崩れないことを確認する。
+// TestUpdateBookPreservesLoanAndOwnership は書誌更新が貸出状態と他利用者への秘匿を保つことを確認する。
 func TestUpdateBookPreservesLoanAndOwnership(t *testing.T) {
 	service, _ := newService(t)
 	loan := loanInState(t, service, "active")
@@ -194,7 +201,7 @@ func TestUpdateBookPreservesLoanAndOwnership(t *testing.T) {
 	}
 }
 
-// TestDeleteAndBorrowOnIndependentConnectionsCannotBothSucceed は別接続間で削除と貸出が同時成功しないことを確認する。
+// TestDeleteAndBorrowOnIndependentConnectionsCannotBothSucceed は別connectionの競合で二重成功しないことを確認する。
 func TestDeleteAndBorrowOnIndependentConnectionsCannotBothSucceed(t *testing.T) {
 	service, path := newService(t)
 	other, err := store.Open(t.Context(), path)
@@ -219,7 +226,7 @@ func TestDeleteAndBorrowOnIndependentConnectionsCannotBothSucceed(t *testing.T) 
 	}
 }
 
-// assertDeleteBorrowOutcome は競合時に削除と貸出のどちらか一方だけが成立することを検証する。
+// assertDeleteBorrowOutcome は削除・貸出競合で許可する成功とnot foundの組み合わせを検証する。
 func assertDeleteBorrowOutcome(t *testing.T, deleteErr, borrowErr error) {
 	t.Helper()
 	if deleteErr == nil {

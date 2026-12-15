@@ -1,4 +1,3 @@
-// Package store は単一のSQLiteデータベースを管理し、HTTPや業務Serviceには依存しない。
 package store
 
 import (
@@ -15,20 +14,24 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+/*
+教材が使う単一の SQLite データベースを管理する。
+
+HTTP や業務サービスには依存せず、schema・トランザクション・永続化の境界を担当する。
+*/
+
 var (
-	// ErrNotFound は、指定されたデータが存在しないか、所有者条件に一致しない場合に返す。
-	ErrNotFound = errors.New("resource not found")
-	// ErrUnavailable は、書籍がすでに貸出中である場合に返す。
+	ErrNotFound    = errors.New("resource not found")
 	ErrUnavailable = errors.New("book already borrowed")
 )
 
 //go:embed migrations/0001_library.sql
 var migration string
 
-// Store はSQLiteへの接続と、呼び出し元が指定するトランザクション境界を管理する。
+// Store は SQLite 接続とマイグレーション済み DB を所有する。
 type Store struct{ db *sql.DB }
 
-// Book は蔵書情報と、現在の貸出状態を表す。
+// Book は蔵書情報と、呼び出し利用者に見せる貸出状態を表す。
 type Book struct {
 	ID         int64
 	Title      string
@@ -37,7 +40,7 @@ type Book struct {
 	MyLoanID   string
 }
 
-// Loan は会員に紐づく貸出と返却状態を表す。
+// Loan は貸出記録を表す。ReturnedAt が空なら貸出中である。
 type Loan struct {
 	ID         string
 	BookID     int64
@@ -46,8 +49,10 @@ type Loan struct {
 	ReturnedAt string
 }
 
-// Open はSQLiteストアを開き、外部キー制約と有限のbusy timeoutを有効にする。
-// 即時書き込みトランザクションと部分一意indexにより、別接続からの重複貸出も防ぐ。
+// Open は SQLite を開き、必要な schema migration を適用する。
+//
+// 外部キー制約と有限の busy timeout を全接続に設定する。即時書き込みトランザクションと
+// 部分一意 index により、別接続・別プロセスとの貸出競合も DB 側で防ぐ。
 func Open(ctx context.Context, path string) (*Store, error) {
 	absolute, err := filepath.Abs(path)
 	if err != nil {
@@ -76,16 +81,16 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	return database, nil
 }
 
-// Close はSQLite接続を閉じる。
+// Close はSQLite connection poolを閉じる。
 func (s *Store) Close() error { return s.db.Close() }
 
-// Ping はデータベース接続が応答するか確認する。
+// Ping はcontextの期限内にSQLiteへ接続できるか確認する。
 func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 
-// Begin はSQLiteの即時書き込みトランザクションを開始する。
+// Begin は呼び出し元のcontextを使ってtransactionを開始する。
 func (s *Store) Begin(ctx context.Context) (*sql.Tx, error) { return s.db.BeginTx(ctx, nil) }
 
-// migrate はschema version 1を必要な場合だけtransaction内で適用する。
+// migrate は schema migration と適用済み version の記録を同じ transaction で行う。
 func (s *Store) migrate(ctx context.Context) error {
 	tx, err := s.Begin(ctx)
 	if err != nil {
@@ -110,8 +115,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	return tx.Commit()
 }
 
-// Books は蔵書一覧を返し、貸出情報には指定会員本人の記録だけを含める。
-// 取得件数は最大100件に制限する。
+// Books は ID 順で最大 100 件の蔵書と、指定利用者本人の貸出 ID を返す。
 func (s *Store) Books(ctx context.Context, memberID string) ([]Book, error) {
 	rows, err := s.db.QueryContext(ctx, bookSelect+" ORDER BY b.id LIMIT 100", memberID)
 	if err != nil {
@@ -132,8 +136,9 @@ func (s *Store) Books(ctx context.Context, memberID string) ([]Book, error) {
 	return books, nil
 }
 
-// InsertLoan は書籍の存在確認と貸出登録を呼び出し元のトランザクション内で行う。
-// すでに有効な貸出があれば所有者を上書きせずErrUnavailableを返す。
+// InsertLoan は蔵書の存在確認と貸出登録を呼び出し元のトランザクション内で行う。
+//
+// 貸出中の蔵書に競合した場合は既存の所有者を上書きせず ErrUnavailable を返す。
 func (s *Store) InsertLoan(ctx context.Context, tx *sql.Tx, loan Loan, memberID string) error {
 	var title string
 	err := tx.QueryRowContext(ctx, "SELECT title FROM books WHERE id=?", loan.BookID).Scan(&title)
@@ -158,7 +163,7 @@ func (s *Store) InsertLoan(ctx context.Context, tx *sql.Tx, loan Loan, memberID 
 const loanSelect = `SELECT l.id,l.book_id,b.title,l.borrowed_at,COALESCE(l.returned_at,'')
  FROM loans l JOIN books b ON b.id=l.book_id WHERE l.id=? AND l.member_id=?`
 
-// scanLoan はquery結果をLoanへ読み込み、対象なしをErrNotFoundへ統一する。
+// scanLoan はquery resultをLoanへ変換し、存在しない貸出を共通errorへ写像する。
 func scanLoan(row *sql.Row) (Loan, error) {
 	var loan Loan
 	err := row.Scan(&loan.ID, &loan.BookID, &loan.Title, &loan.BorrowedAt, &loan.ReturnedAt)
@@ -171,19 +176,19 @@ func scanLoan(row *sql.Row) (Loan, error) {
 	return loan, nil
 }
 
-// Loan は指定会員が所有する貸出を取得する。他の会員の記録はErrNotFoundとして扱う。
+// Loan は貸出 ID と利用者 ID の両方が一致する貸出だけを返す。
 func (s *Store) Loan(ctx context.Context, loanID, memberID string) (Loan, error) {
 	return scanLoan(s.db.QueryRowContext(ctx, loanSelect, loanID, memberID))
 }
 
-// ReturnRequest は返却対象の所有者と正規化済みUTC時刻をまとめる。
+// ReturnRequest は返却対象を本人の貸出に限定し、保存する返却時刻を渡す。
 type ReturnRequest struct {
 	LoanID     string
 	MemberID   string
 	ReturnedAt string
 }
 
-// ReturnLoan は指定会員の貸出だけを返却し、既存の返却時刻を保持する。
+// ReturnLoan は本人の貸出だけを返却済みにし、最初の返却時刻を維持する。
 func (s *Store) ReturnLoan(ctx context.Context, tx *sql.Tx, request ReturnRequest) (Loan, error) {
 	result, err := tx.ExecContext(ctx, "UPDATE loans SET returned_at=COALESCE(returned_at,?) WHERE id=? AND member_id=?", request.ReturnedAt, request.LoanID, request.MemberID)
 	if err != nil {
@@ -199,7 +204,7 @@ func (s *Store) ReturnLoan(ctx context.Context, tx *sql.Tx, request ReturnReques
 	return scanLoan(tx.QueryRowContext(ctx, loanSelect, request.LoanID, request.MemberID))
 }
 
-// Counts は蔵書総数と、返却されていない貸出数を返す。
+// Counts は蔵書数と貸出中の件数を返す。
 func (s *Store) Counts(ctx context.Context) (int, int, error) {
 	var books, active int
 	err := s.db.QueryRowContext(ctx, "SELECT (SELECT COUNT(*) FROM books),(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL)").Scan(&books, &active)

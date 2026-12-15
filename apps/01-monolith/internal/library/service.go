@@ -1,4 +1,3 @@
-// Package library は書籍・貸出の業務操作とトランザクション境界を担う。
 package library
 
 import (
@@ -11,43 +10,43 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
-// timestampLayout は、SQLの時刻文字列比較が時系列順になる固定幅UTC形式を表す。
+/*
+蔵書と貸出のユースケース、およびそのトランザクション境界を管理する。
+
+HTTP の利用者情報を受け取り、権限・業務ルールを確認して store の操作を組み合わせる。
+*/
+
+// timestampLayout は SQLite の文字列比較で時系列順が保たれる固定幅 UTC 形式。
 const timestampLayout = "2006-01-02T15:04:05.000000000Z"
 
 var (
-	// ErrNotFound は、対象が存在しないか、呼び出し元から参照できない場合に返す。
-	ErrNotFound = store.ErrNotFound
-	// ErrUnavailable は、書籍がすでに貸出中で新しい貸出を作れない場合に返す。
-	ErrUnavailable = store.ErrUnavailable
-	// ErrBookReferenced は、貸出履歴のある書籍を削除しようとした場合に返す。
-	ErrBookReferenced = store.ErrBookReferenced
-	// ErrUnauthenticated は、合成会員が選択されていない場合に返す。
+	ErrNotFound        = store.ErrNotFound
+	ErrUnavailable     = store.ErrUnavailable
+	ErrBookReferenced  = store.ErrBookReferenced
 	ErrUnauthenticated = errors.New("select a fixture member first")
-	// ErrForbidden は、選択した会員に操作権限がない場合に返す。
-	ErrForbidden = errors.New("read-only member")
-	// ErrInvalid は、入力値または対象IDが業務上受け付けられない場合に返す。
-	ErrInvalid = errors.New("invalid input")
+	ErrForbidden       = errors.New("read-only member")
+	ErrInvalid         = errors.New("invalid input")
 )
 
-// Actor は、要求を実行する合成会員と許可された操作を表す。
+// Actor は認可判定に使うサーバー側の利用者情報を表す。
 type Actor struct {
 	MemberID       string
 	CanBorrow      bool
 	CanManageBooks bool
 }
 
-// Service は、書籍・貸出の業務ルールをstoreの永続化操作に結び付ける。
+// Service は図書館のユースケースを実行する。
 type Service struct{ store *store.Store }
 
-// New は、指定されたstoreを使う書籍・貸出Serviceを作成する。
+// New は SQLite store を使う図書館サービスを作成する。
 func New(database *store.Store) *Service { return &Service{store: database} }
 
-// Books は、指定されたactorに紐づく貸出情報を含む蔵書一覧を取得する。
+// Books は利用者に紐づく貸出状態を含めて蔵書一覧を返す。
 func (s *Service) Books(ctx context.Context, actor Actor) ([]store.Book, error) {
 	return s.store.Books(ctx, actor.MemberID)
 }
 
-// requireMember は貸出を操作できる会員が選択されていることを確認する。
+// requireMember は貸出操作に必要な認証と利用者権限を確認する。
 func requireMember(actor Actor) error {
 	if actor.MemberID == "" {
 		return ErrUnauthenticated
@@ -58,8 +57,9 @@ func requireMember(actor Actor) error {
 	return nil
 }
 
-// BorrowBook は利用可能な書籍の貸出を1件だけ確定する。
-// actorは信頼済みsessionから受け取り、clientが送るmember_idでは認証しない。
+// BorrowBook は利用可能な蔵書に貸出を 1 件だけ登録する。
+//
+// actor はサーバー側セッションから受け取り、クライアントが送った member_id は信用しない。
 func (s *Service) BorrowBook(ctx context.Context, bookID int64, actor Actor) (store.Loan, error) {
 	if err := requireMember(actor); err != nil {
 		return store.Loan{}, err
@@ -82,7 +82,7 @@ func (s *Service) BorrowBook(ctx context.Context, bookID int64, actor Actor) (st
 	return s.store.Loan(ctx, loan.ID, actor.MemberID)
 }
 
-// Loan は、actorが所有する貸出だけを取得する。他の会員の貸出は見つからない扱いにする。
+// Loan は指定された利用者自身の貸出だけを返す。
 func (s *Service) Loan(ctx context.Context, loanID string, actor Actor) (store.Loan, error) {
 	if err := requireMember(actor); err != nil {
 		return store.Loan{}, err
@@ -90,7 +90,9 @@ func (s *Service) Loan(ctx context.Context, loanID string, actor Actor) (store.L
 	return s.store.Loan(ctx, loanID, actor.MemberID)
 }
 
-// ReturnBook はactor本人の貸出だけを返却する。再送しても返却時刻を変えず、commit前の失敗では状態を変更しない。
+// ReturnBook は利用者本人の貸出を返却済みにする。
+//
+// 同じ返却要求を繰り返しても最初の返却時刻を維持し、commit 前に失敗した場合は状態を変えない。
 func (s *Service) ReturnBook(ctx context.Context, loanID string, actor Actor) (store.Loan, error) {
 	if err := requireMember(actor); err != nil {
 		return store.Loan{}, err

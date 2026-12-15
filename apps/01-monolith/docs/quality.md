@@ -1,19 +1,19 @@
 # Tier 1の技術検証と未確認
 
-2026-12-14。本人だけ・合成データ・localhostの学習用MVP。品質目標はTier 1。[共通Q01〜Q10](https://github.com/maton369/architecture-practice/blob/main/docs/QUALITY_TIER1.md)を適用。技術実装・自動検証と、本人の理解/手動UI確認は別の判定。
+2026-12-14。本人だけ・合成データ・localhostの学習用MVP。品質目標はTier 1。[共通Q01〜Q09](https://github.com/maton369/architecture-practice/blob/main/docs/QUALITY_TIER1.md)を適用。技術実装・自動検証と、本人の理解/手動UI確認は別の判定。
 
 | 項目 | 実装・証拠 | 状態 |
 | --- | --- | --- |
-| Q01 | Compose build/healthy、停止後のHTTP接続失敗、再起動保持、destroyとseed復元。launcherの他教材拒否/lock/限定削除を4試験で確認 | 技術検証済み。本人の実操作は未確認 |
+| Q01 | Compose build/healthy、停止後のHTTP接続失敗、再起動保持、destroyとseed復元。launcherの他教材拒否/lock/限定削除を4試験で確認。今回限りの明示承認でPlaywrightの表示・操作も検証し、画面画像とJSON結果をignored `.cache/playwright-ui-*`へ保存 | 技術/UI自動検証済み。本人の実操作は未確認 |
 | Q02 | 実SQLite＋HTTPで蔵書CRUDと貸出/返却。入力・永続化・履歴あり削除拒否、独立DB接続間の貸出/削除競合、10並行貸出、返却再送が新しい貸出を壊さない。race/shuffle付きtest | 合格 |
-| Q03 | 未選択更新401、見学者更新403、他利用者の貸出GET/返却404・副作用なし。共有蔵書は公開参照、A/Bのみ管理可能。入力member_id/権限指定の無視、LIMIT100、最小Book/Loan | 合格。マルチテナントT01〜T14は01では対象外 |
-| Q04 | go.mod/go.sum、整形用package-lock.json、image version/digest、tool version/checksum、ignore、gitleaks検出なし。依存/ツールはrepo cacheへ配置 | ファイル固定・secret scanは合格。go.sumとpackage-lock.jsonを含む単一repo初回commitを記録し、lockfile条件を満たす |
+| Q03 | 未選択更新401、見学者更新403、他利用者の貸出GET/返却404・副作用なし。共有蔵書は公開参照、A/Bのみ管理可能。入力member_id/権限指定の無視、LIMIT100、最小Book/Loan | 旧計画の認可試験は合格。全25教材へ追加されたtenant baselineは未実装で未達 |
+| Q04 | go.mod/go.sum、整形用package-lock.json、image version/digest、tool version/checksum、ignore、gitleaks検出なし。依存/ツールはrepo cacheへ配置 | アプリ依存は固定・secret scanは合格。Playwright package/browserはローカル依存でpinせず、任意UI検証で利用可能性を明示確認。go.sumとpackage-lock.jsonを含む単一repo初回commitを記録 |
 | Q05 | gofmt/goimports、HTML/CSSのPrettier、go mod tidy -diff、go vet、複雑度/引数数を含むgolangci-lint（0 issues）、race test、依存方向check、AGENTS/CLAUDE metadata一致、Tier補助7/7 | 合格。補助検査だけでTier全体を保証しない |
 | Q06 | Host、CrossOriginProtection、CSRF、escape、cookie、body8KiB、rate300/min、session128件/1時間、timeout、generic error。拒否試験とASVS適用表 | 下表のローカル範囲で確認。外部監査なし |
 | Q07 | health、JSONエラーログ/request ID、実HTTPsmoke、checkpoint/rollback、DB失敗のHTTP500試験 | 合格。外部監視/通知は不要 |
 | Q08 | 破棄可能fixture。停止付きsnapshotとrestoreを実volume・実DBで確認。無関係SQLiteのrestore拒否と元DB維持 | 合格。同volume内snapshotは災害対策backupではない |
 | Q09 | README、構成preview、Code Tour、依存/通信/シーケンス、ADR、デバッグ、変更演習 | 文書作成・参照検査済み。本人の理解は未確認 |
-| Q10 | Python公開APIはGoogle形式、Go公開宣言はGo doc comment。Ruff/reviveで欠落と対応可能な形式を検査し、意味品質を人がレビュー | 合格。Ruffのdocstring検査、golangci-lintのrevive検査、変更対象コメントの意味レビュー済み |
+| Q10 | 全first-party Go named type/function/methodとPython module/class/function/methodを対象とするAST検査・負例試験、RuffのGoogle形式検査 | 存在・形式の自動検査に合格。意味の有用性と本人の理解は別判定 |
 
 ## ASVS L1の適用
 
@@ -40,7 +40,7 @@
 
 ## 未確認
 
-本人の画面操作、キーボード/配置の目視、AIなしの説明・変更演習、UI screenshotは未確認。エージェントのbrowser自動化には隔離VMが必要で、ホストbrowserは操作していない。READMEには実装の構成図を埋め込んだ。AWS/Terraformの実行もしていない。
+本人の画面操作、キーボード/配置の確認、AIなしの説明・変更演習は未確認。今回のPlaywrightはユーザーが明示承認した一回限りのホスト実行で、隔離VM相当ではなく、共有のブラウザー方針も変更しない。自動assertionとスクリーンショットは本人の操作・理解を証明しない。画像とJSON結果はignored `.cache/playwright-ui-*`に保存し、READMEにはUI画像として埋め込んでいない。AWS/Terraformの実行もしていない。
 
 ## 規約の再確認（2026-12-14）
 

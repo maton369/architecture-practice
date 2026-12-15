@@ -1,6 +1,7 @@
 version: "2"
 linters:
   default: standard
+  # error 処理・request context・複雑度・API 形状の退行を追加検出する。
   enable: [bodyclose, errorlint, noctx, modernize, funlen, nestif, gocyclo, gocognit, revive]
   settings:
     funlen:
@@ -20,7 +21,6 @@ linters:
         - name: argument-limit
           arguments: [4]
         - name: var-naming
-        - name: exported
 formatters:
   enable: [gofmt, goimports]
   settings:

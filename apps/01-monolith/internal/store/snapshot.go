@@ -10,8 +10,13 @@ import (
 	"path/filepath"
 )
 
-// Backup はVACUUM INTOで整合したsnapshotを作り、指定pathだけを置き換える。
-// 一時ファイルを同じdirectoryに置き、完成したcopyをrenameして公開する。
+/*
+SQLite の整合性を保ったバックアップ作成と、検証済みスナップショットからの復元を扱う。
+
+ファイル置換は一時ファイルを経由し、途中で失敗しても既存 DB を部分書き込みで壊さない。
+*/
+
+// Backup は VACUUM INTO で整合性のある独立コピーを作り、指定先へ原子的に置き換える。
 func (s *Store) Backup(ctx context.Context, path string) error {
 	temporary, err := os.CreateTemp(filepath.Dir(path), "snapshot-*.sqlite")
 	if err != nil {
@@ -31,8 +36,9 @@ func (s *Store) Backup(ctx context.Context, path string) error {
 	return os.Rename(name, path)
 }
 
-// RestoreSnapshot はsnapshotを検証してからdatabase fileを置き換える。
-// 呼び出し側は、同じdatabaseを使うapplicationが停止済みであることを保証する。
+// RestoreSnapshot はアプリ停止中に、検証済みスナップショットで DB を置き換える。
+//
+// 起動中の DB と同じファイルを置き換えないよう、呼び出し側の launcher が停止を先に確認する。
 func RestoreSnapshot(ctx context.Context, databasePath, snapshotPath string) (restoreErr error) {
 	snapshot, err := sql.Open("sqlite", "file:"+filepath.ToSlash(snapshotPath)+"?mode=ro")
 	if err != nil {
@@ -45,7 +51,7 @@ func RestoreSnapshot(ctx context.Context, databasePath, snapshotPath string) (re
 	return replaceFromSnapshot(databasePath, snapshotPath)
 }
 
-// validateSnapshot はSQLite整合性、schema version、library tableの読み取り可能性を確認する。
+// validateSnapshot はSQLite整合性、schema version、図書館固有schemaを確認する。
 func validateSnapshot(ctx context.Context, snapshot *sql.DB) error {
 	var integrity string
 	if err := snapshot.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity); err != nil {
@@ -68,7 +74,7 @@ func validateSnapshot(ctx context.Context, snapshot *sql.DB) error {
 	return nil
 }
 
-// replaceFromSnapshot はdatabaseと同じdirectoryに同期済みcopyを作ってからrenameする。
+// replaceFromSnapshot はcopyをsyncしてから一時fileをDB pathへ原子的に置き換える。
 func replaceFromSnapshot(databasePath, snapshotPath string) (restoreErr error) {
 	source, err := os.Open(snapshotPath)
 	if err != nil {

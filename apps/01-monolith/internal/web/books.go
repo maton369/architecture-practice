@@ -8,12 +8,13 @@ import (
 )
 
 /*
-このファイルは書籍画面のHTTP境界を担う。
-フォーム値を入力型へ変換し、セッションのActorとともにlibrary Serviceへ渡して応答を組み立てる。
-編集権限と書籍の業務ルールはServiceに委ね、handlerごとに異なる認可判定を持たない。
+蔵書詳細と CRUD の HTTP 境界を担当し、form・path parameterをlibraryの型へ変換する。
+
+認可、入力値の検証、貸出履歴との整合性はlibraryに委ねる。handlerはHTTP statusとredirectを決める。
 */
 
-// bookID はpath valueを正の蔵書IDへ変換し、不正値を業務入力エラーにする。
+// bookID はrequest pathのidを正の10進int64へ変換する。
+// idが欠落・不正形式・0以下ならlibrary.ErrInvalidを返す。
 func bookID(r *http.Request) (int64, error) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
@@ -22,12 +23,15 @@ func bookID(r *http.Request) (int64, error) {
 	return id, nil
 }
 
-// bookInput はPOST formから変更可能なtitleとauthorだけを抽出する。
+// bookInput はParseForm済みrequestからtitleとauthorだけを蔵書入力へ移す。
+// member IDや貸出状態など、利用者が変更できない値はformから受け取らない。
 func bookInput(r *http.Request) library.BookInput {
 	return library.BookInput{Title: r.PostForm.Get("title"), Author: r.PostForm.Get("author")}
 }
 
-// bookDetail は書籍IDを検証し、serviceが認可した蔵書情報を詳細templateへ渡す。
+// bookDetail はpathの蔵書IDとserver-side sessionの利用者を使い、蔵書詳細を表示する。
+// 蔵書情報は共有し、貸出IDは本人のものだけをserviceから受け取る。
+// ID不正や取得失敗は共通のHTTP error応答へ変換する。
 func (a *app) bookDetail(w http.ResponseWriter, r *http.Request) {
 	id, err := bookID(r)
 	if err != nil {
@@ -45,7 +49,8 @@ func (a *app) bookDetail(w http.ResponseWriter, r *http.Request) {
 	a.render(w, r, "book", page)
 }
 
-// createBook はserviceで検証・登録した蔵書の詳細画面へredirectする。
+// createBook はformのtitle・authorとsessionのactorで蔵書作成を依頼する。
+// libraryが権限と入力を検証し、成功時は作成した蔵書詳細へ303でredirectする。
 func (a *app) createBook(w http.ResponseWriter, r *http.Request) {
 	book, err := a.service.CreateBook(r.Context(), bookInput(r), requestSession(r).Actor)
 	if err != nil {
@@ -55,7 +60,8 @@ func (a *app) createBook(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/books/"+strconv.FormatInt(book.ID, 10), http.StatusSeeOther)
 }
 
-// updateBook はpath IDとform項目をserviceへ渡し、更新後の詳細画面へredirectする。
+// updateBook はpathのidとformのtitle・authorを分けてserviceへ渡す。
+// serviceが認可・入力検証・更新を行い、成功時は更新後の詳細へ303でredirectする。
 func (a *app) updateBook(w http.ResponseWriter, r *http.Request) {
 	id, err := bookID(r)
 	if err != nil {
@@ -71,7 +77,9 @@ func (a *app) updateBook(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/books/"+strconv.FormatInt(book.ID, 10), http.StatusSeeOther)
 }
 
-// deleteBook は明示確認とserviceの業務条件を通過した蔵書だけを削除する。
+// deleteBook はformのconfirmがyesの場合だけserviceへ削除を依頼する。
+// serviceは貸出履歴のある蔵書を拒否する。成功時は一覧へ303でredirectし、
+// 確認不足・権限不足・履歴保護などの失敗は共通のHTTP error応答にする。
 func (a *app) deleteBook(w http.ResponseWriter, r *http.Request) {
 	id, err := bookID(r)
 	if err != nil {
@@ -82,6 +90,7 @@ func (a *app) deleteBook(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, r, library.ErrInvalid)
 		return
 	}
+	// POST に明示確認を要求し、リンクを開いただけで蔵書を削除しない。
 	if err := a.service.DeleteBook(r.Context(), id, requestSession(r).Actor); err != nil {
 		a.fail(w, r, err)
 		return

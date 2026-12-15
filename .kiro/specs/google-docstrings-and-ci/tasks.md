@@ -1,73 +1,51 @@
 # Implementation Plan
 
 - [x] 1. Establish repository doc-comment standards and contributor guidance
-  - Update `docs/CODING_STANDARDS.md` with the verified Python Google-style and Go doc-comment rules, Japanese-language convention, source references, and the boundary between lint and human review.
+  - Update `docs/CODING_STANDARDS.md` with complete current Python/Go declaration coverage, language-native formats, Japanese-language convention, source references, future-language policy, and the boundary between static checks and human review.
   - Add concise links and summaries to the root `AGENTS.md` and the 01 monolith `AGENTS.md` and `CLAUDE.md`; avoid duplicating the full reference.
-  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.3_
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.3, 7.1, 7.4_
 - [x] 2. Extend the local shared Skills without disturbing existing edits
-  - Update `readable-code` and `human-maintainability` with the language-specific rules, selective documentation coverage, Japanese-language convention, and limits of automated semantic checks.
+  - Update `readable-code` and `human-maintainability` with the language-specific rules, complete current Go/Python declaration coverage, Japanese-language convention, future-language guidance, and limits of automated semantic checks.
   - Inspect and preserve the pre-existing edits in the shared Skills repository; do not stage or create a separate PR for that repository.
-  - _Requirements: 2.2, 2.5_
+  - _Requirements: 2.2, 2.5, 7.1, 7.4_
 - [x] 3. Enforce Go documentation and add justified comments
-  - Run the existing Go checks before changes to establish current failures.
-  - Enable and verify `revive` exported-comment enforcement; document exported declarations that need comments without adding boilerplate to private functions.
-  - Add or revise only useful Go comments in `apps/01-monolith/internal/web/books.go` and other declarations revealed by the check.
-  - Run `make -C apps/01-monolith check` and review comment accuracy and rationale.
-  - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.4, 3.3, 3.4, 3.5_
+  - Add AST checker tests first for named types, functions, methods, grouped types, private declarations, test files, missing/wrong-prefix comments, anonymous literals, generated/vendor exclusions, and parse failures.
+  - Implement the standard-library Go AST checker and integrate it into `apps/01-monolith/Makefile`.
+  - Add meaningful Japanese Go doc comments to every maintained named type, function, and method in implementation and test files, including private declarations and the checker itself.
+  - Run `make -C apps/01-monolith check` and review comment accuracy, contract, and test intent.
+  - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.4, 3.3, 3.4, 3.5, 3.7_
 - [x] 4. Add Tier 1 Q10 and enforce Python docstrings
   - Add Q10 to `docs/QUALITY_TIER1.md`, keeping CI/CD itself outside the Tier 1 requirements.
-  - Configure Ruff for Google docstring conventions and missing public documentation checks; keep exceptions narrow and justified.
-  - Run the relevant Python checks before and after the configuration change, then add or revise only docstrings needed to satisfy Q10.
-  - Review module docstring placement, section applicability, annotation redundancy, comment accuracy, and useful private contracts.
-  - _Requirements: 1.1, 1.2, 1.4, 1.5, 3.1, 3.2, 3.4, 3.5, 3.6_
-- [x] 5. Make the Tier 1 checker available without private Skills access
-  - Add the checker snapshot from `maton369/claude-skills` commit `6309fe3a984f7dee46fb8ba7604e67a80875521a` to the repository and record its provenance.
-  - Update the 01 wrapper to prefer the repository-local checker while preserving an explicit `QUALITY_TIER_CHECKER` override.
-  - Verify the check succeeds without the user-local Skills path and that a missing repository checker remains an error.
-  - _Requirements: 3.4, 4.1, 4.6, 4.7_
-- [x] 6. Add the CI workflow and document the decision
+  - Add AST checker tests first for modules, public/private functions, async/nested functions, classes/methods, tests, generated/vendor exclusions, and parse failures.
+  - Configure Ruff for the Google convention and add the repository-local Python AST checker to the app `check` target.
+  - Add meaningful Japanese Google-style docstrings to every maintained Python module, named class, function, and method in implementation and test files.
+  - Review summary quality, applicable sections, annotation redundancy, and semantic accuracy.
+  - _Requirements: 1.1, 1.2, 1.4, 1.5, 2.4, 3.1, 3.2, 3.4, 3.5, 3.6, 3.8_
+- [ ] 5. Add the CI workflow and document the decision
   - Add `docs/adr/0006-github-actions-ci.md` describing the alternatives, the requested GitHub Actions choice, and why deployment is excluded.
   - Add `.github/workflows/ci.yml` for root checks and 01 `make check` on pull requests and pushes to `main`.
   - Pin official actions to verified immutable commit SHAs; configure explicit tool versions, read-only permissions, bounded timeouts, concurrency cancellation, and non-persistent checkout credentials.
   - Add the PR-only no-op placeholder after successful checks; verify it performs no checkout, network access, credential use, or mutation.
-  - Ensure pinned tool setup selects each platform's published asset name and cover Linux architecture naming with regression tests.
   - Validate the workflow with `actionlint` and inspect its triggers, permissions, action references, and failure gating.
-  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
-- [x] 7. Prepare the reusable GPT CI/CD investigation prompt
+  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
+- [x] 6. Prepare the reusable GPT CI/CD investigation prompt
   - Include the prompt in the PR description and final response rather than adding an unrelated documentation file.
   - Require evidence-based findings, file/line citations, official-source references, separation of verified facts from recommendations, and explicit limits.
   - State that deployment, AWS resources, and AWS credentials are out of scope.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
-- [x] 8. Validate the approved scope and verify the hosted pull request
+- [ ] 7. Validate the approved scope and verify the hosted pull request
   - Work from a clean worktree based on `origin/main`; preserve all existing uncommitted changes in the current repository and shared Skills repository.
   - Run the root plan/document checks, Python tests/lint/format checks, 01 `make check`, Kiro spec check, and workflow lint; report out-of-scope deployment/AWS checks as not run.
   - Create a feature branch, commit only the approved repository changes, push it, and open a PR against the default branch.
   - Verify the expected GitHub Actions checks and report their actual status; do not claim success for queued, cancelled, or failed runs.
   - _Requirements: 5.1, 5.2, 5.3, 5.4_
-
-## Follow-up: require comments on every Go declaration
-
-- [x] 9. Implement the Go declaration-comment checker
-  - Add fixture tests first for named types, standalone and grouped type declarations, functions, methods, tests, missing comments, incorrect identifier prefixes, anonymous functions, generated/vendor exclusions, and parser errors.
-  - Implement the checker with the Go standard library AST; require an attached doc comment group beginning with the declaration identifier and report violations with file and line.
-  - Include the checker source itself in coverage; add no external dependencies.
-  - _Requirements: 3.3, 3.4, 3.7_
-- [x] 10. Document every maintained Go declaration
-  - Run the checker to identify all missing or malformed comments in 01 monolith production and test code.
-  - Add meaningful Japanese comments to every named type, function, and method, including private declarations, tests, and the checker; describe responsibility, behavior, contract, or test scenario without boilerplate.
-  - Review for accurate explanations, useful contracts, and no redundant code paraphrase.
-  - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 2.4, 3.3, 3.5_
-- [x] 11. Enforce the checker in the app check gate
-  - Add the checker command to `apps/01-monolith/Makefile`'s `check` target so existing GitHub Actions validation invokes it through `make check`.
-  - Verify missing comments fail the target and a fully documented source tree passes it.
-  - Run `make -C apps/01-monolith check` and verify the existing workflow continues to execute that target without adding workflow permissions or dependencies.
-  - _Requirements: 3.4, 4.1, 4.2_
-- [x] 12. Synchronize documentation standards and Tier 1 guidance
-  - Update `docs/CODING_STANDARDS.md`, root/app `AGENTS.md` and `CLAUDE.md`, and the relevant local Skills so Python selective public-docstring coverage and complete named Go declaration coverage are consistent.
-  - Update Q10 in `docs/QUALITY_TIER1.md` to require the Go declaration check through `make check`; preserve the distinction between mechanical coverage and human review of comment meaning.
-  - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.4, 3.5, 3.6_
-- [x] 13. Validate the Go documentation policy end to end
-  - Run checker unit tests, the Go checker against the full maintained source tree, `make -C apps/01-monolith check`, and the existing root plan/Python/spec checks.
-  - Verify the GitHub Actions workflow runs the app check and report its actual result; do not claim success if it is queued, cancelled, or failing.
-  - Record any remaining human-only review or environment limitation separately from automated check results.
-  - _Requirements: 3.4, 3.5, 3.6, 4.1, 5.2, 5.3_
+- [x] 8. Define comment enforcement for future implementation languages
+  - Extend the shared standards and relevant Skills to require native documentation comments on named declarations for languages added later.
+  - For each language, identify the idiomatic format, code/test coverage, generated and third-party exclusions, and whether a static checker can enforce it.
+  - Record limitations and human-review requirements when reliable mechanical coverage is unavailable; do not copy Go/Python syntax into other languages.
+  - _Requirements: 2.2, 2.3, 7.1, 7.2, 7.3, 7.4_
+- [x] 9. Validate comments and preserve the worktree
+  - Run Go and Python checker unit tests, both repository-wide declaration checks, Ruff lint/format, `make -C apps/01-monolith check`, root plan tests, Kiro spec validation, and documentation reference checks.
+  - Confirm the requested `cmd/library/main.go` comments are retained and only meaningful missing details are added.
+  - Verify no pre-existing unrelated changes were staged, reverted, or overwritten; report any check limitation separately.
+  - _Requirements: 1.4, 2.5, 3.4, 3.5, 3.6, 3.7, 3.8, 7.2, 7.3_

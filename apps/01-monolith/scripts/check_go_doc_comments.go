@@ -208,10 +208,11 @@ func isGeneratedSource(source []byte) bool {
 	return false
 }
 
-// shouldSkipDirectory は生成物、依存物、VCS、ツールcacheのdirectoryを除外する。
+// shouldSkipDirectory は生成物、依存物、VCS、tool cacheのdirectoryを除外する。
 func shouldSkipDirectory(name string) bool {
 	switch name {
-	case ".build", ".cache", ".git", "vendor":
+	case ".build", ".cache", ".git", ".pytest_cache", ".ruff_cache", ".tox",
+		".venv", "__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv":
 		return true
 	default:
 		return false

@@ -1,0 +1,27 @@
+# Implementation Plan
+
+- [x] 1. Create a safe Playwright runner lifecycle
+  - Add the `test-ui` Make target and runner startup/teardown using the existing Go binary, a loopback-only address, an invocation-owned temporary `DATA_DIR`, and a fresh Playwright browser context.
+  - Verify startup readiness and cleanup on both success and failure; fail explicitly if Playwright or its browser executable is unavailable.
+  - _Requirements: 1.1, 1.3, 2.1, 2.2, 2.3_
+- [x] 2. Exercise primary rendered user flows
+  - Select synthetic users and verify their rendered identity.
+  - Use accessible page controls to navigate catalogue/detail, create/update/delete a synthetic book, and borrow/view/return a seeded book.
+  - _Requirements: 3.1, 3.2, 3.3_
+- [x] 3. Verify denied actions and preserve inspectable evidence
+  - Test anonymous/read-only write rejection, unchanged temporary DB state, and another user's loan denial; do not treat hidden controls as authorization.
+  - Restrict page requests to the local app origin, capture screenshots and a structured report, and fail on unexpected console errors, requests, or assertions.
+  - Add the explicit `.cache/playwright-ui-*/` ignore rule while keeping reusable runner source tracked.
+  - _Requirements: 1.2, 3.4, 3.5, 4.1, 4.2, 4.3_
+- [x] 4. Review and improve important code comments
+  - Inspect Go entrypoints, CRUD/domain rules, and transaction or concurrency boundaries against the maintainability comment contract.
+  - Add only verified comments that explain a necessary responsibility, rationale, or contract; report which properties remain human-reviewed rather than lint-enforced.
+  - _Requirements: 6.1, 6.2, 6.3, 6.4_
+- [x] 5. Update user-level Skills
+  - Add a reusable Playwright UI review Skill under `~/.agents/skills/`.
+  - Update `human-maintainability` guidance about the limits of lint and tests for semantic comment quality.
+  - _Requirements: 7.1, 7.2, 7.3_
+- [x] 6. Update verification docs and validate the complete change
+  - Document the explicit run command, evidence path, artifact ignore behavior, and the distinction between automated UI evidence and human Q01/Q09.
+  - Run the focused Playwright workflow, 01 checks, applicable root checks, and documentation reference checks; report any unavailable or unverified checks separately.
+  - _Requirements: 5.1, 5.2, 8.1, 8.2, 8.3_

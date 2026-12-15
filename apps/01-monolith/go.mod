@@ -1,5 +1,6 @@
 module architecture-practice/01-monolith
 
+// go は最低言語バージョン、toolchain はこのアプリで使う compiler の版を示す。
 go 1.26.0
 
 toolchain go1.26.12

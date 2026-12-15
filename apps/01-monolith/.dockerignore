@@ -3,6 +3,7 @@
 .data
 .build
 .git
+# 実行用 binary の build に不要な教材資料・開発 script を build context から除く。
 docs
 scripts
 README.md

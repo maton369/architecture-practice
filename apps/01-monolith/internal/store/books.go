@@ -7,15 +7,22 @@ import (
 	"fmt"
 )
 
-// ErrBookReferenced は、貸出履歴がある書籍を削除できない場合に返す。
+/*
+蔵書の検索・登録・更新・削除を SQLite に対して行う。
+
+貸出状態は共有情報として返し、本人の貸出 ID だけを利用者 ID で絞り込む。
+*/
+
+// ErrBookReferenced は貸出履歴のある蔵書を削除できないことを表す。
 var ErrBookReferenced = errors.New("book has loan history")
 
+// bookSelect は蔵書の共有状態と、指定利用者本人の貸出 ID を取得する。
 const bookSelect = `SELECT b.id,b.title,b.author,
  EXISTS(SELECT 1 FROM loans l WHERE l.book_id=b.id AND l.returned_at IS NULL),
  COALESCE((SELECT l.id FROM loans l WHERE l.book_id=b.id AND l.returned_at IS NULL AND l.member_id=?),'')
  FROM books b`
 
-// Book は書籍の公開情報と、指定会員本人の貸出状態を取得する。
+// Book は蔵書情報と、指定利用者本人の貸出 ID を返す。
 func (s *Store) Book(ctx context.Context, id int64, memberID string) (Book, error) {
 	var book Book
 	err := s.db.QueryRowContext(ctx, bookSelect+" WHERE b.id=?", memberID, id).
@@ -29,7 +36,7 @@ func (s *Store) Book(ctx context.Context, id int64, memberID string) (Book, erro
 	return book, nil
 }
 
-// InsertBook は呼び出し元のトランザクション内で蔵書を追加し、新しいIDを返す。
+// InsertBook は呼び出し側のトランザクションで蔵書を追加し、採番された ID を返す。
 func (s *Store) InsertBook(ctx context.Context, tx *sql.Tx, book Book) (int64, error) {
 	var id int64
 	if err := tx.QueryRowContext(ctx, "INSERT INTO books(title,author) VALUES(?,?) RETURNING id", book.Title, book.Author).Scan(&id); err != nil {
@@ -38,7 +45,7 @@ func (s *Store) InsertBook(ctx context.Context, tx *sql.Tx, book Book) (int64, e
 	return id, nil
 }
 
-// UpdateBook は呼び出し元のトランザクション内でタイトルと著者を更新する。
+// UpdateBook は呼び出し側のトランザクションで蔵書の編集可能項目を更新する。
 func (s *Store) UpdateBook(ctx context.Context, tx *sql.Tx, book Book) error {
 	var id int64
 	err := tx.QueryRowContext(ctx, "UPDATE books SET title=?,author=? WHERE id=? RETURNING id", book.Title, book.Author, book.ID).Scan(&id)
@@ -51,7 +58,10 @@ func (s *Store) UpdateBook(ctx context.Context, tx *sql.Tx, book Book) error {
 	return nil
 }
 
-// DeleteBook は貸出履歴を連鎖削除しない。返却済みを含む履歴があれば呼び出し元のトランザクション内で削除を拒否する。
+// DeleteBook は貸出行を連鎖削除せず、履歴のない蔵書だけを削除する。
+//
+// 返却済みも履歴として保持するため、貸出中・返却済みのどちらも条件付き DELETE を拒否する。
+// 判定は呼び出し元のトランザクション内で行う。
 func (s *Store) DeleteBook(ctx context.Context, tx *sql.Tx, id int64) error {
 	var deletedID int64
 	err := tx.QueryRowContext(ctx, `DELETE FROM books WHERE id=?

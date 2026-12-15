@@ -10,7 +10,7 @@ import (
 checkerの受け入れ条件を、宣言種別・違反・除外対象ごとに確認する。
 */
 
-// TestCheckSourceAcceptsDocumentedDeclarations は型・関数・methodの正しいdoc commentを受け付ける。
+// TestCheckSourceAcceptsDocumentedDeclarations は型・関数・methodの正しい日本語doc commentを受け付ける。
 func TestCheckSourceAcceptsDocumentedDeclarations(t *testing.T) {
 	source := `package sample
 
@@ -29,10 +29,10 @@ func (widget Widget) Update(repository Repository) {}
 
 	violations, err := checkSource("sample.go", source)
 	if err != nil {
-		t.Fatalf("checkSource returned an error: %v", err)
+		t.Fatalf("checkSourceがerrorを返した: %v", err)
 	}
 	if len(violations) != 0 {
-		t.Fatalf("checkSource reported unexpected violations: %+v", violations)
+		t.Fatalf("予期しない違反が報告された: %+v", violations)
 	}
 }
 
@@ -49,13 +49,13 @@ type (
 
 	violations, err := checkSource("group.go", source)
 	if err != nil {
-		t.Fatalf("checkSource returned an error: %v", err)
+		t.Fatalf("checkSourceがerrorを返した: %v", err)
 	}
 	if len(violations) != 1 {
-		t.Fatalf("got %d violations, want 1: %+v", len(violations), violations)
+		t.Fatalf("違反数 = %d、want 1: %+v", len(violations), violations)
 	}
 	if got, want := violations[0].identifier, "Second"; got != want {
-		t.Errorf("violation identifier = %q, want %q", got, want)
+		t.Errorf("違反識別子 = %q、want %q", got, want)
 	}
 }
 
@@ -72,16 +72,16 @@ type privateType struct{}
 
 	violations, err := checkSource("invalid.go", source)
 	if err != nil {
-		t.Fatalf("checkSource returned an error: %v", err)
+		t.Fatalf("checkSourceがerrorを返した: %v", err)
 	}
 	if len(violations) != 2 {
-		t.Fatalf("got %d violations, want 2: %+v", len(violations), violations)
+		t.Fatalf("違反数 = %d、want 2: %+v", len(violations), violations)
 	}
 	if got, want := violations[0].identifier, "missing"; got != want {
-		t.Errorf("first violation identifier = %q, want %q", got, want)
+		t.Errorf("最初の違反識別子 = %q、want %q", got, want)
 	}
 	if got, want := violations[1].identifier, "privateType"; got != want {
-		t.Errorf("second violation identifier = %q, want %q", got, want)
+		t.Errorf("次の違反識別子 = %q、want %q", got, want)
 	}
 }
 
@@ -98,10 +98,10 @@ func run() {
 
 	violations, err := checkSource("anonymous.go", source)
 	if err != nil {
-		t.Fatalf("checkSource returned an error: %v", err)
+		t.Fatalf("checkSourceがerrorを返した: %v", err)
 	}
 	if len(violations) != 0 {
-		t.Fatalf("checkSource reported unexpected violations: %+v", violations)
+		t.Fatalf("予期しない違反が報告された: %+v", violations)
 	}
 }
 
@@ -109,7 +109,7 @@ func run() {
 func TestCheckSourceReturnsSyntaxErrors(t *testing.T) {
 	_, err := checkSource("broken.go", "package sample\nfunc broken( {")
 	if err == nil {
-		t.Fatal("checkSource returned no error for invalid Go syntax")
+		t.Fatal("不正なGo構文でcheckSourceがerrorを返さなかった")
 	}
 }
 
@@ -131,24 +131,28 @@ func generated() {}
 
 func missingComment() {}
 `,
+		".build/generated.go": `package generated
+
+func missingComment() {}
+`,
 	}
 
 	for name, content := range files {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			t.Fatalf("create fixture directory: %v", err)
+			t.Fatalf("fixture directoryを作成できない: %v", err)
 		}
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-			t.Fatalf("write fixture %s: %v", name, err)
+			t.Fatalf("fixture %sを書き込めない: %v", name, err)
 		}
 	}
 
 	violations, err := checkTree(root)
 	if err != nil {
-		t.Fatalf("checkTree returned an error: %v", err)
+		t.Fatalf("checkTreeがerrorを返した: %v", err)
 	}
 	if len(violations) != 0 {
-		t.Fatalf("checkTree reported unexpected violations: %+v", violations)
+		t.Fatalf("予期しない違反が報告された: %+v", violations)
 	}
 }
 
@@ -158,20 +162,20 @@ func TestCheckTreeIncludesTestDeclarationsAndRelativeLocations(t *testing.T) {
 	source := "package sample\n\nfunc TestMissingComment() {}\n"
 	path := filepath.Join(root, "example_test.go")
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
-		t.Fatalf("write test fixture: %v", err)
+		t.Fatalf("test fixtureを書き込めない: %v", err)
 	}
 
 	violations, err := checkTree(root)
 	if err != nil {
-		t.Fatalf("checkTree returned an error: %v", err)
+		t.Fatalf("checkTreeがerrorを返した: %v", err)
 	}
 	if len(violations) != 1 {
-		t.Fatalf("got %d violations, want 1: %+v", len(violations), violations)
+		t.Fatalf("違反数 = %d、want 1: %+v", len(violations), violations)
 	}
 	if got, want := violations[0].path, "example_test.go"; got != want {
-		t.Errorf("violation path = %q, want %q", got, want)
+		t.Errorf("違反path = %q、want %q", got, want)
 	}
 	if got, want := violations[0].line, 3; got != want {
-		t.Errorf("violation line = %d, want %d", got, want)
+		t.Errorf("違反行 = %d、want %d", got, want)
 	}
 }

@@ -2,24 +2,30 @@ name: arch-01-monolith
 services:
   app:
     build: .
+    # 公開サービスではないため、host からの接続先を loopback に限定する。
     ports:
       - "127.0.0.1:18001:8080"
+    # コンテナを作り直しても演習データを保持する。named volume の削除は destroy で明示する。
     volumes:
       - library-data:/data
     labels:
       architecture.practice.lab: "01-monolith"
+    # 単一の教材を host の資源を占有しすぎず動かすための上限。
     mem_limit: 512m
     cpus: 1
     pids_limit: 64
+    # 書込先は /data のみとし、他の filesystem を read-only にして capability も外す。
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    # process 生存だけでなく、library の health mode で SQLite の応答も確認する。
     healthcheck:
       test: [CMD, /library, -mode, health]
       interval: 3s
       timeout: 4s
       retries: 10
       start_period: 3s
+    # Docker が強制終了する前に、server の時間制限付き graceful shutdown を完了させる。
     stop_grace_period: 8s
 volumes:
   library-data:

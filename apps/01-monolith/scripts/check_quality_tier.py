@@ -1,43 +1,28 @@
-"""ユーザーのホームに依存せず、Tier 1の補助検査を実行する。"""
+"""アプリのTier metadataを照合し、導入済みTier checkerへ委譲する."""
 
 import os
+import runpy
 import subprocess
 from pathlib import Path
 
-
-def metadata(path):
-    """規約ファイルから品質Tierに関するmetadataを読み取る。
-
-    Args:
-        path: 読み取るCLAUDE.mdまたはAGENTS.md。
-
-    Returns:
-        品質Tierに関するキーと値の辞書。
-    """
-    return {
-        key: value.strip()
-        for line in path.read_text().splitlines()
-        if ":" in line
-        for key, value in [line.split(":", 1)]
-        if key in {"quality-tier", "quality-tier-override", "stack"}
-    }
-
-
-if metadata(Path("CLAUDE.md")) != metadata(Path("AGENTS.md")):
-    raise SystemExit("AGENTS.md and CLAUDE.md disagree on quality-tier/override/stack")
-
-
+# CIでも同じrepository内の検査を必ず行い、個人のSkillは追加検査として扱う。
+root = Path(__file__).resolve().parents[3]
+runpy.run_path(str(root / "scripts/check_quality_baseline.py"), run_name="__main__")
 paths = [
-    Path(__file__).resolve().parents[3] / "scripts/check_tier.py",
+    root / "scripts/check_tier.py",
     Path.home() / ".agents/skills/quality-tier/scripts/check_tier.py",
     Path.home() / ".codex/skills/quality-tier/scripts/check_tier.py",
     Path.home() / ".claude/skills/quality-tier/scripts/check_tier.py",
 ]
 if os.environ.get("QUALITY_TIER_CHECKER"):
-    paths.insert(0, Path(os.environ["QUALITY_TIER_CHECKER"]))
+    configured = Path(os.environ["QUALITY_TIER_CHECKER"])
+    if not configured.is_file():
+        raise SystemExit("QUALITY_TIER_CHECKER does not identify an installed checker")
+    paths.insert(0, configured)
 checker = next((path for path in paths if path.is_file()), None)
 if checker is None:
-    raise SystemExit(
-        "Set QUALITY_TIER_CHECKER to the installed quality-tier check_tier.py; verification remains incomplete."
+    print(
+        "External quality-tier Skill is not installed; repository baseline only. Overall Tier completion is not asserted."
     )
-subprocess.run(["python3", "-I", str(checker), ".", "--tier", "1"], check=True)
+else:
+    subprocess.run(["python3", "-I", str(checker), ".", "--tier", "1"], check=True)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""quality-tier の静的に検査できる要件をリポジトリに対して確認する。
+"""quality-tier の静的に検査できる要件をリポジトリに対して確認する.
 
 usage: check_tier.py [REPO] [--tier N]
   --tier 省略時は CLAUDE.md / .claude/CLAUDE.md の `quality-tier: N` を読む。
@@ -47,7 +47,7 @@ SECRET_SCAN_WORDS = re.compile(r"gitleaks|secretlint|trufflehog|detect-secrets",
 
 @dataclass
 class Result:
-    """品質要件ひとつの静的検査結果。"""
+    """品質要件ひとつの静的検査結果."""
 
     id: str
     tier: int
@@ -57,7 +57,7 @@ class Result:
 
 @dataclass
 class Check:
-    """Tierごとに実行する静的検査の定義。"""
+    """Tierごとに実行する静的検査の定義."""
 
     id: str
     tier: int
@@ -69,7 +69,7 @@ OVERRIDE_RE = re.compile(r"^\s*quality-tier-override:\s*(.+)$", re.M)
 
 
 def read_tier(root: Path):
-    """CLAUDE.mdから基準Tierとoverrideを読み取る。
+    """CLAUDE.mdから基準Tierとoverrideを読み取る.
 
     Args:
         root: 検査対象のrepository root。
@@ -94,15 +94,18 @@ def read_tier(root: Path):
 
 
 def _read(p: Path) -> str:
+    """UTF-8でfileを読み、存在しない設定は空文字列として扱う."""
     return p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
 
 
 def _workflows(root: Path):
+    """Workflow directoryからYAML設定を安定したfile名順に集める."""
     d = root / ".github" / "workflows"
     return sorted([*d.glob("*.yml"), *d.glob("*.yaml")]) if d.is_dir() else []
 
 
 def _ci_text(root: Path) -> str:
+    """CIとローカルhookの設定を結合し、検査toolの宣言確認に使う."""
     return "\n".join(
         _read(p)
         for p in [
@@ -116,7 +119,7 @@ def _ci_text(root: Path) -> str:
 
 
 def has_lockfiles(root: Path) -> bool:
-    """存在するmanifestごとに対応するlockfileがあるか確認する。
+    """存在するmanifestごとに対応するlockfileがあるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -132,7 +135,7 @@ def has_lockfiles(root: Path) -> bool:
 
 
 def env_ignored(root: Path) -> bool:
-    """`.gitignore`がenv fileを除外しているか確認する。
+    """`.gitignore`がenv fileを除外しているか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -147,7 +150,7 @@ def env_ignored(root: Path) -> bool:
 
 
 def has_secret_scan(root: Path) -> bool:
-    """repositoryまたはCI設定にsecret scannerがあるか確認する。
+    """repositoryまたはCI設定にsecret scannerがあるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -168,7 +171,7 @@ CI_STEP_RE = re.compile(
 
 
 def has_ci(root: Path) -> bool:
-    """repositoryにテストやlintを実行するCI設定があるか確認する。
+    """repositoryにテストやlintを実行するCI設定があるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -186,7 +189,7 @@ def has_ci(root: Path) -> bool:
 
 
 def has_dep_update(root: Path) -> bool:
-    """DependabotまたはRenovateの設定があるか確認する。
+    """DependabotまたはRenovateの設定があるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -208,7 +211,7 @@ def has_dep_update(root: Path) -> bool:
 
 
 def actions_pinned(root: Path) -> bool:
-    """workflow内の外部Action参照が40桁commit SHAで固定されているか調べる。
+    """workflow内の外部Action参照が40桁commit SHAで固定されているか調べる.
 
     Args:
         root: 検査対象のrepository root。
@@ -226,7 +229,7 @@ def actions_pinned(root: Path) -> bool:
 
 
 def actions_permissions(root: Path) -> bool:
-    """すべてのworkflowにtop-level permissionsが明記されているか確認する。
+    """すべてのworkflowにtop-level permissionsが明記されているか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -241,7 +244,7 @@ ON_KEY_RE = re.compile(r"""^["']?on["']?\s*:\s*(.*)$""")
 
 
 def workflow_events(text: str):
-    """workflow最上位の`on:`に設定されたevent名を返す。
+    """workflow最上位の`on:`に設定されたevent名を返す.
 
     PyYAMLを使わず、GitHub Actionsで使うスカラー、inline、block形式を扱う。
 
@@ -279,7 +282,7 @@ def workflow_events(text: str):
 
 
 def no_pull_request_target(root: Path) -> bool:
-    """workflowが危険な`pull_request_target` eventを使わないか確認する。
+    """workflowが危険な`pull_request_target` eventを使わないか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -300,12 +303,13 @@ RLS_RE = re.compile(
 
 
 def _table_name(raw: str) -> str:
+    """SQL識別子の引用符とpublic schema修飾を除いて比較名へ正規化する."""
     name = raw.replace('"', "").lower()
     return name.split(".", 1)[1] if name.startswith("public.") else name
 
 
 def supabase_rls(root: Path) -> bool:
-    """Supabaseの各SQL tableでRLSが有効になっているか確認する。
+    """Supabaseの各SQL tableでRLSが有効になっているか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -331,6 +335,7 @@ MONEY_FLOAT_PRISMA = re.compile(rf"^\s*{MONEY}\s+Float\b", re.I | re.M)
 
 
 def _schema_files(root: Path):
+    """依存物とVCSを除き、SQLとPrismaのschema fileを列挙する."""
     return sorted(
         p
         for p in [*root.rglob("*.sql"), *root.rglob("*.prisma")]
@@ -339,7 +344,7 @@ def _schema_files(root: Path):
 
 
 def money_not_float(root: Path) -> bool:
-    """SQL/Prisma schemaで金額列に浮動小数点型を使っていないか確認する。
+    """SQL/Prisma schemaで金額列に浮動小数点型を使っていないか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -355,7 +360,7 @@ def money_not_float(root: Path) -> bool:
 
 
 def has_dep_cooldown(root: Path) -> bool:
-    """依存の公開直後の版を避けるcooldown設定があるか確認する。
+    """依存の公開直後の版を避けるcooldown設定があるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -391,6 +396,7 @@ USER_RE = re.compile(r"^\s*USER\s+(\S+)", re.I | re.M)
 
 
 def _dockerfiles(root: Path):
+    """依存物とVCSを除き、検査対象のDockerfileを列挙する."""
     return sorted(
         p
         for p in root.rglob("*Dockerfile*")
@@ -399,7 +405,7 @@ def _dockerfiles(root: Path):
 
 
 def dockerignore_secrets(root: Path) -> bool:
-    """Dockerfileがある場合に`.dockerignore`がenv fileを除外するか確認する。
+    """Dockerfileがある場合に`.dockerignore`がenv fileを除外するか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -416,7 +422,7 @@ def dockerignore_secrets(root: Path) -> bool:
 
 
 def docker_nonroot(root: Path) -> bool:
-    """各Dockerfileの最終stageがroot以外のuserを指定するか確認する。
+    """各Dockerfileの最終stageがroot以外のuserを指定するか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -433,7 +439,7 @@ def docker_nonroot(root: Path) -> bool:
 
 
 def docker_digest(root: Path) -> bool:
-    """Dockerfileの外部base imageがsha256 digestで固定されているか確認する。
+    """Dockerfileの外部base imageがsha256 digestで固定されているか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -453,11 +459,12 @@ def docker_digest(root: Path) -> bool:
 
 
 def _exists_any(*names: str) -> Callable[[Path], bool]:
+    """指定したfileまたはdirectoryがひとつでも存在するか調べる関数を返す."""
     return lambda root: any((root / n).exists() for n in names)
 
 
 def has_sbom(root: Path) -> bool:
-    """CI設定にSBOM生成の記述があるか確認する。
+    """CI設定にSBOM生成の記述があるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -469,7 +476,7 @@ def has_sbom(root: Path) -> bool:
 
 
 def has_adr(root: Path) -> bool:
-    """ADRを保存するdirectoryに文書があるか確認する。
+    """ADRを保存するdirectoryに文書があるか確認する.
 
     Args:
         root: 検査対象のrepository root。
@@ -586,7 +593,7 @@ CHECKS = [
 
 
 def run_checks(root: Path, tier: int):
-    """指定Tierまでに該当する静的検査を実行する。
+    """指定Tierまでに該当する静的検査を実行する.
 
     Args:
         root: 検査対象のrepository root。
@@ -601,7 +608,7 @@ def run_checks(root: Path, tier: int):
 
 
 def main(argv=None) -> int:
-    """CLI引数からTierを決め、静的検査結果と終了statusを出力する。
+    """CLI引数からTierを決め、静的検査結果と終了statusを出力する.
 
     Args:
         argv: parseするCLI引数。省略時はprocess引数を使う。
