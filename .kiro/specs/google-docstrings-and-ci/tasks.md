@@ -66,7 +66,7 @@
   - Update `docs/CODING_STANDARDS.md`, root/app `AGENTS.md` and `CLAUDE.md`, and the relevant local Skills so Python selective public-docstring coverage and complete named Go declaration coverage are consistent.
   - Update Q10 in `docs/QUALITY_TIER1.md` to require the Go declaration check through `make check`; preserve the distinction between mechanical coverage and human review of comment meaning.
   - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.4, 3.5, 3.6_
-- [ ] 13. Validate the Go documentation policy end to end
+- [x] 13. Validate the Go documentation policy end to end
   - Run checker unit tests, the Go checker against the full maintained source tree, `make -C apps/01-monolith check`, and the existing root plan/Python/spec checks.
   - Verify the GitHub Actions workflow runs the app check and report its actual result; do not claim success if it is queued, cancelled, or failing.
   - Record any remaining human-only review or environment limitation separately from automated check results.
