@@ -21,7 +21,7 @@
   - Document the migration-as-source-of-truth workflow and the generated-versus-handwritten boundary in the shared project convention.
   - Update the Tier 1 diagram evidence and 01 project documentation; do not add implementation files or false completion status to 02-25.
   - _Requirements: 1.2, 1.3, 1.4, 3.1, 3.2, 3.3, 3.4, 4.2, 5.1, 5.2, 5.3, 5.4_
-- [ ] 5. Run the ERD check in the single GitHub Actions workflow
+- [x] 5. Run the ERD check in the single GitHub Actions workflow
   - Complete or update the already-approved CI workflow plan rather than adding a second workflow; ensure pull requests and default-branch pushes run root checks and 01 `make check`.
   - Ensure CI installs pinned tools, runs the read-only synchronization check, and fails on stale output or migration/generator errors.
   - Keep workflow permissions least-privilege and prohibit automatic diagram writes, AWS/deployment credentials, infrastructure operations, and external API calls.
@@ -33,3 +33,5 @@
   - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4_
 
 検証記録（2026-12-15）: 引継ぎ後に一式の検査、2回生成の一致、実tblsによる古い生成物の拒否・非変更を確認。元のRedの順序は再現しておらず、過去のTDD履歴を新しく作ったとは扱わない。Hosted CIはtask 5で別途確認する。
+
+Hosted検証（2026-12-15）: PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[GitHub Actions run 49459962662](https://github.com/maton369/architecture-practice/actions/runs/49459962662)で、Repository and 01 checksとNo deployment configuredがともにsuccess。全変更は内容別のコミットで保存し、元の作業ファイルを破棄せず保持している。

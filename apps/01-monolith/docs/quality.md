@@ -61,3 +61,9 @@ HTTP試験は実装前の`go test ./internal/web -run 'TestBook' -count=1`で、
 ## 単一GitHubリポジトリへの統合（2026-12-14）
 
 `Architecture_Practice`全体をpublicな `maton369/architecture-practice` として管理する方針に変更。ルートをGit初期化し、01のソースはsubmoduleではなく通常のディレクトリとして含める。01にあったGit管理情報にはコミット履歴がなかったため、復旧用にsession領域へ保管し、source treeからは外した。初回commitにgo.sum、整形用package-lock.json、ルート計画、検査ツール、教材と参照Terraformを含める。cache、.runtime、DB、node_modules等はignoreされ、staged treeのsecret scanでleakなしを確認した。
+
+## ER図・コメント検査の最終確認（2026-12-15）
+
+追加したschema-docsから実アプリと同じmigrationを一時DBへ適用し、tblsの生成物を標準checkで照合する。生成器のmissing binary・非zero終了、migration失敗、古い/余分/欠落file、cleanupの試験を実行した。Go/Pythonの全named宣言とtestの存在・形式検査、Ruff、31件のroot Python試験を含む`make check`が合格した。
+
+PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[Hosted CI](https://github.com/maton369/architecture-practice/actions/runs/49459962662)で検査とno-opの両jobがsuccess。CIはAWS/deployを実行していない。新tenant baselineは未実装でQ03未達、Q01/Q09の本人確認も未完了。Q10の形式合格だけでTier 1総合完了とは判定しない。今回host browserを実行していない。

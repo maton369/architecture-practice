@@ -33,7 +33,7 @@
   - Require evidence-based findings, file/line citations, official-source references, separation of verified facts from recommendations, and explicit limits.
   - State that deployment, AWS resources, and AWS credentials are out of scope.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
-- [ ] 7. Validate the approved scope and verify the hosted pull request
+- [x] 7. Validate the approved scope and verify the hosted pull request
   - Work from a clean worktree based on `origin/main`; preserve all existing uncommitted changes in the current repository and shared Skills repository.
   - Run the root plan/document checks, Python tests/lint/format checks, 01 `make check`, Kiro spec check, and workflow lint; report out-of-scope deployment/AWS checks as not run.
   - Create a feature branch, commit only the approved repository changes, push it, and open a PR against the default branch.
@@ -49,3 +49,5 @@
   - Confirm the requested `cmd/library/main.go` comments are retained and only meaningful missing details are added.
   - Verify no pre-existing unrelated changes were staged, reverted, or overwritten; report any check limitation separately.
   - _Requirements: 1.4, 2.5, 3.4, 3.5, 3.6, 3.7, 3.8, 7.2, 7.3_
+
+Hosted検証（2026-12-15）: PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[GitHub Actions run 49459962662](https://github.com/maton369/architecture-practice/actions/runs/49459962662)で、Repository and 01 checksとNo deployment configuredがともにsuccess。全変更は内容別のコミットで保存し、元の作業ファイルを破棄せず保持している。

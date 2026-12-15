@@ -35,8 +35,6 @@ web・library・storeは別ファイルでも同じGoバイナリです。関数
 
 貸出履歴がある本を削除できない理由は[ADR 0002](adr/0002-book-crud.md)。削除方針を変えるならSQLだけでなく、library、HTTP拒否試験、snapshot/復元への影響を先に調べてください。現在の追加機能は既存schemaのまま動きます。
 
-## 最初に変更する箇所
-
 ## ER図をmigrationから追う
 
 `make erd` / `make erd-check` → `cmd/schema-docs/main.go#run` → `generateDocumentation` → `store.Open`の順で一時DBへmigrationを適用し、`runTblsCommand`が固定版tblsへschemaだけを渡します。実行中アプリのDBやvolumeは読みません。

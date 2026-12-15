@@ -83,4 +83,4 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 - 未分類Go packageを拒否する境界検査へschema-docsと標準libraryだけを使うscriptsを登録した。formatter漏れ、重複CSS comment、生成器commentの誤ったatomic保証も修正した。
 - secret hookはSQLの主キー・外部キーを誤検知した。生成物とgeneratorにある既知の行だけをpathと全文の正規表現で限定し、一般的なfile除外や検査無効化は使わない。秘密鍵headerの合成fixtureは引き続き拒否する。
 
-Hosted CIはこの時点では未確認。ローカル検査をGitHub Actions合格の代わりにしない。実際のPR更新後の結果を追記する。01の新tenant baselineと本人のQ01/Q09確認は未完了で、02の実装・AWS/deploy・Terraform実行には着手しない。
+当該コミット準備時はHosted CI未確認だった。PR更新後、head `bfce11ce66316fb5ab78b7a627317192f58f12fa`の[run 49459962662](https://github.com/maton369/architecture-practice/actions/runs/49459962662)がcompleted/successとなり、検査jobとPR-only no-op jobの両方を確認した。ローカル検査をGitHub Actions合格の代わりにはしていない。01の新tenant baselineと本人のQ01/Q09確認は未完了で、02の実装・AWS/deploy・Terraform実行には着手しない。
