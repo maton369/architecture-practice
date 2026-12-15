@@ -7,10 +7,12 @@ import (
 	"testing"
 )
 
+// bookForm は書籍操作で使うCSRF token付きfixture formを作成する。
 func bookForm(token string) url.Values {
 	return url.Values{"csrf": {token}, "title": {"追加した本"}, "author": {"架空 著者"}, "confirm": {"yes"}}
 }
 
+// TestBookCRUDThroughHTTP は書籍作成・更新・削除がHTTP経由で永続化されることを確認する。
 func TestBookCRUDThroughHTTP(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	member := browser{handler: handler}
@@ -44,6 +46,7 @@ func TestBookCRUDThroughHTTP(t *testing.T) {
 	}
 }
 
+// TestBookReadIsPublicButWritesRequireMember は読取公開と書込拒否、DB副作用なしを確認する。
 func TestBookReadIsPublicButWritesRequireMember(t *testing.T) {
 	handler, db := newApp(t, 300)
 	for _, fixture := range []string{"", "viewer"} {
@@ -66,6 +69,7 @@ func TestBookReadIsPublicButWritesRequireMember(t *testing.T) {
 	}
 }
 
+// assertReadOnlyBookAccess は閲覧は許可し、指定statusで全蔵書変更を拒否することを確認する。
 func assertReadOnlyBookAccess(t *testing.T, b *browser, want int) {
 	t.Helper()
 	response := b.request(t, http.MethodGet, "/books/1", nil)
@@ -83,6 +87,7 @@ func assertReadOnlyBookAccess(t *testing.T, b *browser, want int) {
 	}
 }
 
+// TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks は書籍変更のCSRF・入力・存在確認をHTTP境界で検証する。
 func TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	b := browser{handler: handler}
@@ -110,6 +115,7 @@ func TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks(t *testing.T) {
 	}
 }
 
+// TestBookDeletionPreservesLoanHistoryThroughHTTP は貸出中・返却済み履歴がある書籍の削除拒否を確認する。
 func TestBookDeletionPreservesLoanHistoryThroughHTTP(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	b := browser{handler: handler}
@@ -133,6 +139,7 @@ func TestBookDeletionPreservesLoanHistoryThroughHTTP(t *testing.T) {
 	}
 }
 
+// TestBookReadInvalidIDMissingAndGetCannotDelete は読取routeのID拒否とGETによる削除防止を確認する。
 func TestBookReadInvalidIDMissingAndGetCannotDelete(t *testing.T) {
 	handler, db := newApp(t, 300)
 	b := browser{handler: handler}

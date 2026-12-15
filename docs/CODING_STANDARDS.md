@@ -17,7 +17,7 @@
 
 | 対象 | 設定と実行 |
 | --- | --- |
-| Goの型・API・誤用 | `go vet ./...`と[.golangci.yml](../apps/01-monolith/.golangci.yml)。標準ルール＋bodyclose/errorlint/noctx/modernize |
+| Goの型・API・誤用・doc comment | `go vet ./...`、[.golangci.yml](../apps/01-monolith/.golangci.yml)、[check_go_doc_comments.go](../apps/01-monolith/scripts/check_go_doc_comments.go)。標準ルール＋bodyclose/errorlint/noctx/modernize。全named宣言のcomment有無と識別子prefixはAST checkerが検査 |
 | Goの可読性 | funlen: 60行/40文、nestif: 4以上、gocyclo: 10以上、gocognit: 15以上を検出。reviveで早期return・error flow・真偽値引数・引数4個上限・命名・公開宣言コメントを検査。テストも対象 |
 | 整形・import | gofmt/goimportsの差分を拒否。HTML/CSSは[Prettier設定](../tools/formatting/prettier.json)とGo template pluginで検査 |
 | 再現性・秘密 | `go mod tidy -diff`、gitleaks、固定版とchecksum。整形用npm依存は[package-lock.json](../tools/formatting/package-lock.json)で固定し、`npm ci --ignore-scripts`で取得 |
@@ -30,9 +30,9 @@ readable-codeの関数50行は分割の目安であり、Go設定は空白を含
 
 Pythonの公開module・class・function・methodにはGoogle Python Style Guideに沿ったdocstringを書く。三重ダブルクォートで短い要約から始め、必要な説明を続ける。`Args`, `Returns`, `Yields`, `Raises`は説明が必要な場合だけ記し、型注釈と重複する型情報や空の節は書かない。module docstringはimportより前に置く。節見出しはGoogle形式の英語表記、説明文は日本語を標準とする。
 
-Goの公開宣言にはGoのdoc comment慣習を使い、宣言名から始めて動作・返却値などの契約を正確な文で説明する。Pythonの`Args`/`Returns`見出しは持ち込まない。ファイル概要はimportの後・最初の宣言の前に複数行の`/* ... */`コメントとして置き、公開宣言のコメントとは分ける。
+Goは保守対象のnamed type・function・methodすべてにGo doc commentを付ける。01-monolithではprivate宣言とtest codeも対象とし、コメント本文の最初の語を宣言識別子にする。説明文は日本語で、責務・挙動・契約またはtest scenarioを意味のある文章で記述し、コードの言い換えや定型的な空文は避ける。Pythonの`Args`/`Returns`見出しは持ち込まない。ファイル概要はimportの後・最初の宣言の前に複数行の`/* ... */`コメントとして置き、宣言のdoc commentとは分ける。
 
-公開moduleや宣言のdocstring/commentはlintが検出できる範囲で機械検査する。privateな関数すべてに文書を要求しない。コメントの正確さ、設計理由、重要なprivate契約の有用性はlintで証明できないため、人のレビューで確認し、機械検査の合格と意味品質の確認を別々に記録する。
+Pythonは公開module/class/function/methodのdocstringを機械検査する。01-monolithのGoは`make check`からAST checkerを実行し、全named type/function/method（privateとtestを含む）のcomment欠落、識別子prefix違反、構文errorをfile/line付きで検出する。vendor・生成コード・無名関数literalは対象外。checkerはcommentの意味や正確さを判定しないため、説明の有用性・事実性・設計理由は人がレビューし、機械検査と意味品質の確認を別々に記録する。
 
 出典:
 

@@ -47,6 +47,7 @@ func (s *Service) Books(ctx context.Context, actor Actor) ([]store.Book, error) 
 	return s.store.Books(ctx, actor.MemberID)
 }
 
+// requireMember は貸出を操作できる会員が選択されていることを確認する。
 func requireMember(actor Actor) error {
 	if actor.MemberID == "" {
 		return ErrUnauthenticated
@@ -57,8 +58,8 @@ func requireMember(actor Actor) error {
 	return nil
 }
 
-// BorrowBook commits exactly one loan for an available book. The actor must come
-// from a trusted session, never from a client-supplied member_id field.
+// BorrowBook は利用可能な書籍の貸出を1件だけ確定する。
+// actorは信頼済みsessionから受け取り、clientが送るmember_idでは認証しない。
 func (s *Service) BorrowBook(ctx context.Context, bookID int64, actor Actor) (store.Loan, error) {
 	if err := requireMember(actor); err != nil {
 		return store.Loan{}, err

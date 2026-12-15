@@ -27,7 +27,7 @@ The workflow uses `pull_request` and `push` to `main`; it does not use `pull_req
 The code comment rules have two language-specific forms:
 
 - Python: module docstrings are the first statement before imports. Public modules, classes, functions, and methods use triple-double-quoted Google-style docstrings. Include `Args`, `Returns`, `Yields`, and `Raises` only when applicable; type annotations remain the source of type information.
-- Go: package and exported declaration comments follow Go doc-comment conventions. Comments for exported declarations begin with the declared symbol's name. Do not copy Python section headings into Go. Important private contracts receive concise natural-language comments only when code and types do not make the rationale or invariant clear.
+- Go: every maintained named type, function, and method declaration in the 01 monolith has a Go doc comment beginning with its identifier, including unexported declarations and tests. Do not copy Python section headings into Go. Comment accuracy and usefulness remain subject to human review.
 
 ## Components and Interfaces
 
@@ -39,6 +39,9 @@ The code comment rules have two language-specific forms:
 | `docs/QUALITY_TIER1.md` | Add Q10 and require its evidence before an app is described as Tier 1 complete |
 | `ruff.toml` | Set pydocstyle convention to Google and enable rules for public Python documentation |
 | `apps/01-monolith/.golangci.yml` | Enable the `revive` exported-comment rule for Go public API documentation |
+| `apps/01-monolith/scripts/check_go_doc_comments.go` | Use the Go standard-library parser and AST to check every maintained named Go type/function/method declaration, including tests, for a doc comment beginning with the declaration identifier |
+| `apps/01-monolith/scripts/check_go_doc_comments_test.go` | Verify checker acceptance and rejection cases without adding dependencies |
+| `apps/01-monolith/Makefile` | Run the Go documentation checker from the existing `check` target |
 | `apps/01-monolith/internal/web/books.go` | Add only justified Go comments to the attached handlers where the HTTP/domain boundary or a non-obvious contract benefits from documentation |
 | `scripts/check_tier.py` and `apps/01-monolith/scripts/check_quality_tier.py` | Keep the 01 Tier 1 supplemental check self-contained for GitHub-hosted runners by checking in the current checker snapshot and resolving it before user-local Skills |
 | `.github/workflows/ci.yml` | Run root checks and 01 `make check` on pull requests and pushes to `main`; provide an isolated no-op PR placeholder |
@@ -47,6 +50,8 @@ The code comment rules have two language-specific forms:
 
 The CI job uses pinned official checkout/setup actions, explicit Go/Python/Node versions, a bounded timeout, concurrency cancellation, read-only `GITHUB_TOKEN` permissions, and `persist-credentials: false`. Tool versions used by checks are pinned. The exact action SHAs and release assets are verified at implementation time. The 01 app checker runs the repository-local quality-tier checker snapshot, so CI does not need access to the private shared-Skills repository or a secret.
 
+The Go doc-comment checker runs from the 01 monolith root, parses maintained `.go` files with `go/parser`, and inspects `ast.FuncDecl` and `ast.TypeSpec` declarations. For each declaration it requires an attached Go documentation comment group whose first word is the declared identifier; standalone type declarations may use the comment attached to their enclosing `GenDecl`. It checks production and test files, including unexported declarations. It skips vendored and generated Go source, build/cache/VCS directories, and does not treat anonymous function literals as declarations. Parse errors and policy violations are reported with file and line and fail the command. The checker itself is subject to the same rule.
+
 ## Data Models
 
 No application schema, fixture, or persisted learner data changes.
@@ -54,15 +59,17 @@ No application schema, fixture, or persisted learner data changes.
 The workflow has no deployment environment or deployment secret. Its only output is GitHub Actions status. The placeholder job produces a log line explicitly stating that deployment is not configured and no deployment occurred.
 The copied Tier 1 checker is development-only source and is not included in the application runtime image or dependency graph.
 
-Q10 records three evidence types:
+Q10 records four evidence types:
 
 1. Python lint detects missing public module/class/function/method docstrings and Google-style structural violations.
-2. Go lint detects missing Go doc comments for exported declarations.
-3. Human review checks accuracy, rationale, useful private contracts, and absence of redundant commentary. Passing lint alone does not satisfy this semantic review.
+2. Go lint detects missing or malformed Go doc comments for exported declarations.
+3. The repository-local Go AST checker detects missing comments and identifier-prefix violations for every maintained named type, function, and method declaration, including private declarations and test code.
+4. Human review checks that Japanese descriptions are accurate, meaningful, and not redundant. Passing lint and AST checks alone does not satisfy this semantic review.
 
 ## Error Handling
 
 - Any root check, setup, lint, test, or app check failure fails the validation job and prevents the placeholder job from running.
+- A Go parse error, missing declaration comment, or incorrect comment prefix fails the local checker with a source location and therefore fails `make check` and CI.
 - A failed action download or checksum verification fails CI; the workflow does not continue with an unverified tool.
 - The Tier 1 checker path resolves to the checked-in snapshot before checking user-local Skills; an unavailable checker remains an explicit failure.
 - The placeholder job never reports a deployment success. Its output states that no deployment occurred.
@@ -83,7 +90,8 @@ Q10 records three evidence types:
 
 - Q10 is a Tier 1 documentation condition; this does not make GitHub Actions or deployment a Tier 1 requirement. Keep the existing statement that CI/CD is not inherently required for Tier 1.
 - Python module docstrings appear before imports as required by Python semantics and the selected Google convention. The existing Go file-overview position after imports remains valid.
-- Go does not use Python's `Args`/`Returns` structure. Exported identifiers use Go doc comments; private comments remain selective.
+- Go does not use Python's `Args`/`Returns` structure. Every maintained named type/function/method declaration uses a Go doc comment starting with its identifier; comments explain the declaration in Japanese. The static check enforces presence and prefix, while a human reviews meaning and accuracy.
+- The Go checker adds no dependency, changes no application runtime behavior, and scans tests as well as production files. Vendored/generated files and anonymous function literals are excluded because they are not maintained named declarations.
 - Existing runtime behavior, application dependencies, Terraform, AWS state, learner data, and other planned apps remain unchanged.
 - The Tier 1 checker is copied from `maton369/claude-skills` at commit `6309fe3a984f7dee46fb8ba7604e67a80875521a`; updating it is an explicit repository change, not a workflow-time download.
 - The clean PR worktree prevents earlier uncommitted curriculum/app changes from entering this PR. Existing changes in the original worktree and shared Skills repository must not be reset, stashed, or staged as part of this PR.
@@ -94,7 +102,7 @@ Q10 records three evidence types:
 
 - Add the linter configuration and run the relevant checks in their current form first to establish failures; add or improve comments only after identifying actual Q10 gaps.
 - Python: run `ruff check` and `ruff format --check`; verify the Google docstring convention is active, public API checks are on, and test-only exceptions (if any) are narrow and justified.
-- Go: run the existing `make -C apps/01-monolith check` with `revive` exported-comment enforcement; resolve missing exported docs without adding boilerplate to private functions.
+- Go: test the checker with fixtures covering named types, standalone and grouped type declarations, functions, methods, tests, missing comments, wrong prefixes, anonymous functions, and parser errors. Run it against the repository and add meaningful comments to every reported maintained declaration. Then run `make -C apps/01-monolith check`; `revive` continues to enforce exported-comment conventions.
 - Verify the app Tier 1 check uses `scripts/check_tier.py` with user-local Skills unavailable, then run `make -C apps/01-monolith check`.
 - Documentation: run the plan checks, root Python tests, Markdown link/format checks, and Kiro spec checker.
 - Workflow: run `actionlint` against `.github/workflows/ci.yml`, inspect action SHAs and permissions, then open a PR and verify the actual GitHub Actions run. The PR's green status is the evidence for the hosted workflow.

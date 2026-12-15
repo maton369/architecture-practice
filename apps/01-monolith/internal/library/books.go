@@ -22,6 +22,7 @@ type BookUpdate struct {
 	BookInput
 }
 
+// requireCataloguer は、蔵書を変更できる会員が選択されていることを確認する。
 func requireCataloguer(actor Actor) error {
 	if actor.MemberID == "" {
 		return ErrUnauthenticated
@@ -32,6 +33,7 @@ func requireCataloguer(actor Actor) error {
 	return nil
 }
 
+// normalizedBook は前後の空白を除き、蔵書項目の文字数と文字種を検証する。
 func normalizedBook(input BookInput) (store.Book, error) {
 	book := store.Book{Title: strings.TrimSpace(input.Title), Author: strings.TrimSpace(input.Author)}
 	if !validBookField(book.Title, 200) || !validBookField(book.Author, 100) {
@@ -40,6 +42,7 @@ func normalizedBook(input BookInput) (store.Book, error) {
 	return book, nil
 }
 
+// validBookField はUTF-8として有効で、空でなく、上限内かつ制御文字を含まない値を許可する。
 func validBookField(value string, maximum int) bool {
 	if !utf8.ValidString(value) || value == "" || utf8.RuneCountInString(value) > maximum {
 		return false

@@ -27,6 +27,8 @@ type Options struct {
 	Logger    *slog.Logger
 	RateLimit int
 }
+
+// app はHTTP route、service、database、session等のtransport状態をまとめる。
 type app struct {
 	service   *library.Service
 	database  *store.Store
@@ -37,7 +39,10 @@ type app struct {
 	mux       *http.ServeMux
 }
 
+// sessionContextKey は検証済みsessionをrequest contextから取り出す専用keyである。
 type sessionContextKey struct{}
+
+// view はHTML templateへ渡す画面項目を保持し、handlerからtemplateへの契約を限定する。
 type view struct {
 	CSRF           string
 	ActorID        string
@@ -73,6 +78,7 @@ func New(service *library.Service, database *store.Store, options Options) http.
 	return http.NewCrossOriginProtection().Handler(server)
 }
 
+// ServeHTTP はloopback境界、共通header、rate limit、session、CSRFをroute処理より先に適用する。
 func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	setSecurityHeaders(w)
 	if !isLoopbackHost(r.Host) {
@@ -105,6 +111,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.mux.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionContextKey{}, entry)))
 }
 
+// setSecurityHeaders は全応答にブラウザ防御headerと診断用request IDを設定する。
 func setSecurityHeaders(w http.ResponseWriter) {
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -113,6 +120,7 @@ func setSecurityHeaders(w http.ResponseWriter) {
 	w.Header().Set("X-Request-ID", rand.Text())
 }
 
+// isLoopbackHost はHost headerからportを除き、localhostまたはloopback addressだけを許可する。
 func isLoopbackHost(host string) bool {
 	if hostname, _, err := net.SplitHostPort(host); err == nil {
 		host = hostname
@@ -120,6 +128,7 @@ func isLoopbackHost(host string) bool {
 	return host == "localhost" || host == "127.0.0.1" || host == "[::1]" || host == "::1"
 }
 
+// serveHealth はDB接続を検査し、利用不能ならservice unavailableを返す。
 func (a *app) serveHealth(w http.ResponseWriter, r *http.Request) {
 	if err := a.database.Ping(r.Context()); err != nil {
 		http.Error(w, "unhealthy", http.StatusServiceUnavailable)
@@ -128,6 +137,7 @@ func (a *app) serveHealth(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// serveStylesheet はembed済みCSSを返し、読み書き失敗は通常の内部エラー経路へ送る。
 func (a *app) serveStylesheet(w http.ResponseWriter, r *http.Request) {
 	content, err := assets.ReadFile("assets/style.css")
 	if err != nil {
@@ -140,6 +150,7 @@ func (a *app) serveStylesheet(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// validateForm はrequest bodyを8KiBに制限し、form parse後にsessionのCSRF tokenを検証する。
 func (a *app) validateForm(w http.ResponseWriter, r *http.Request, entry session) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if err := r.ParseForm(); err != nil {
@@ -157,7 +168,10 @@ func (a *app) validateForm(w http.ResponseWriter, r *http.Request, entry session
 	return true
 }
 
+// requestSession はServeHTTPがcontextへ格納した検証済みsessionをhandlerから取得する。
 func requestSession(r *http.Request) session { return r.Context().Value(sessionContextKey{}).(session) }
+
+// pageView はfixture会員を画面表示名へ変換し、template用の権限情報を作る。
 func pageView(entry session) view {
 	label := "利用者を選択してください"
 	switch entry.Actor.MemberID {
@@ -172,6 +186,7 @@ func pageView(entry session) view {
 		CanBorrow: entry.Actor.CanBorrow, CanManageBooks: entry.Actor.CanManageBooks}
 }
 
+// catalogue は現在のactor向けに蔵書を取得し、一覧templateへ渡す。
 func (a *app) catalogue(w http.ResponseWriter, r *http.Request) {
 	entry := requestSession(r)
 	books, err := a.service.Books(r.Context(), entry.Actor)
@@ -184,6 +199,7 @@ func (a *app) catalogue(w http.ResponseWriter, r *http.Request) {
 	a.render(w, r, "catalogue", page)
 }
 
+// chooseMember は固定fixtureだけを許可し、session rotationで旧CSRF tokenを無効化する。
 func (a *app) chooseMember(w http.ResponseWriter, r *http.Request) {
 	id := r.PostForm.Get("member")
 	if id != "alice" && id != "bob" && id != "viewer" {
@@ -198,6 +214,7 @@ func (a *app) chooseMember(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+// borrow はpathの書籍IDと検証済みactorをserviceへ渡し、作成した貸出へredirectする。
 func (a *app) borrow(w http.ResponseWriter, r *http.Request) {
 	id, err := bookID(r)
 	if err != nil {
@@ -214,8 +231,10 @@ func (a *app) borrow(w http.ResponseWriter, r *http.Request) {
 
 var loanIDPattern = regexp.MustCompile(`^[A-Z2-7]{1,64}$`)
 
+// validLoanID はcrypto/randで生成するbase32形式の貸出IDだけを受け付ける。
 func validLoanID(id string) bool { return loanIDPattern.MatchString(id) }
 
+// detail はactor本人の貸出だけを取得し、他会員のIDはnot foundとして扱う。
 func (a *app) detail(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if !validLoanID(id) {
@@ -233,6 +252,7 @@ func (a *app) detail(w http.ResponseWriter, r *http.Request) {
 	a.render(w, r, "detail", page)
 }
 
+// returnBook はactor本人の貸出を返却し、同じ貸出の詳細画面へredirectする。
 func (a *app) returnBook(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if !validLoanID(id) {
@@ -247,6 +267,7 @@ func (a *app) returnBook(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/loans/"+loan.ID, http.StatusSeeOther)
 }
 
+// render はtemplateをbufferへ完成させてから応答し、描画失敗でpartial HTMLを送らない。
 func (a *app) render(w http.ResponseWriter, r *http.Request, name string, page view) {
 	var buffer bytes.Buffer
 	if err := a.templates.ExecuteTemplate(&buffer, name, page); err != nil {
@@ -259,6 +280,7 @@ func (a *app) render(w http.ResponseWriter, r *http.Request, name string, page v
 	}
 }
 
+// fail は業務エラーをHTTP statusへ変換し、内部詳細は応答に含めずserver logだけに残す。
 func (a *app) fail(w http.ResponseWriter, r *http.Request, err error) {
 	status := 500
 	message := "処理に失敗しました。ログを確認してください。"
@@ -288,6 +310,7 @@ func (a *app) fail(w http.ResponseWriter, r *http.Request, err error) {
 	http.Error(w, message, status)
 }
 
+// formatJST はUTC時刻をJST表示へ変換し、空値とparse失敗を画面向け文言に置き換える。
 func formatJST(value string) string {
 	if value == "" {
 		return "—"

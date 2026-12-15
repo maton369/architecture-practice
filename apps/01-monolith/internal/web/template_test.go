@@ -9,6 +9,7 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+// TestCatalogueAndBookEscapeStoredHTML は保存済みの書名・著者名をHTMLとして実行しないことを確認する。
 func TestCatalogueAndBookEscapeStoredHTML(t *testing.T) {
 	templates := template.Must(template.New("pages").Funcs(template.FuncMap{"jst": formatJST}).ParseFS(assets, "assets/*.html"))
 	book := store.Book{ID: 1, Title: `<script>alert("stored")</script>`, Author: `<img src=x onerror=alert(1)>`}

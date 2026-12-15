@@ -9,6 +9,7 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+// TestSnapshotRestoresTheCommittedState はsnapshot復元後も作成時点の未返却貸出が残ることを確認する。
 func TestSnapshotRestoresTheCommittedState(t *testing.T) {
 	directory := t.TempDir()
 	path := filepath.Join(directory, "library.db")
@@ -46,6 +47,7 @@ func TestSnapshotRestoresTheCommittedState(t *testing.T) {
 	}
 }
 
+// TestRestoreRejectsAnUnrelatedSQLiteFileWithoutReplacingTheLibrary は不正snapshotを拒否し元DBを維持することを確認する。
 func TestRestoreRejectsAnUnrelatedSQLiteFileWithoutReplacingTheLibrary(t *testing.T) {
 	directory := t.TempDir()
 	original := filepath.Join(directory, "library.db")
@@ -81,6 +83,7 @@ func TestRestoreRejectsAnUnrelatedSQLiteFileWithoutReplacingTheLibrary(t *testin
 	}
 }
 
+// closeStore はtest cleanupからDB接続を閉じ、close失敗をテスト結果へ反映する。
 func closeStore(t *testing.T, database *store.Store) {
 	t.Helper()
 	if err := database.Close(); err != nil {

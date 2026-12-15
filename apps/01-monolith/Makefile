@@ -24,6 +24,7 @@ check:
 	@format_diff=$$($(TOOLS)/golangci-lint fmt --diff) || exit $$?; test -z "$$format_diff" || (echo "$$format_diff"; exit 1)
 	$(FORMAT) --check "internal/web/assets/*"
 	go mod tidy -diff
+	go run ./scripts/check_go_doc_comments.go
 	go vet ./...
 	$(TOOLS)/golangci-lint run
 	go test -race -shuffle=on ./...

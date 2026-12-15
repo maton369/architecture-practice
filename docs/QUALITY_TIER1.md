@@ -27,7 +27,7 @@
 | Q07 | ローカルで故障を見つけ、元に戻せる | エラーログと、主要HTTP導線またはCLIのsmoke checkを1本用意。故障注入で失敗を検知し、直前の正常artifact/ソース状態へ戻す手順をREADMEに記載。外部エラー収集・スマホ通知は導入しない |
 | Q08 | データを失ってよい範囲と再生成方法を明示 | 全データは破棄可能な合成データ。seedによる再生成を確認。演習途中の保存が必要なDB/fileは停止付きexport/backup・restore手順をREADMEへ記載し、使用するなら復元確認。自動backup基盤は要求しない |
 | Q09 | 人が動かし、理解・修正できる資料を残す | README、軽量ADR、Code Tour、依存/通信図、debugging、exercise-log。入口→業務→保存/送信の経路を本人が説明し、指定変更をAIなしで実施。人間の理解は別途確認 |
-| Q10 | 公開APIのdocstrings/doc commentsを言語慣習に沿って記録し、機械検査と意味品質のレビューを分ける | PythonはGoogle形式の公開module/class/function/method docstrings、Goは識別子名から始まる公開宣言のGo doc comments。選択したlintで欠落・対応可能な形式を検査し、正確さ・理由・重要なprivate契約は人がレビュー |
+| Q10 | 言語慣習に沿うdocstrings/doc commentsを記録し、機械検査と意味品質のレビューを分ける | PythonはGoogle形式の公開module/class/function/method docstrings。Goはprivate・testを含む保守対象の全named type/function/methodに、識別子名から始まるGo doc commentを付ける。01-monolithでは`make check`のAST checkerで欠落・prefix・構文errorを検査し、追加Goアプリも同等の検査を`make check`へ統合する。意味の正確さ・有用性は人がレビュー |
 
 一括の高いカバレッジ目標、全画面E2E、監視基盤、CI/CD、Kubernetes、HA、SLO、クラウド配備はTier 1達成の必須条件にしない。必要なサービス分割、RLS、Saga補償、grid、図やCode Tourはアーキテクチャの学習要件であり、Tier 1を理由に削除しない。
 

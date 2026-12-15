@@ -16,12 +16,14 @@ import (
 	"architecture-practice/01-monolith/internal/web"
 )
 
+// browser はHTTP test clientのcookieとCSRF tokenを次のrequestへ引き継ぐ。
 type browser struct {
 	cookie  *http.Cookie
 	token   string
 	handler http.Handler
 }
 
+// newApp は一時DBを使うHTTP handlerを構築し、test終了時にDBを閉じる。
 func newApp(t *testing.T, limit int) (http.Handler, *store.Store) {
 	t.Helper()
 	db, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "library.db"))
@@ -36,6 +38,7 @@ func newApp(t *testing.T, limit int) (http.Handler, *store.Store) {
 	return web.New(library.New(db), db, web.Options{RateLimit: limit, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))}), db
 }
 
+// request はcookieとformを付けてHTTP handlerを呼び、応答cookieとCSRF tokenを記録する。
 func (b *browser) request(t *testing.T, method, path string, form url.Values) *httptest.ResponseRecorder {
 	t.Helper()
 	body := ""
@@ -61,6 +64,7 @@ func (b *browser) request(t *testing.T, method, path string, form url.Values) *h
 	return response
 }
 
+// choose はfixture会員を選択し、rotation後のsessionとCSRF tokenを保持する。
 func (b *browser) choose(t *testing.T, member string) {
 	t.Helper()
 	b.request(t, http.MethodGet, "/", nil)
@@ -71,6 +75,7 @@ func (b *browser) choose(t *testing.T, member string) {
 	b.request(t, http.MethodGet, "/", nil)
 }
 
+// TestBorrowReadReturnThroughHTTP は利用者本人の貸出導線と他会員への情報秘匿を確認する。
 func TestBorrowReadReturnThroughHTTP(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	alice := browser{handler: handler}
@@ -108,6 +113,7 @@ func TestBorrowReadReturnThroughHTTP(t *testing.T) {
 	}
 }
 
+// TestAnonymousViewerCSRFAndInputRefusals は未認証・読取専用・不正要求のHTTP拒否を確認する。
 func TestAnonymousViewerCSRFAndInputRefusals(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	anonymous := browser{handler: handler}
@@ -141,6 +147,7 @@ func TestAnonymousViewerCSRFAndInputRefusals(t *testing.T) {
 	}
 }
 
+// TestHostOriginAndRateLimit はloopback境界、cross-origin拒否、request上限を確認する。
 func TestHostOriginAndRateLimit(t *testing.T) {
 	handler, _ := newApp(t, 2)
 	for _, tc := range []struct{ host, origin string }{{"evil.example", ""}, {"localhost", "https://evil.example"}} {
@@ -160,6 +167,7 @@ func TestHostOriginAndRateLimit(t *testing.T) {
 	}
 }
 
+// TestDatabaseFailureDoesNotExposeDetails はDB障害時に内部情報を隠し、CSPを維持することを確認する。
 func TestDatabaseFailureDoesNotExposeDetails(t *testing.T) {
 	handler, db := newApp(t, 300)
 	if err := db.Close(); err != nil {
@@ -175,6 +183,7 @@ func TestDatabaseFailureDoesNotExposeDetails(t *testing.T) {
 	}
 }
 
+// TestFixtureSwitchInvalidatesTheOldCSRFToken は会員切替後に旧session tokenが使えないことを確認する。
 func TestFixtureSwitchInvalidatesTheOldCSRFToken(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	b := browser{handler: handler}

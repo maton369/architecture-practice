@@ -10,6 +10,7 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+// newService は一時DBを開き、テスト終了時に接続を閉じるServiceを返す。
 func newService(t *testing.T) (*library.Service, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "library.db")
@@ -25,6 +26,7 @@ func newService(t *testing.T) (*library.Service, string) {
 	return library.New(database), path
 }
 
+// TestBorrowReturnPersistsAndReturnIsIdempotent は貸出・返却の永続化と返却再送の安定性を確認する。
 func TestBorrowReturnPersistsAndReturnIsIdempotent(t *testing.T) {
 	service, path := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -54,6 +56,7 @@ func TestBorrowReturnPersistsAndReturnIsIdempotent(t *testing.T) {
 	}
 }
 
+// TestOtherMemberCannotReadOrReturnLoan は他会員の参照・返却拒否と貸出状態の不変を確認する。
 func TestOtherMemberCannotReadOrReturnLoan(t *testing.T) {
 	service, _ := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -74,6 +77,7 @@ func TestOtherMemberCannotReadOrReturnLoan(t *testing.T) {
 	}
 }
 
+// TestConcurrentBorrowHasExactlyOneWinner は同一書籍への並行貸出が一件だけ成功することを確認する。
 func TestConcurrentBorrowHasExactlyOneWinner(t *testing.T) {
 	service, _ := newService(t)
 	start := make(chan struct{})
@@ -104,6 +108,7 @@ func TestConcurrentBorrowHasExactlyOneWinner(t *testing.T) {
 	}
 }
 
+// TestActorAndBookValidation は会員・権限・書籍IDごとの拒否理由を確認する。
 func TestActorAndBookValidation(t *testing.T) {
 	service, _ := newService(t)
 	for _, tc := range []struct {
@@ -126,6 +131,7 @@ func TestActorAndBookValidation(t *testing.T) {
 	}
 }
 
+// TestReturnReplayDoesNotReleaseANewerLoan は古い返却の再送が後続貸出に影響しないことを確認する。
 func TestReturnReplayDoesNotReleaseANewerLoan(t *testing.T) {
 	service, _ := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -150,6 +156,7 @@ func TestReturnReplayDoesNotReleaseANewerLoan(t *testing.T) {
 	}
 }
 
+// TestIndependentConnectionsCannotCreateDuplicateLoans は別DB接続からの競合でも重複貸出を作らないことを確認する。
 func TestIndependentConnectionsCannotCreateDuplicateLoans(t *testing.T) {
 	first, path := newService(t)
 	secondStore, err := store.Open(t.Context(), path)
@@ -184,6 +191,7 @@ func TestIndependentConnectionsCannotCreateDuplicateLoans(t *testing.T) {
 	}
 }
 
+// closeStore はtest cleanupからDB接続を閉じ、close失敗をテスト結果へ反映する。
 func closeStore(t *testing.T, database *store.Store) {
 	t.Helper()
 	if err := database.Close(); err != nil {

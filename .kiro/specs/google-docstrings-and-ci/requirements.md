@@ -16,17 +16,18 @@
 2. THE SYSTEM SHALL avoid repeating type information already expressed by Python annotations unless clarification is needed, and SHALL omit empty or inapplicable sections.
 3. THE SYSTEM SHALL use idiomatic Go doc comments for Go declarations and SHALL NOT impose Python-only `Args`/`Returns` headings on Go code.
 4. THE SYSTEM SHALL preserve this repository's Japanese explanatory-comment convention, despite the Qiita article's language preference note.
-5. THE SYSTEM SHALL document only public or otherwise important units where the contract, rationale, or behavior is not obvious; it SHALL NOT require mechanical docstrings on every private function.
+5. THE SYSTEM SHALL document Python public APIs and important private contracts selectively, while Go declarations follow the complete 01 monolith coverage specified by Acceptance Criterion 7.
 6. WHEN a Go comment documents an exported declaration THE SYSTEM SHALL start it with the declared symbol's name and explain its behavior or returned value in a complete, accurate sentence.
+7. WHEN a named Go type, function, or method is declared in maintained 01 monolith Go source THE SYSTEM SHALL provide a Go-style documentation comment beginning with that declaration's identifier, including unexported declarations and tests. Anonymous function literals are not separate declarations for this requirement.
 
 ### Requirement 2
 **User Story:** As a contributor, I want doc-comment rules in repository instructions and reusable Skills, so that future changes apply the same conventions.
 
 #### Acceptance Criteria
 1. THE SYSTEM SHALL update the root AGENTS.md and applicable 01 CLAUDE.md/AGENTS.md without duplicating the full language reference in every file.
-2. THE SYSTEM SHALL extend the relevant `readable-code` and `human-maintainability` Skills with the Python-versus-Go distinction, Japanese-language rule, selective coverage, and the limits of automated semantic comment checks.
+2. THE SYSTEM SHALL extend the relevant `readable-code` and `human-maintainability` Skills with the Python-versus-Go distinction, Japanese-language rule, selective Python public-API coverage, complete named Go declaration coverage, and the limits of automated semantic comment checks.
 3. THE SYSTEM SHALL update `docs/CODING_STANDARDS.md` with the normative rules, verified sources, and the distinction between mechanical lint checks and human review.
-4. WHEN the attached `apps/01-monolith/internal/web/books.go` is changed THE SYSTEM SHALL add or revise only useful Go comments that explain a non-obvious responsibility, contract, failure condition, or rationale.
+4. WHEN Go declarations are documented THE SYSTEM SHALL use meaningful Japanese comments that describe their responsibility, behavior, contract, or test scenario without merely paraphrasing code or adding boilerplate.
 5. THE SYSTEM SHALL retain pre-existing edits in the shared Skills repository and integrate additions without discarding unrelated content.
 
 ### Requirement 3
@@ -35,10 +36,11 @@
 #### Acceptance Criteria
 1. THE SYSTEM SHALL add a Tier 1 criterion Q10 for documentation comments alongside Q01-Q09.
 2. WHEN a Tier 1 application contains Python code THE SYSTEM SHALL require Google-style docstrings on public modules, classes, functions, and methods, with applicable sections and no redundant annotation types.
-3. WHEN a Tier 1 application contains Go code THE SYSTEM SHALL require idiomatic Go doc comments on exported declarations, beginning with the declared symbol's name.
-4. THE SYSTEM SHALL configure the existing Python and Go lint checks to mechanically detect missing or malformed public documentation comments where the selected linters support that property.
+3. WHEN a Tier 1 application contains Go code THE SYSTEM SHALL require idiomatic Go doc comments on every maintained named type, function, and method declaration, beginning with that declaration's identifier; this applies to private declarations and test code as well as exported API.
+4. THE SYSTEM SHALL configure Python lint to detect missing or malformed public docstrings and a Go source check to detect missing declaration comments and identifier-prefix violations; both checks SHALL run in the app's standard check target and CI.
 5. THE SYSTEM SHALL keep semantic review of rationale, accuracy, and useful private-contract comments separate from machine lint results.
 6. WHEN an existing application is assessed for Tier 1 THE SYSTEM SHALL remediate applicable Q10 gaps before recording Tier 1 completion.
+7. WHEN a maintained Go type, function, or method declaration in the 01 monolith has no attached documentation comment or its comment does not begin with its identifier THE SYSTEM SHALL fail the Go documentation check and report the source location.
 
 ### Requirement 4
 **User Story:** As a maintainer, I want GitHub pull requests to run repository checks automatically, so that CI behavior can be verified before deployment is designed.

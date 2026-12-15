@@ -44,3 +44,30 @@
   - Create a feature branch, commit only the approved repository changes, push it, and open a PR against the default branch.
   - Verify the expected GitHub Actions checks and report their actual status; do not claim success for queued, cancelled, or failed runs.
   - _Requirements: 5.1, 5.2, 5.3, 5.4_
+
+## Follow-up: require comments on every Go declaration
+
+- [x] 9. Implement the Go declaration-comment checker
+  - Add fixture tests first for named types, standalone and grouped type declarations, functions, methods, tests, missing comments, incorrect identifier prefixes, anonymous functions, generated/vendor exclusions, and parser errors.
+  - Implement the checker with the Go standard library AST; require an attached doc comment group beginning with the declaration identifier and report violations with file and line.
+  - Include the checker source itself in coverage; add no external dependencies.
+  - _Requirements: 3.3, 3.4, 3.7_
+- [x] 10. Document every maintained Go declaration
+  - Run the checker to identify all missing or malformed comments in 01 monolith production and test code.
+  - Add meaningful Japanese comments to every named type, function, and method, including private declarations, tests, and the checker; describe responsibility, behavior, contract, or test scenario without boilerplate.
+  - Review for accurate explanations, useful contracts, and no redundant code paraphrase.
+  - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 2.4, 3.3, 3.5_
+- [x] 11. Enforce the checker in the app check gate
+  - Add the checker command to `apps/01-monolith/Makefile`'s `check` target so existing GitHub Actions validation invokes it through `make check`.
+  - Verify missing comments fail the target and a fully documented source tree passes it.
+  - Run `make -C apps/01-monolith check` and verify the existing workflow continues to execute that target without adding workflow permissions or dependencies.
+  - _Requirements: 3.4, 4.1, 4.2_
+- [x] 12. Synchronize documentation standards and Tier 1 guidance
+  - Update `docs/CODING_STANDARDS.md`, root/app `AGENTS.md` and `CLAUDE.md`, and the relevant local Skills so Python selective public-docstring coverage and complete named Go declaration coverage are consistent.
+  - Update Q10 in `docs/QUALITY_TIER1.md` to require the Go declaration check through `make check`; preserve the distinction between mechanical coverage and human review of comment meaning.
+  - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.4, 3.5, 3.6_
+- [ ] 13. Validate the Go documentation policy end to end
+  - Run checker unit tests, the Go checker against the full maintained source tree, `make -C apps/01-monolith check`, and the existing root plan/Python/spec checks.
+  - Verify the GitHub Actions workflow runs the app check and report its actual result; do not claim success if it is queued, cancelled, or failing.
+  - Record any remaining human-only review or environment limitation separately from automated check results.
+  - _Requirements: 3.4, 3.5, 3.6, 4.1, 5.2, 5.3_

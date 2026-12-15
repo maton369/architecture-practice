@@ -8,6 +8,7 @@ import (
 	"architecture-practice/01-monolith/internal/library"
 )
 
+// TestSessionRotationCannotResurrectInvalidatedSession は同じ旧sessionの再利用で新sessionを増やせないことを確認する。
 func TestSessionRotationCannotResurrectInvalidatedSession(t *testing.T) {
 	original := session{ID: "old", CSRF: "old-csrf", Expires: time.Now().Add(time.Hour)}
 	sessions := sessions{entries: map[string]session{original.ID: original}}

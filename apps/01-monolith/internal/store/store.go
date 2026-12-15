@@ -85,6 +85,7 @@ func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 // Begin はSQLiteの即時書き込みトランザクションを開始する。
 func (s *Store) Begin(ctx context.Context) (*sql.Tx, error) { return s.db.BeginTx(ctx, nil) }
 
+// migrate はschema version 1を必要な場合だけtransaction内で適用する。
 func (s *Store) migrate(ctx context.Context) error {
 	tx, err := s.Begin(ctx)
 	if err != nil {
@@ -157,6 +158,7 @@ func (s *Store) InsertLoan(ctx context.Context, tx *sql.Tx, loan Loan, memberID 
 const loanSelect = `SELECT l.id,l.book_id,b.title,l.borrowed_at,COALESCE(l.returned_at,'')
  FROM loans l JOIN books b ON b.id=l.book_id WHERE l.id=? AND l.member_id=?`
 
+// scanLoan はquery結果をLoanへ読み込み、対象なしをErrNotFoundへ統一する。
 func scanLoan(row *sql.Row) (Loan, error) {
 	var loan Loan
 	err := row.Scan(&loan.ID, &loan.BookID, &loan.Title, &loan.BorrowedAt, &loan.ReturnedAt)

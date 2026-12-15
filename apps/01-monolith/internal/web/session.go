@@ -9,19 +9,22 @@ import (
 	"architecture-practice/01-monolith/internal/library"
 )
 
+// session はcookie IDで参照するserver-side stateとfixture actorの期限を保持する。
 type session struct {
 	ID      string
 	CSRF    string
 	Actor   library.Actor
 	Expires time.Time
 }
+
+// sessions はsession mapへの同時アクセスを直列化する。
 type sessions struct {
 	mu      sync.Mutex
 	entries map[string]session
 }
 
-// sessionFor bounds anonymous fixture sessions as well as selected members. A
-// cookie identifies server state; the client never supplies an authoritative actor.
+// sessionFor は期限切れを除去し、cookieに対応するserver-side sessionを返す。
+// session数を128件に制限し、client側の値をactor情報として信頼しない。
 func (s *sessions) sessionFor(w http.ResponseWriter, r *http.Request) (session, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -45,6 +48,7 @@ func (s *sessions) sessionFor(w http.ResponseWriter, r *http.Request) (session, 
 	return entry, true
 }
 
+// selectActor は旧sessionを無効化して新しいCSRF token付きactor sessionへ切り替える。
 func (s *sessions) selectActor(w http.ResponseWriter, current session, actor library.Actor) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -59,10 +63,12 @@ func (s *sessions) selectActor(w http.ResponseWriter, current session, actor lib
 	return true
 }
 
+// setSessionCookie はHttpOnlyかつSameSite Strictのfixture session cookieを設定する。
 func setSessionCookie(w http.ResponseWriter, entry session) {
 	http.SetCookie(w, &http.Cookie{Name: "library_session", Value: entry.ID, Path: "/", MaxAge: 3600, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 }
 
+// limiter は固定window内のrequest数をmutexで保護して数える。
 type limiter struct {
 	mu       sync.Mutex
 	begin    time.Time
@@ -70,6 +76,7 @@ type limiter struct {
 	maximum  int
 }
 
+// allow は1分windowのrequest上限を適用し、超過分を拒否する。
 func (l *limiter) allow() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()

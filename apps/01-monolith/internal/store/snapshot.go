@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 )
 
-// Backup atomically replaces only the explicit snapshot path after SQLite has
-// produced a transactionally consistent standalone copy with VACUUM INTO.
+// Backup はVACUUM INTOで整合したsnapshotを作り、指定pathだけを置き換える。
+// 一時ファイルを同じdirectoryに置き、完成したcopyをrenameして公開する。
 func (s *Store) Backup(ctx context.Context, path string) error {
 	temporary, err := os.CreateTemp(filepath.Dir(path), "snapshot-*.sqlite")
 	if err != nil {
@@ -31,8 +31,8 @@ func (s *Store) Backup(ctx context.Context, path string) error {
 	return os.Rename(name, path)
 }
 
-// RestoreSnapshot requires the app to be stopped. The launcher enforces this
-// before starting a one-off utility container against the same data volume.
+// RestoreSnapshot はsnapshotを検証してからdatabase fileを置き換える。
+// 呼び出し側は、同じdatabaseを使うapplicationが停止済みであることを保証する。
 func RestoreSnapshot(ctx context.Context, databasePath, snapshotPath string) (restoreErr error) {
 	snapshot, err := sql.Open("sqlite", "file:"+filepath.ToSlash(snapshotPath)+"?mode=ro")
 	if err != nil {
@@ -45,6 +45,7 @@ func RestoreSnapshot(ctx context.Context, databasePath, snapshotPath string) (re
 	return replaceFromSnapshot(databasePath, snapshotPath)
 }
 
+// validateSnapshot はSQLite整合性、schema version、library tableの読み取り可能性を確認する。
 func validateSnapshot(ctx context.Context, snapshot *sql.DB) error {
 	var integrity string
 	if err := snapshot.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity); err != nil {
@@ -67,6 +68,7 @@ func validateSnapshot(ctx context.Context, snapshot *sql.DB) error {
 	return nil
 }
 
+// replaceFromSnapshot はdatabaseと同じdirectoryに同期済みcopyを作ってからrenameする。
 func replaceFromSnapshot(databasePath, snapshotPath string) (restoreErr error) {
 	source, err := os.Open(snapshotPath)
 	if err != nil {

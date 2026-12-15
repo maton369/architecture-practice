@@ -21,6 +21,7 @@ import (
 	"architecture-practice/01-monolith/internal/web"
 )
 
+// main は構造化ログを設定し、コマンドの失敗をプロセス終了コードへ反映する。
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if err := run(); err != nil {
@@ -29,6 +30,7 @@ func main() {
 	}
 }
 
+// envOr は環境変数が空の場合に既定値を返し、起動設定の優先順位をまとめる。
 func envOr(name, fallback string) string {
 	if value := os.Getenv(name); value != "" {
 		return value
@@ -36,6 +38,8 @@ func envOr(name, fallback string) string {
 	return fallback
 }
 
+// run はmodeに応じてHTTP起動、health確認、DB集計、snapshot操作を実行する。
+// DBを開いた場合は、処理エラーとcloseエラーの両方を呼び出し元へ返す。
 func run() (runErr error) {
 	mode := flag.String("mode", "serve", "serve, health, inspect, backup or restore")
 	listen := flag.String("listen", envOr("HTTP_BIND", "127.0.0.1:18001"), "HTTP bind address")
@@ -75,6 +79,7 @@ func run() (runErr error) {
 	}
 }
 
+// health はlisten先と同じportのhealth endpointを短いtimeoutで確認する。
 func health(ctx context.Context, listen string) error {
 	_, port, err := net.SplitHostPort(listen)
 	if err != nil {
@@ -96,6 +101,7 @@ func health(ctx context.Context, listen string) error {
 	return nil
 }
 
+// serve はHTTP serverを起動し、context終了時は期限付きgraceful shutdownを行う。
 func serve(ctx context.Context, listen string, database *store.Store) error {
 	server := http.Server{Addr: listen, Handler: web.New(library.New(database), database, web.Options{}),
 		ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
