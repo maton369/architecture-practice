@@ -9,19 +9,29 @@ import (
 	"architecture-practice/01-monolith/internal/library"
 )
 
+/*
+合成利用者の server-side session と、教材内の簡易リクエスト上限を管理する。
+
+Cookie はランダムな session ID だけを持ち、権限の正本はサーバー側の session entry に置く。
+*/
+
+// session は利用者権限をserver-sideで保持し、CSRFと有効期限を結び付ける。
 type session struct {
 	ID      string
 	CSRF    string
 	Actor   library.Actor
 	Expires time.Time
 }
+
+// sessions はsession mapをmutexで保護し、同時request間の更新を直列化する。
 type sessions struct {
 	mu      sync.Mutex
 	entries map[string]session
 }
 
-// sessionFor bounds anonymous fixture sessions as well as selected members. A
-// cookie identifies server state; the client never supplies an authoritative actor.
+// sessionFor は匿名・選択済みのセッション数を制限し、Cookie からサーバー状態を引く。
+//
+// 利用者情報はサーバー側で管理し、クライアント送信値を認可の根拠にしない。
 func (s *sessions) sessionFor(w http.ResponseWriter, r *http.Request) (session, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -45,6 +55,7 @@ func (s *sessions) sessionFor(w http.ResponseWriter, r *http.Request) (session, 
 	return entry, true
 }
 
+// selectActor は利用者切替時に古い session を失効させ、新しい CSRF token を発行する。
 func (s *sessions) selectActor(w http.ResponseWriter, current session, actor library.Actor) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -59,10 +70,12 @@ func (s *sessions) selectActor(w http.ResponseWriter, current session, actor lib
 	return true
 }
 
+// setSessionCookie は権限を含めず、HttpOnlyのsession IDだけをcookieへ設定する。
 func setSessionCookie(w http.ResponseWriter, entry session) {
 	http.SetCookie(w, &http.Cookie{Name: "library_session", Value: entry.ID, Path: "/", MaxAge: 3600, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 }
 
+// limiter は固定window内のrequest数を同期して数える。
 type limiter struct {
 	mu       sync.Mutex
 	begin    time.Time
@@ -70,6 +83,7 @@ type limiter struct {
 	maximum  int
 }
 
+// allow は固定 1 分窓ごとの要求数を mutex で保護しながら判定する。
 func (l *limiter) allow() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()

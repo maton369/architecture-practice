@@ -9,6 +9,11 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+/*
+蔵書の保存値を HTML として解釈せず、テンプレート出力で escape することを検証する。
+*/
+
+// TestCatalogueAndBookEscapeStoredHTML は保存済みmarkupが両templateで実行可能HTMLにならないことを確認する。
 func TestCatalogueAndBookEscapeStoredHTML(t *testing.T) {
 	templates := template.Must(template.New("pages").Funcs(template.FuncMap{"jst": formatJST}).ParseFS(assets, "assets/*.html"))
 	book := store.Book{ID: 1, Title: `<script>alert("stored")</script>`, Author: `<img src=x onerror=alert(1)>`}

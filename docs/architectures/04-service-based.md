@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+employeeとattendanceのCRUD相当、department/status/date検索、date/ID順pageを加える。clock-in/outは打刻状態を変えるdomain operation。tenantはHRとattendanceの両serviceでmembershipから確立し、共有PostgreSQLのすべてのqueryに適用する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 在籍社員、打刻一覧。社員退職、出勤・退勤。1社員の未終了打刻は1件、退職済みは新規出勤不可。給与・労務法規は扱わない。
 
 ## 5. 技術・データ・実行環境
@@ -79,6 +81,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 出勤・退勤後にhrだけ停止し、在籍済み社員の打刻が共有DB経由で動くことを確認。
 2. DB停止では両サービスが失敗すること、退職と出勤の同時要求が社員行ロックで順序付けられることを確認する。

@@ -1,8 +1,10 @@
+# ローカルの環境設定と、再生成可能な演習データ・build 成果物を追跡しない。
 .env
 .env.*
 !.env.example
 .data/
 .build/
+# ツール cache と host 固有の状態を repository に持ち込まない。
 .cache/
 .runtime/
 .ruff_cache/
@@ -10,6 +12,7 @@ __pycache__/
 *.py[cod]
 node_modules/
 .DS_Store
+# 認証情報や個人環境の agent 設定を誤って共有しない。
 .aws/
 .agents/
 .codex/

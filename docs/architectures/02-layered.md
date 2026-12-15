@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+employeeのCRUD相当・department変更・archive/restoreと、name/department/status検索、department/name順のpageを追加する。詳細なlist contractは[COMMON.md](../COMMON.md)と[対応表](../CAPABILITIES.md)に従う。tenant contextはpresentation→service→repositoryへ渡し、SQLiteの全read/writeをtenant条件で絞る。
+
 画面2枚: 社員一覧、編集。検索・部署変更・退職。社員番号は一意、退職済み社員の部署変更は禁止。給与・勤怠は扱わない。
 
 ## 5. 技術・データ・実行環境
@@ -74,6 +76,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 部署を変更し、各層にブレークポイントを置いて同じrequest_idを追う。
 2. 退職済みへ変更要求しserviceで拒否。SQLite保存先を読取専用にして再起動し、更新失敗が上位へ返る経路を記録する。

@@ -4,6 +4,8 @@ MacBook Pro M4・16GBで、25方式の小さな教材を独立実行して学ぶ
 
 - [01 図書館モノリス: 起動・操作・コードの読み方](apps/01-monolith/README.md)
 - [全体計画と学習順序](docs/PLAN.md)
+- [25教材の機能・パターン対応表](docs/CAPABILITIES.md)
+- [共通resource・tenant契約](docs/COMMON.md)・[テナント境界演習](docs/TENANCY.md)
 - [全プロダクトのTier 1完了基準](docs/QUALITY_TIER1.md)
 - [開発規約と静的検査の対応](docs/CODING_STANDARDS.md)
 - [単一GitHubリポジトリの管理手順](docs/REPOSITORIES.md)

@@ -1,0 +1,4 @@
+# schema migration履歴はアプリ内部の管理用であり、学習する業務ER図から除外する。
+# DB schemaの正本はmigrationsで、ここでは生成文書の対象だけを絞る。
+exclude:
+  - schema_migrations

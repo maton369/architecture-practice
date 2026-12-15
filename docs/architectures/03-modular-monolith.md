@@ -24,6 +24,8 @@ ECサイト。商品・在庫・注文という異なる責務と、注文時の
 
 ## 4. 最小画面・機能・業務ルール
 
+product・orderのCRUD相当と、商品名/category/在庫状態の検索、price/ID順pageを追加する。注文はcancel等の状態操作で履歴を保護し、在庫予約をdomain operationとする。tenantはmodule API入力で要求し、全moduleのrepository query・複合keyに適用する。[共通契約](../COMMON.md)と[対応表](../CAPABILITIES.md)に従う。
+
 画面2枚: 商品一覧・注文詳細。商品1個の注文、在庫表示。金額は整数円、在庫は負にしない、同じ注文キーで二重注文しない。カート・支払・配送・クーポンは省く。
 
 ## 5. 技術・データ・実行環境
@@ -78,6 +80,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 1件注文し、公開APIとTxの共有範囲を追う。
 2. 在庫減算後・注文保存前に失敗を入れ、両方rollbackすることを確認。直接internal importを一時追加して依存検査が落ちることを見る。

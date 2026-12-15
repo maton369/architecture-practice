@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+invoice draftとline itemのCRUD、number/status/date/customer検索・date/number順page、issue/voidを定義する。HTTP/CLI双方がtenant-aware portを通り、確定invoiceは削除せずvoid eventで訂正する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面1枚＋CLI: 明細入力・発行結果。下書きと確定。合計は整数円の数量×単価、税計算は対象外。確定後編集不可、請求書番号は一意。メール・PDF送信なし。
 
 ## 5. 技術・データ・実行環境
@@ -75,6 +77,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 同じfixtureをHTTPとCLIから発行し結果を比較する。
 2. 保存先を読取専用にして失敗を返す。番号重複と確定後編集を拒否。各adapterを同じ契約テストに通す。

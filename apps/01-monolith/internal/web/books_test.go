@@ -7,10 +7,18 @@ import (
 	"testing"
 )
 
+/*
+HTTP 経由の蔵書 CRUD、読取専用利用者の拒否、貸出履歴の保持を検証する。
+
+拒否された操作の後は DB の件数・内容も確認し、画面上の制御だけでなく副作用がないことを確かめる。
+*/
+
+// bookForm はCSRF tokenと蔵書変更項目を持つform fixtureを返す。
 func bookForm(token string) url.Values {
 	return url.Values{"csrf": {token}, "title": {"追加した本"}, "author": {"架空 著者"}, "confirm": {"yes"}}
 }
 
+// TestBookCRUDThroughHTTP は蔵書作成・読取・更新・削除を実HTTP handler経由で検証する。
 func TestBookCRUDThroughHTTP(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	member := browser{handler: handler}
@@ -44,6 +52,7 @@ func TestBookCRUDThroughHTTP(t *testing.T) {
 	}
 }
 
+// TestBookReadIsPublicButWritesRequireMember は未認証・read-only利用者の変更拒否とDB不変性を確認する。
 func TestBookReadIsPublicButWritesRequireMember(t *testing.T) {
 	handler, db := newApp(t, 300)
 	for _, fixture := range []string{"", "viewer"} {
@@ -66,6 +75,7 @@ func TestBookReadIsPublicButWritesRequireMember(t *testing.T) {
 	}
 }
 
+// assertReadOnlyBookAccess は読取画面を許可し、全蔵書変更routeを拒否することを確かめる。
 func assertReadOnlyBookAccess(t *testing.T, b *browser, want int) {
 	t.Helper()
 	response := b.request(t, http.MethodGet, "/books/1", nil)
@@ -83,6 +93,7 @@ func assertReadOnlyBookAccess(t *testing.T, b *browser, want int) {
 	}
 }
 
+// TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks はCRUD境界のCSRF・入力・ID拒否を検証する。
 func TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	b := browser{handler: handler}
@@ -110,6 +121,7 @@ func TestBookCRUDRefusesCSRFInvalidInputAndMissingBooks(t *testing.T) {
 	}
 }
 
+// TestBookDeletionPreservesLoanHistoryThroughHTTP は貸出中・返却済み履歴がHTTP削除でも残ることを確認する。
 func TestBookDeletionPreservesLoanHistoryThroughHTTP(t *testing.T) {
 	handler, _ := newApp(t, 300)
 	b := browser{handler: handler}
@@ -133,6 +145,7 @@ func TestBookDeletionPreservesLoanHistoryThroughHTTP(t *testing.T) {
 	}
 }
 
+// TestBookReadInvalidIDMissingAndGetCannotDelete はID不正とGETによる削除を拒否しDB不変性を確認する。
 func TestBookReadInvalidIDMissingAndGetCannotDelete(t *testing.T) {
 	handler, db := newApp(t, 300)
 	b := browser{handler: handler}

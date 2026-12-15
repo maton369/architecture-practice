@@ -6,9 +6,19 @@
 
 HTMLはGoの `html/template` とフォームを既定とし、画面で状態を観察できる最小構成にする。必要時だけTypeScriptを使う。ローカルの静的ファイルは自アプリから配信しCDNを使わない。API/イベントにはschemaと具体的なJSON例を教材に残す。ID、状態遷移、同時更新、失敗時の応答を契約化する。
 
-金額は整数円、日時はUTCで保存し画面はJST、日付区間は開始を含み終了を含まない。ローカルセッションを使用する教材は、合成アカウントとサーバー側セッションをseedする。ユーザー切替はローカルの専用ログイン画面から行い、任意のtenant_idをそのまま認証情報にしない。ブラウザー更新処理はCSRFトークンを検証する。複数アカウントの試験は別のcookie jar／ブラウザーセッションを使う。
+全25教材は最低2つの合成tenantと合成主体を用意する。HTTP UIではサーバー側sessionとmembership、CLIでは固定fixture identityなど、入口に適した方法で信頼済み `TenantContext{TenantID, UserID, Role}` を作る。任意のtenant_idを認証情報として受け取らず、DB・file・job・event・projection・cacheを持つ場合は同じtenant境界を各read/writeで強制する。外部認証・実利用者データは導入しない。複数主体の試験は別のcookie jar／sessionまたは明示したCLI fixtureを使い、ブラウザー更新処理はCSRFトークンを検証する。
+
+各主要業務resourceは、domain上許されるcreate/read/update/delete、または正本の設計と矛盾しない操作を持つ。全resourceに入力検証、明示的な失敗、永続化と少なくとも1つのdomain operationを計画する。event sourcingではイベントを削除・上書きせず、訂正・閉鎖等の追加commandで同等の要件を満たす。全resourceのlist contractはsearch・filter・sort・pageを持ち、tenant条件を利用者指定filterから独立して適用する。
+
+一覧は安定したsort keyと一意tie-breakerを持ち、許可filter/sortだけを受け付け、1ページの最大件数を制限する。default page sizeは20、最大は50とし、fixtureが小さい教材はさらに小さくできる。offsetかcursorか、具体的なfilter/sort項目、最大batch/export件数は個別計画に記す。cursorは順序変更時に重複・欠落が起こる条件を体験し、offsetを使う場合は深いpageの費用とデータ更新時の不安定さを説明する。
+
+合成tenant A/Bへ同じlocal resource IDをseedし、list/detail/search/page/exportを分ける。別tenantのresource参照は存在を漏らさず404相当で拒否し、返却データとDB/file/jobの副作用がないことを確認する。未認証・membership不一致・role不足は操作に応じて401/403相当で拒否する。詳細な共通手順とPool/Bridge/Silo/Cellの追加試験は[TENANCY.md](TENANCY.md)、主資源・機能の配分は[CAPABILITIES.md](CAPABILITIES.md)を参照。
+
+金額は整数円、日時はUTCで保存し画面はJST、日付区間は開始を含み終了を含まない。
 
 SQLiteは `database/sql` ＋ `modernc.org/sqlite` を第一候補にする。他サービスが所有するDBファイルを直接開かない。単一プロセス内ではTxと制約で整合性を守る。PostgreSQLは `pgx`、マイグレーションは教材ごとの番号付きSQLとする。ORMと自動schema同期は使わない。外部キー・一意制約・条件付き更新のどれが業務ルールを支えるか説明する。
+
+リレーショナルDBを持つ教材は、migrationを唯一のschema正本とし、適用後DBから再生成したER図を `docs/` にコミットする。生成物と手書き説明を分離し、`make check` とCIでは一時DBからの再生成結果を読み取り専用で比較する。非リレーショナルな正本を使う教材は、実際のdata modelを表す適切な図を用意し、正本と生成・確認方法を個別計画に記す。ER図だけでCHECK制約、index、state transition、transactionの意味を表現できるとは限らないため、migrationとarchitecture説明への参照を残す。
 
 NATS JetStreamは単一ノード＋永続volume。ジョブ教材は1 durable consumer、イベント教材は用途ごとの独立durable consumerを作る。ackは保存成功後。重複は必ず起こり得るものとして `event_id` / `job_id` の一意制約で効果を重複させない。consumer再起動時には未ackが再配送される。再試行回数上限・保留状態・手動再投入を実装し、無限ループを避ける。NATSとSQS/SNSは保証が同一ではない。
 
@@ -26,7 +36,7 @@ DB更新とpublishが両方必要な箇所は、同じDB Tx内にoutboxを記録
 | `decisions.md` | 境界、正本、整合性、候補比較。今回の計画から変えたことと理由 |
 | `exercise-log.md` | 実行環境、操作、故障前後の状態、変更差分、未再現、削除確認、本人の説明結果 |
 
-重要な関数のコメントは責務・事前条件・事後条件・副作用・不変条件・境界の理由を書く。自明な処理の言い換えと全関数への機械的コメントは不要。根拠のない設計意図を推測しない。変更時はCode Tourと図も更新し、古いコード参照を検査する。
+コメントの対象宣言と形式は[CODING_STANDARDS.md](CODING_STANDARDS.md)を適用し、Go/Pythonではprivate・testを含むnamed宣言も省略しない。責務・事前条件・事後条件・副作用・不変条件・境界の理由を説明し、自明な処理の言い換えや根拠のない設計意図を付けない。変更時はCode Tourと図も更新し、古いコード参照を検査する。
 
 学習者は主要操作を1つ選び、AIを閉じて、入口・DB・非同期境界を10分程度で追う。次に指定変更を行い、どの契約が変わったか説明する。時間は目安で採点速度ではない。図と説明を本人が照合していなければ「理解未確認」のまま。テスト成功を理解の代替にしない。
 

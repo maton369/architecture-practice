@@ -10,6 +10,14 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
+/*
+貸出・返却の永続化、所有者境界、再送時の不変条件を検証する。
+
+一部の競合テストは同じ DB ファイルを別接続で開き、プロセス内 mutex だけに頼らない
+SQLite の整合性を確認する。
+*/
+
+// newService は一時SQLite DB上のserviceを作り、test終了時に閉じる。
 func newService(t *testing.T) (*library.Service, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "library.db")
@@ -25,6 +33,7 @@ func newService(t *testing.T) (*library.Service, string) {
 	return library.New(database), path
 }
 
+// TestBorrowReturnPersistsAndReturnIsIdempotent は貸出永続化と返却再送の時刻不変性を確認する。
 func TestBorrowReturnPersistsAndReturnIsIdempotent(t *testing.T) {
 	service, path := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -54,6 +63,7 @@ func TestBorrowReturnPersistsAndReturnIsIdempotent(t *testing.T) {
 	}
 }
 
+// TestOtherMemberCannotReadOrReturnLoan は別利用者の貸出参照・返却が状態を変えないことを確認する。
 func TestOtherMemberCannotReadOrReturnLoan(t *testing.T) {
 	service, _ := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -74,6 +84,7 @@ func TestOtherMemberCannotReadOrReturnLoan(t *testing.T) {
 	}
 }
 
+// TestConcurrentBorrowHasExactlyOneWinner は同一serviceへの同時貸出で成功者が一人だけとなることを確認する。
 func TestConcurrentBorrowHasExactlyOneWinner(t *testing.T) {
 	service, _ := newService(t)
 	start := make(chan struct{})
@@ -104,6 +115,7 @@ func TestConcurrentBorrowHasExactlyOneWinner(t *testing.T) {
 	}
 }
 
+// TestActorAndBookValidation は認証、role、蔵書IDの失敗をdomain errorへ分類する。
 func TestActorAndBookValidation(t *testing.T) {
 	service, _ := newService(t)
 	for _, tc := range []struct {
@@ -126,6 +138,7 @@ func TestActorAndBookValidation(t *testing.T) {
 	}
 }
 
+// TestReturnReplayDoesNotReleaseANewerLoan は古い返却再送が後続貸出を返却しないことを確認する。
 func TestReturnReplayDoesNotReleaseANewerLoan(t *testing.T) {
 	service, _ := newService(t)
 	alice := library.Actor{MemberID: "alice", CanBorrow: true}
@@ -150,6 +163,7 @@ func TestReturnReplayDoesNotReleaseANewerLoan(t *testing.T) {
 	}
 }
 
+// TestIndependentConnectionsCannotCreateDuplicateLoans は別connection間でもDB制約で競合を防ぐ。
 func TestIndependentConnectionsCannotCreateDuplicateLoans(t *testing.T) {
 	first, path := newService(t)
 	secondStore, err := store.Open(t.Context(), path)
@@ -184,6 +198,7 @@ func TestIndependentConnectionsCannotCreateDuplicateLoans(t *testing.T) {
 	}
 }
 
+// closeStore はtest cleanup時のclose failureをtest errorとして記録する。
 func closeStore(t *testing.T, database *store.Store) {
 	t.Helper()
 	if err := database.Close(); err != nil {

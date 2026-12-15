@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+room/bookingのcreate/read/update/cancel相当とhotel/date/status/guest query、date/ID順pageを定義する。command側とprojectionの双方へtenant IDを伝え、availabilityの遅延・再構築を可視化する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 空室一覧、予約詳細。1ホテル・3部屋・1泊単位、予約と取消。正本では同じroom/dateの有効予約は最大1件。表示が古ければ予約時に409。決済・変動料金なし。
 
 ## 5. 技術・データ・実行環境
@@ -82,6 +84,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 予約直後のcommand結果と空室一覧の更新差を観察する。
 2. projector停止中に同じ部屋を2人で予約し、正本では1件だけ確定。再開時は投影が追いつき、同じ変更の再読でも二重効果なしを確認する。

@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 .cache/
+.cache/playwright-ui-*/
 .data/
 .build/
 .runtime/

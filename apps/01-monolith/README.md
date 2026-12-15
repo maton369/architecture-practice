@@ -14,7 +14,7 @@ cd apps/01-monolith
 
 ## 起動して操作する
 
-前提: Docker Engine＋Compose、Python 3.10以降。検査にはGo 1.26系以上、make、Node.js 22系以上とnpmも使います。Node/npmはHTML/CSS整形専用で、起動するアプリには不要です。Apple Silicon/arm64で検証しています。初回buildでは公式Go imageと依存を取得しますが、起動後のアプリは外部APIに依存しません。
+前提: Docker Engine＋Compose、Python 3.10以降。検査にはGo 1.26系以上、make、Node.js 22系以上とnpmも使います。Node/npmはHTML/CSS整形と任意のPlaywright UI検証に使い、アプリの実行には不要です。Apple Silicon/arm64で検証しています。初回buildでは公式Go imageと依存を取得しますが、起動後のアプリは外部APIに依存しません。
 
 リポジトリから次を実行します。
 
@@ -39,7 +39,10 @@ make up
 
 ![単一Goバイナリ内のweb、library、storeとSQLiteの処理経路](docs/screenshots/architecture.svg)
 
-これは実装の構成図です。UIスクリーンショットではありません。ホストのブラウザー自動化は禁止されているため、画面の自動描画確認・撮影は行っていません。
+これは実装の構成図で、UIスクリーンショットではありません。通常の方針ではホストのブラウザー自動化は禁止です。この作業ではユーザーの明示承認を得た一回限りの例外としてPlaywrightでUIを確認しました。画面画像とJSON結果は無視対象の`.cache/playwright-ui-*`にあり、READMEやGitには含めていません。この実行は今後のホスト自動化を許可するものではありません。
+
+
+データ構造は[生成されたER図とschema文書](docs/schema/README.md)を参照してください。migrationから再生成し、`make check`で差分を確認します。
 
 読む順: [仕様・設計](docs/spec/requirements.md) → [Code Tour](docs/code-tour.md) → [依存と通信の図](docs/architecture.md) → [デバッグ](docs/debugging.md) → [変更演習](docs/exercises.md)。構成の判断は[ADR 0001](docs/adr/0001-single-process.md)、CRUDと履歴の保護は[ADR 0002](docs/adr/0002-book-crud.md)。
 
@@ -47,10 +50,16 @@ make up
 
 ```sh
 make setup     # 固定版Go検査ツール/checksumと、lockfile指定の整形用npm依存を取得
-make check     # 型、lint、Go/HTML/CSS整形、race、secret scan、依存、規約metadata/Tier補助検査
+make check     # 型、lint、整形、race、secret scan、ER図同期、規約metadata/Tier補助検査
+make erd       # migration適用後の一時DBからER図とschema文書を再生成
+make erd-check # 生成物がmigrationから再生成した内容と一致するか確認
 make smoke     # 起動中の実HTTPで蔵書CRUD・権限拒否・履歴保護・貸出/返却を確認
 make inspect   # DBの蔵書数と有効貸出数。個人情報やsessionは出力しない
 ```
+
+Playwrightによる追加検証は、home/repo mount・認証情報・個人profileを渡さず、host/LAN/metadataアクセスを遮断した使い捨てVMが前提です。ホストでの`make test-ui`実行は禁止です。`PLAYWRIGHT_HOST_APPROVED`という過去のhelper用flagや新しいcontext、origin制限はVMの代替になりません。今回のコミット準備では実行していません。
+
+VMには明示的に選んだ公開fixtureだけを渡します。VMの用意と対象fixtureの選定は未実施です。過去の画像・JSONレポート・server logはignored `.cache/playwright-ui-*`にあり、本人のQ01操作やQ09理解の証拠とは区別します。
 
 smokeは本1が貸出可能な状態で実行します。自身が作った貸出を返却しますが、返却済み履歴は残ります。CRUD用に追加する架空本は最後に削除します。途中で失敗した場合は追加した本が残ることがあります。本人の演習データがあるときに無条件にリセットしません。
 

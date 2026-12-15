@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ticket CRUDとstatus/assignee/subject/date検索・updated/ID順pageに、assign/resolve/reopenを加える。各sliceが入口から保存queryまでtenantを確認し、routerによる振分けだけを認可とみなさない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 一覧、詳細。問い合わせ作成、担当割当、解決。担当者なしで解決不可、解決済み再解決は同じ結果。メール受信・通知・添付なし。
 
 ## 5. 技術・データ・実行環境
@@ -75,6 +77,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 作成→割当→解決を操作し、sliceごとに読めるファイル群を確認。
 2. 未割当解決と同時状態更新を試し、条件更新とエラー処理で整合性を確認する。

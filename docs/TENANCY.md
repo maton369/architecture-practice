@@ -1,6 +1,23 @@
 # テナント分離の共通設計・体験仕様
 
-対象: 05 Pool、06 Bridge、07 Silo、11 Cell。いずれも会社A/Bと、viewer/editorの合成ユーザーを用意する。セルだけは各セルに2社、計4社。同じローカルIDを別社へseedして、IDが全体で一意だから偶然安全になる設計を避ける。
+全25教材に適用するtenant-awareの最低契約と、05 Pool・06 Bridge・07 Silo・11 Cellの方式別の深掘り演習を定義する。全教材でtenant A/Bと同一local IDの合成データを使い、IDが全体で一意だから偶然安全になる設計を避ける。05/06/07ではviewer/editor、11では各cellに2社ずつ計4社を用意する。
+
+## 全25教材の最低契約
+
+- 入口に適したローカル合成identityからmembershipを確認し、信頼済み `TenantContext{TenantID, UserID, Role}` を作る。実際のIdPや外部認証は導入しない。
+- 共有データのすべてのread/write、一覧件数、search、filter、sort、paginationへtenant境界を適用する。tenant_idはtenant条件の代わりにならず、clientが任意値で切り替えられない。
+- 別tenantのresource IDは存在を示さず拒否し、返却値とDB・file・queue・projection等の副作用がないことを確認する。
+- background job、event、file、cacheを持つ教材はtenant contextを伝搬し、処理・読み出し側で再確認する。持たない教材は追加せず、N/Aと理由を記す。
+- 全25の計画と実装時テストにG01〜G06を適用する。T01〜T14は下記4方式の追加検査であり、未導入の経路はN/Aにする。
+
+| ID | 操作 | 期待結果 |
+| --- | --- | --- |
+| G01 | A/Bへ同じlocal IDをseedし、一覧・詳細・検索・次ページを取得 | 各主体は自社の値だけを得て、件数・cursorにも他社情報が出ない |
+| G02 | Aでquery/path/body/header内のtenantをBへ差替え、Aに所属しないtenantを選択 | tenant値だけでは切替わらず、未所属の選択は拒否される |
+| G03 | AからB専用resourceのGET/UPDATE/DELETE/domain operationを実行 | 404相当。本文にBの存在を含めず、DB状態は不変 |
+| G04 | A/Bで同時更新・重複操作を行い、Aの失敗やrollback後にBのデータを確認 | 一方のcontext・lock・transactionが他方へ混入せず、副作用はtenant内に限定 |
+| G05 | CSV/export/file/job/event/projection/cache等、実装済みの追加経路でtenantを差替え | 他tenantのデータ・件数・成果物を返さず、経路がなければN/Aを記録 |
+| G06 | viewer等の低権限主体が、自社の許可されたreadと禁止writeを実行 | 該当roleがある教材ではreadだけ成功し、禁止writeは拒否・状態不変。roleを使わない教材はN/A理由を記録 |
 
 ## 身元から保存先まで
 

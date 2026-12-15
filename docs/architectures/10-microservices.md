@@ -24,11 +24,13 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+shipment・vehicle assignmentのCRUD相当、status/region/date検索、created/ID順pageを定義する。tenant ownershipは各service APIとinbox/outboxで検査し、REST入口と1つの内部REST/gRPC操作、2つのlocal stateless replicaを使った小さなload-balancing比較を行う。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 配送受付・状態、配車一覧。配送申請、車両割当。1配送は1車両、車両は同時1配送。状態requested/assigned。地図・経路探索・料金・実配送は省く。
 
 ## 5. 技術・データ・実行環境
 
-Go shipment/dispatch各1、各専用SQLite、JetStream1台、入口proxy。shipment app内relay。メモリ予算2GB、入口18010。
+Go shipment/dispatch、各専用SQLite、JetStream1台、入口proxy。shipment APIは同じservice-owned SQLite volumeを使うstatelessな2 replicaで起動し、migrationは1回だけ実行する。SQLiteの書込直列化と共有volumeの限界も確認し、独立DBへ複製してしまわない。shipment app内relay。メモリ予算2GB、入口18010。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -36,16 +38,21 @@ Go shipment/dispatch各1、各専用SQLite、JetStream1台、入口proxy。shipm
 
 ```mermaid
 flowchart LR
-    U[画面] --> S[Shipment service]
-    S --> SD[(shipment DB / outbox)]
-    S --> Q[JetStream]
+    U[画面] --> E[Edge / bounded load balancer]
+    E --> S1[Shipment replica 1]
+    E --> S2[Shipment replica 2]
+    S1 --> SD[(共有shipment DB / outbox)]
+    S2 --> SD
+    SD --> R[Shipment outbox relay]
+    R --> Q[JetStream]
     Q --> D[Dispatch service]
     D --> DD[(dispatch DB / inbox / outbox)]
     D --> Q
-    Q --> S
+    Q -->|shipment consumer group| S1
+    Q -->|shipment consumer group| S2
 ```
 
-AWS図は[Terraform root](../../infra/terraform/labs/10-microservices/main.tf)と対応。矢印は接続開始方向と宛先port。[共通network](../AWS.md)・[移植契約](../PORTABILITY.md)を適用し、今回は配備しない。
+AWS図は[Terraform root](../../infra/terraform/labs/10-microservices/main.tf)と対応。local replica pairはAWS図では単一shipment service hostに集約し、追加のAWS resourceは計画しない。矢印は接続開始方向と宛先port。[共通network](../AWS.md)・[移植契約](../PORTABILITY.md)を適用し、今回は配備しない。
 
 ```mermaid
 flowchart LR
@@ -53,7 +60,7 @@ flowchart LR
     subgraph ACCOUNT["学習アカウント / ap-northeast-1"]
         subgraph VPC["教材専用VPC / 単一AZ"]
             edge["EC2: edge"]
-            shipment["EC2: shipment"]
+            shipment["EC2: shipment (service host)"]
             shipment --> disk_shipment[("専用EBS: shipment")]
             dispatch["EC2: dispatch"]
             dispatch --> disk_dispatch[("専用EBS: dispatch")]
@@ -89,9 +96,11 @@ sequenceDiagram
 
 ## 8. 体験手順
 
-1. 配送申請から割当結果までevent_idを追い、2つのDBで状態を確認する。
-2. dispatch停止中に申請しrequestedで残ることを確認。再起動・同一イベント再送・車両同時争奪で割当の重複なしを確認する。
-3. dispatchだけに車種条件を追加し、後方互換のイベントversion移行と独立ビルドを試す。
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
+
+1. 配送申請を2 replicaへ交互に送り、同じshipment DBを読むこと、idempotency keyを別replicaへ再送しても重複作成しないことを確認する。
+2. 片方のreplicaを停止して残りへ振分けられること、両方停止時は成功扱いにせず明示的エラーになることを確認。さらにdispatch停止中の申請がrequestedで残ること、再起動・同一イベント再送・車両同時争奪で割当が重複しないことを確認する。
+3. dispatchだけに車種条件を追加し、後方互換のイベントversion移行と独立ビルドを試す。2 replicaと共有SQLiteの書込直列化が水平スケールの代替にならない限界も説明する。
 
 ## 9. 学習完了条件
 

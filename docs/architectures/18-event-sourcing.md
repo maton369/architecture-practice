@@ -24,11 +24,13 @@
 
 ## 4. 最小画面・機能・業務ルール
 
-画面2枚: 残高・履歴、入出金。合成1口座、入出金は1〜1000000の整数円、残高は負にしない。同じcommand_idで二重反映しない。送金・金利・複式簿記は対象外。
+画面2枚: 口座・残高・履歴、入出金。tenantごとの合成口座を開設し、口座一覧・照会・入出金・訂正・閉鎖をcommand/eventで表す。通常のupdate/deleteは履歴の正本と矛盾するため、訂正eventをupdate相当、閉鎖eventをdelete相当とし、過去eventは変更・削除しない。ledger一覧はtype filter・date range検索、stream sequence＋event ID順のstable paginationを持つ。入出金は1〜1000000の整数円、残高は負にしない。同じcommand_idで二重反映しない。送金・金利・複式簿記は対象外。
+
+tenant-qualified stream/account keyとmembershipを全command/queryで検証する。具体的なEvent Sourcingのread/write契約は[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 ## 5. 技術・データ・実行環境
 
-Go＋SQLite append-only events table。1 app。snapshotは任意の追加課題とし既定なし。メモリ予算0.75GB、入口18018。
+Go＋`.data/events.db`のSQLite append-only events tableと再構築可能なbalance projection。1 app。projectionは削除してrebuildできるがevent storeは正本。snapshotは任意の追加課題とし既定なし。メモリ予算0.75GB、入口18018。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -78,7 +80,9 @@ sequenceDiagram
 
 ## 8. 体験手順
 
-1. 入金1000・出金300の後、投影を消して再生し残高700へ戻ることを確認。
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
+
+1. tenant A/Bに同じlocal account IDを作り、一覧・履歴・詳細が別になることを確認。入金1000・出金300の後、投影を消して再生し残高700へ戻ることも確認。
 2. 残高を超える並行出金とcommand再送を行い、expected_versionで競合を検知し再読・再判定して負残高を防ぐ。
 3. イベントv2の読込変換を追加し旧履歴をそのまま再生。誤入金を逆イベントで訂正し過去を上書きしない。訂正後に負残高となる取消は拒否する。
 
@@ -92,7 +96,7 @@ sequenceDiagram
 
 将来 `apps/18-event-sourcing/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
 
-固有の対象: app停止。投影のみの削除と、destroyで正本event storeも消す操作を明確に分ける。
+固有の対象: app停止。projectionの削除・rebuildと、destroyで`.data/events.db`を含む正本event storeも消す操作を明確に分ける。
 
 ## 11. 再現限界とAWS利用判断
 

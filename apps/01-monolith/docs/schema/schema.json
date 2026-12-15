@@ -1,0 +1,160 @@
+{
+  "name": "schema.sqlite",
+  "tables": [
+    {
+      "name": "books",
+      "type": "table",
+      "columns": [
+        {
+          "name": "author",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "books",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE books (\n    id INTEGER PRIMARY KEY,\n    title TEXT NOT NULL,\n    author TEXT NOT NULL\n)"
+    },
+    {
+      "name": "loans",
+      "type": "table",
+      "columns": [
+        {
+          "name": "book_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "borrowed_at",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "member_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "returned_at",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "loans_by_member",
+          "def": "CREATE INDEX loans_by_member ON loans(member_id, borrowed_at)",
+          "table": "loans",
+          "columns": [
+            "member_id",
+            "borrowed_at"
+          ]
+        },
+        {
+          "name": "one_active_loan_per_book",
+          "def": "CREATE UNIQUE INDEX one_active_loan_per_book ON loans(book_id) WHERE returned_at IS NULL",
+          "table": "loans",
+          "columns": [
+            "book_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_loans_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "loans",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "-",
+          "type": "CHECK",
+          "def": "CHECK (member_id IN ('alice', 'bob'))",
+          "table": "loans",
+          "columns": [
+            "id",
+            "member_id"
+          ]
+        },
+        {
+          "name": "-",
+          "type": "CHECK",
+          "def": "CHECK (returned_at IS NULL OR returned_at \u003e= borrowed_at)",
+          "table": "loans",
+          "columns": [
+            "borrowed_at",
+            "returned_at"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (book_id) REFERENCES books (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "loans",
+          "referenced_table": "books",
+          "columns": [
+            "book_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_loans_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "loans",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE loans (\n    id TEXT PRIMARY KEY,\n    book_id INTEGER NOT NULL REFERENCES books(id),\n    member_id TEXT NOT NULL CHECK (member_id IN ('alice', 'bob')),\n    borrowed_at TEXT NOT NULL,\n    returned_at TEXT,\n    CHECK (returned_at IS NULL OR returned_at \u003e= borrowed_at)\n)"
+    }
+  ],
+  "relations": [
+    {
+      "table": "loans",
+      "columns": [
+        "book_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "books",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (book_id) REFERENCES books (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    }
+  ],
+  "driver": {
+    "name": "sqlite",
+    "database_version": "3.54.1"
+  }
+}

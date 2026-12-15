@@ -24,6 +24,8 @@ Webが仕事を受け付け、キューから別workerが取り出して実行�
 
 ## 4. 最小画面・機能・業務ルール
 
+report jobとartifactの作成・参照・取消・retry・archiveを扱い、status/type/date検索、created/ID順pageを加える。受付時のtenant contextをoutbox/job/worker/outputへ伝搬し、workerとdownload APIで再認可する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 生成依頼・ジョブ一覧、結果。最大100行の集計帳票。job_idごとに成果物1つ、再試行で二重作成しない。状態はqueued/running/succeeded/failed。
 
 ## 5. 技術・データ・実行環境
@@ -88,6 +90,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 生成依頼直後の202と完了前後の画面を観察する。
 2. 成果物保存後・ack前にworkerを停止し、再配送後も完成物1件になることを確認。worker停止中はqueuedのままWeb受付が続く。

@@ -1,3 +1,4 @@
+# 標準 detector を使い、このアプリ固有の secret 検出除外は設けない。
 title = "Library learning app"
 [extend]
 useDefault = true

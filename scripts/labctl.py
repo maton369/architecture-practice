@@ -1,4 +1,4 @@
-"""Serialize Compose lifecycle commands for one local learning product at a time."""
+"""Compose lifecycle commandを直列化し、同時稼働する学習productを一つに制限する."""
 
 import argparse
 import fcntl
@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def ensure_single_product(slug, active):
+    """指定product以外に起動中のCompose projectがないことを確認する."""
     others = set(active) - {f"arch-{slug}"}
     if others:
         raise RuntimeError(
@@ -22,6 +23,7 @@ def ensure_single_product(slug, active):
 
 @contextmanager
 def exclusive_lock(path):
+    """Lock fileを排他的に取得し、処理終了時に必ず解放する."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as lock:
         try:
@@ -37,6 +39,7 @@ def exclusive_lock(path):
 
 
 def remove_generated(app):
+    """指定appの生成data/buildだけをsymlink拒否の上で削除する."""
     for name in [".data", ".build"]:
         directory = app / name
         if directory.is_symlink():
@@ -46,7 +49,8 @@ def remove_generated(app):
 
 
 def active_projects():
-    # Inspect every Compose project, not just the requested product.
+    """Docker daemonから稼働中のarchitecture-practice Compose projectを列挙する."""
+    # 要求対象だけでなく、全Compose projectの稼働状態を調べる。
     result = subprocess.run(
         ["docker", "ps", "--format", '{{.Label "com.docker.compose.project"}}'],
         check=True,
@@ -60,6 +64,7 @@ def active_projects():
 
 
 def execute(action, slug):
+    """承認済みlifecycle actionを単一product lock内で実行する."""
     if not re.fullmatch(r"[0-9]{2}-[a-z0-9-]+", slug):
         raise RuntimeError("Invalid learning-product slug")
     app = ROOT / "apps" / slug
@@ -156,6 +161,7 @@ def execute(action, slug):
 
 
 def main():
+    """CLI引数を検証してlifecycle actionを実行し、失敗statusを返す."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action",

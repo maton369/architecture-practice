@@ -87,3 +87,9 @@ sequenceDiagram
 ```
 
 並行するBorrowBookもBEGIN IMMEDIATEを使います。先にDELETEがcommitすれば借りる本がなく404、先に貸出がcommitすればDELETEが409です。別接続でも両方の成功を許しません。title/authorの編集では貸出行を変更せず、現在の書誌名を貸出詳細にも表示します。
+
+## データモデル
+
+[ER図とschema文書](schema/README.md)は `make erd` で生成します。生成器は `store.Open` と同じmigration適用経路で一時SQLite DBを作り、`tbls`でschemaを読み取ります。図は手で編集せず、schema変更時はmigrationを更新してから再生成します。`make check` はコミット済みの生成物との差を検査します。
+
+図はテーブル・列・外部キー関係を示します。CHECK制約、貸出中の行だけに適用される部分一意index、Txの競合制御などの詳細は、正本である[0001_library.sql](../internal/store/migrations/0001_library.sql)と本書のシーケンス説明を参照してください。

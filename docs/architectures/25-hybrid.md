@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+video metadata・asset・transcode jobのcreate/read/update/cancel/delete相当とtitle/status/date検索・created/video ID順pageを定義する。tenant contextはweb→outbox→worker→file/outputへ伝搬し、完了APIで再認可する。公開済み成果物は削除せず明示的なunpublish/retention操作を使う。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: fixture動画投稿、変換進捗・再生。公開済みの短い合成fixture（10秒・5MB以内）だけ使用。受信→検証→低解像度変換→公開。変換完了前は公開しない、job再送で公開結果1件。
 
 ## 5. 技術・データ・実行環境
@@ -87,6 +89,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 投稿→processing→ready→再生を観察し、Web内の呼出しとworker通信を別色の図で整理する。
 2. 変換中workerを停止し、未完成fileが公開されないことと再開後に結果1件になることを確認。変換失敗時はfailedを表示する。

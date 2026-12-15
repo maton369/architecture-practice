@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+expense draftのCRUD、status/submitter/date/amount検索・date/ID順pageとsubmit/approve/reject/cancelを定義する。use caseがtenant、actor、roleを検査し、approval stateとauditを永続化する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 申請一覧・申請/承認詳細。整数円で申請、本人以外のapproverが承認。金額は1〜100000円、承認済み再承認は同じ結果、自分の申請は承認不可。支払・領収書OCRなし。
 
 ## 5. 技術・データ・実行環境
@@ -76,6 +78,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 申請から他者承認まで追い、呼出矢印とimport矢印を別々に描く。
 2. 本人承認・金額上限超過を拒否。承認競合はversion条件で失敗または同一結果にする。DB失敗時に承認済みと表示されないことを確認する。

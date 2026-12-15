@@ -10,17 +10,25 @@ import (
 	"architecture-practice/01-monolith/internal/store"
 )
 
-// BookInput contains only editable catalogue fields, never ownership or loan state.
+/*
+蔵書の入力検証と登録・更新・削除を扱う。
+
+利用者の権限と業務ルールをここで確認し、保存処理は store に任せる。
+*/
+
+// BookInput は蔵書の編集可能な項目だけを受け取る。所有者や貸出状態は入力させない。
 type BookInput struct {
 	Title  string
 	Author string
 }
 
+// BookUpdate は更新対象の ID と、新しい蔵書情報をまとめる。
 type BookUpdate struct {
 	ID int64
 	BookInput
 }
 
+// requireCataloguer は蔵書変更に必要な認証と管理権限を確認する。
 func requireCataloguer(actor Actor) error {
 	if actor.MemberID == "" {
 		return ErrUnauthenticated
@@ -31,6 +39,7 @@ func requireCataloguer(actor Actor) error {
 	return nil
 }
 
+// normalizedBook は前後の空白を除き、編集可能項目の制約を検証する。
 func normalizedBook(input BookInput) (store.Book, error) {
 	book := store.Book{Title: strings.TrimSpace(input.Title), Author: strings.TrimSpace(input.Author)}
 	if !validBookField(book.Title, 200) || !validBookField(book.Author, 100) {
@@ -39,6 +48,7 @@ func normalizedBook(input BookInput) (store.Book, error) {
 	return book, nil
 }
 
+// validBookField はUTF-8、文字数、制御文字の制約を満たすか判定する。
 func validBookField(value string, maximum int) bool {
 	if !utf8.ValidString(value) || value == "" || utf8.RuneCountInString(value) > maximum {
 		return false
@@ -51,7 +61,7 @@ func validBookField(value string, maximum int) bool {
 	return true
 }
 
-// Book exposes shared catalogue metadata; any loan link is scoped to the actor.
+// Book は共有の蔵書情報を返す。貸出との紐付けは利用者本人のものに限る。
 func (s *Service) Book(ctx context.Context, id int64, actor Actor) (store.Book, error) {
 	if id <= 0 {
 		return store.Book{}, ErrInvalid
@@ -59,8 +69,10 @@ func (s *Service) Book(ctx context.Context, id int64, actor Actor) (store.Book, 
 	return s.store.Book(ctx, id, actor.MemberID)
 }
 
-// CreateBook validates before opening a transaction. For example, surrounding
-// spaces are removed from a title; invalid input never writes a row.
+// CreateBook は入力を検証してから蔵書を登録する。
+//
+// タイトルや著者名の前後の空白は除去する。不正な入力ではトランザクションを開始せず、
+// DB に行を追加しない。
 func (s *Service) CreateBook(ctx context.Context, input BookInput, actor Actor) (store.Book, error) {
 	if err := requireCataloguer(actor); err != nil {
 		return store.Book{}, err
@@ -84,8 +96,9 @@ func (s *Service) CreateBook(ctx context.Context, input BookInput, actor Actor) 
 	return book, nil
 }
 
-// UpdateBook changes title/author atomically without replacing identity or loans.
-// Concurrent metadata edits use the last committed write; no edit history is kept.
+// UpdateBook は蔵書のタイトルと著者を更新し、ID と貸出状態を維持する。
+//
+// 同時に編集された場合は最後に commit した値が残る。編集履歴は保存しない。
 func (s *Service) UpdateBook(ctx context.Context, request BookUpdate, actor Actor) (store.Book, error) {
 	if err := requireCataloguer(actor); err != nil {
 		return store.Book{}, err
@@ -112,8 +125,10 @@ func (s *Service) UpdateBook(ctx context.Context, request BookUpdate, actor Acto
 	return s.store.Book(ctx, book.ID, actor.MemberID)
 }
 
-// DeleteBook permits only never-borrowed books. The same immediate transaction
-// covers the history condition and deletion, so another connection cannot interleave a loan.
+// DeleteBook は貸出履歴のない蔵書だけを削除する。
+//
+// 履歴の確認と削除を同じ即時トランザクションで行い、確認の間に別接続から貸出が
+// 割り込んで履歴が失われることを防ぐ。
 func (s *Service) DeleteBook(ctx context.Context, id int64, actor Actor) error {
 	if err := requireCataloguer(actor); err != nil {
 		return err

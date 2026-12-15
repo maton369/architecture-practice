@@ -1,7 +1,7 @@
-"""Check learning documents and Terraform boundaries using only the standard library.
+"""標準libraryだけで学習資料とTerraformの構造境界を検査する.
 
-This is a structural check, not a Terraform parser or provider schema validator.
-It never executes Terraform, shell commands, downloads, or AWS requests.
+Terraformのparserやprovider schema validatorではなく、構造上の契約を確認する。
+Terraform実行、shell command、download、AWS requestは行わない。
 """
 
 import json
@@ -12,14 +12,60 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 TF = ROOT / "infra/terraform"
 
+REQUIRED_CAPABILITY_LABELS = [
+    "aggregation/bulk processing",
+    "import/export",
+    "soft delete/restore",
+    "data versioning",
+    "authentication/authorization",
+    "rbac",
+    "abac",
+    "pool/bridge/silo/cell",
+    "tenant isolation",
+    "rate limiting",
+    "audit log",
+    "command / query",
+    "state machine",
+    "approval",
+    "transactions",
+    "optimistic locking",
+    "pessimistic locking",
+    "idempotency",
+    "mutual exclusion",
+    "eventual consistency",
+    "saga/compensation",
+    "transactional outbox",
+    "synchronous/asynchronous",
+    "rest/grpc",
+    "pub/sub",
+    "message queue",
+    "background job",
+    "scheduled task",
+    "websocket",
+    "sse",
+    "local webhook",
+    "retry/exponential backoff",
+    "timeout/circuit breaker",
+    "dead letter queue",
+    "cache/cache invalidation",
+    "connection pooling",
+    "database indexes",
+    "load balancing",
+    "horizontal scaling",
+    "feature flags",
+    "plugin mechanism",
+    "failure isolation",
+]
+
 
 def require(condition, message):
+    """条件が偽なら契約違反としてValueErrorを送出する."""
     if not condition:
         raise ValueError(message)
 
 
 def tokens(text):
-    """Ignore comments/quoted strings while tracking HCL delimiters."""
+    """commentとquoted stringを無視してHCL delimiterを順に返す."""
     pattern = r'"(?:\\.|[^"\\])*"|//[^\n]*|\#[^\n]*|/\*.*?\*/|[{}\[\]()]'
     for match in re.finditer(pattern, text, re.S):
         token = match.group()
@@ -28,6 +74,7 @@ def tokens(text):
 
 
 def balanced(text):
+    """HCL風textの括弧が正しく対応していることを確認する."""
     stack = []
     matching = {"}": "{", "]": "[", ")": "("}
     for token, _ in tokens(text):
@@ -42,6 +89,7 @@ def balanced(text):
 
 
 def resource_blocks(text, resource_type):
+    """指定resource typeのbalanced blockをsource順に抽出する."""
     blocks = []
     pattern = rf'resource\s+"{re.escape(resource_type)}"\s+"[^"]+"\s*\{{'
     for match in re.finditer(pattern, text):
@@ -59,12 +107,14 @@ def resource_blocks(text, resource_type):
 
 
 def has_assignment(text, name, value):
+    """nameに指定値が割り当てられているかを境界付きで判定する."""
     return bool(
         re.search(rf"\b{re.escape(name)}\s*=\s*{re.escape(value)}(?:\s|$)", text)
     )
 
 
 def check_host_security(text):
+    """Host moduleのnetwork、metadata、disk、bootstrap制約を検査する."""
     balanced(text)
     ingress = resource_blocks(text, "aws_vpc_security_group_ingress_rule")
     require(len(ingress) == 1, "Use one explicit SG-based ingress edge definition")
@@ -100,6 +150,7 @@ def check_host_security(text):
 
 
 def check_image_security(text):
+    """Image moduleの公開範囲、資源上限、data保護設定を検査する."""
     balanced(text)
     bucket = resource_blocks(text, "aws_s3_bucket")
     require(
@@ -128,7 +179,117 @@ def check_image_security(text):
     )
 
 
+def check_curriculum_coverage(capabilities_text=None, plan_texts=None):
+    """全architecture planが共通capabilityとtenant演習を網羅するか検査する."""
+    capabilities_path = DOCS / "CAPABILITIES.md"
+    if capabilities_text is None:
+        capabilities_text = capabilities_path.read_text()
+
+    project_rows = re.findall(r"^\| (\d{2}) [^|]+\|", capabilities_text, re.M)
+    require(
+        project_rows == [f"{number:02}" for number in range(1, 26)],
+        "Capability matrix must contain the 25 project rows in order",
+    )
+    lowered_capabilities = capabilities_text.casefold()
+    for label in REQUIRED_CAPABILITY_LABELS:
+        require(
+            label.casefold() in lowered_capabilities,
+            f"Capability matrix missing requested pattern: {label}",
+        )
+
+    plans = {
+        plan.name: plan.read_text()
+        for plan in sorted((DOCS / "architectures").glob("*.md"))
+    }
+    if plan_texts:
+        plans.update(plan_texts)
+    require(len(plans) == 25, "Expected 25 individual curriculum plans")
+
+    for name, text in plans.items():
+        section_four = re.search(r"^## 4\..*?(?=^## 5\.)", text, re.M | re.S)
+        section_eight = re.search(r"^## 8\..*?(?=^## 9\.)", text, re.M | re.S)
+        require(section_four is not None, f"{name}: missing minimum feature section")
+        require(section_eight is not None, f"{name}: missing exercise section")
+        feature_text = section_four.group().casefold()
+        exercise_text = section_eight.group()
+        require(
+            "../common.md" in feature_text and "../capabilities.md" in feature_text,
+            f"{name}: minimum requirements must refer to shared contracts",
+        )
+        require(
+            "tenant" in feature_text or "テナント" in feature_text,
+            f"{name}: primary resource is not explicitly tenant-aware",
+        )
+        require(
+            "G01〜G06" in exercise_text,
+            f"{name}: missing the shared tenant-boundary exercise",
+        )
+        require(
+            "正常系・失敗系" in exercise_text,
+            f"{name}: missing normal and failure exercises",
+        )
+
+    first_plan = plans["01-monolith.md"]
+    first_features = re.search(r"^## 4\..*?(?=^## 5\.)", first_plan, re.M | re.S)
+    require(
+        first_features is not None and "現行01にはない" in first_features.group(),
+        "01 must disclose that tenant support is not yet implemented",
+    )
+
+    service_plan = plans["10-microservices.md"]
+    require(
+        "shipment replica 1" in service_plan.casefold()
+        and "shipment replica 2" in service_plan.casefold()
+        and "bounded load balancer" in service_plan.casefold()
+        and "両方停止時" in service_plan,
+        "10: load-balancing replicas and failure behavior must agree",
+    )
+
+    serverless_plan = plans["12-serverless.md"]
+    serverless_features = re.search(
+        r"^## 4\..*?(?=^## 5\.)", serverless_plan, re.M | re.S
+    )
+    require(
+        serverless_features is not None
+        and "quota" in serverless_features.group().casefold()
+        and "cache" in serverless_features.group().casefold()
+        and "無効化" in serverless_features.group(),
+        "12: tenant rate limit and cache invalidation must be specified",
+    )
+
+    onion_plan = plans["15-onion.md"]
+    require(
+        ".data/" in onion_plan
+        and "生成quote snapshots" in onion_plan
+        and "料金表fixtureは保持" in onion_plan,
+        "15: generated quote persistence and cleanup must agree",
+    )
+
+    event_sourcing_plan = plans["18-event-sourcing.md"]
+    require(
+        "訂正eventをupdate相当" in event_sourcing_plan
+        and "閉鎖eventをdelete相当" in event_sourcing_plan
+        and ".data/events.db" in event_sourcing_plan,
+        "18: event-sourcing equivalents and durable source of truth are required",
+    )
+
+    pipeline_plan = plans["20-pipeline.md"]
+    require(
+        ".data/" in pipeline_plan
+        and "run record" in pipeline_plan.casefold()
+        and "入力fixtureは保持" in pipeline_plan,
+        "20: run persistence and generated-data cleanup must agree",
+    )
+
+    frontend_plan = plans["22-micro-frontends.md"]
+    require(
+        "tenant A/B" in frontend_plan and "合成1社" not in frontend_plan,
+        "22: plan must retain the portfolio-wide two-tenant requirement",
+    )
+
+
 def check_documents():
+    """計画書の必須構造、diagram、link、markdown整形を検査する."""
     plans = sorted((DOCS / "architectures").glob("*.md"))
     require(len(plans) == 25, "Expected all 25 architecture plans")
     expected = {
@@ -136,6 +297,7 @@ def check_documents():
         "COMPARISON.md",
         "COMMON.md",
         "TENANCY.md",
+        "CAPABILITIES.md",
         "AWS.md",
         "PORTABILITY.md",
         "SOURCES.md",
@@ -189,6 +351,7 @@ def check_documents():
 
 
 def check_topologies():
+    """Topology JSON、Terraform host/edge、AWS diagramの一致を確認する."""
     topologies = json.loads((DOCS / "aws-topology.json").read_text())
     require(len(topologies) == 24, "Expected 24 host topologies plus the Lambda root")
     for topology in topologies:
@@ -265,6 +428,7 @@ def check_topologies():
 
 
 def check_terraform_structure():
+    """Terraform module構成とresource ownershipの静的契約を検査する."""
     files = (
         list(TF.rglob("*.tf")) + list(TF.rglob("*.tftest.hcl")) + [TF / ".tflint.hcl"]
     )
@@ -298,6 +462,7 @@ def check_terraform_structure():
 
 
 def check_estimate():
+    """AWS見積りの前提と生成値が計画上の制約を満たすか確認する."""
     text = (DOCS / "PLAN.md").read_text()
     times = [(int(a), int(b)) for a, b in re.findall(r"\| (\d+)〜(\d+)h \|", text)]
     require(len(times) == 25, "Expected one effort estimate per lab")
@@ -319,6 +484,8 @@ def check_estimate():
 
 
 def main():
+    """計画・Terraformの全検査を実行し、結果と終了statusを返す."""
+    check_curriculum_coverage()
     documents, plans = check_documents()
     topologies = check_topologies()
     hcl_files = check_terraform_structure()

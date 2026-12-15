@@ -1,0 +1,27 @@
+# Implementation Plan
+
+- [x] 1. Review and align Go command and domain comments
+  - Review `cmd/library` and `internal/library` files, including tests.
+  - Translate useful existing English comments and add concise Japanese contract or rationale comments only where the code does not already explain the invariant.
+  - Add file-overview block comments after imports only where a file overview improves understanding.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
+- [x] 2. Review and align persistence comments
+  - Review `internal/store` source, tests, and SQL migration.
+  - Explain verified transaction, ownership, snapshot, and schema invariants in the relevant native comment syntax.
+  - Preserve SQL statements, schema, and migration behavior.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+- [x] 3. Review and align HTTP, test, and asset comments
+  - Review `internal/web` source, tests, HTML templates, and CSS.
+  - Explain important request/session/security boundaries and template/style responsibilities only when not apparent from code.
+  - Use the native comment syntax and preserve rendered output.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+- [x] 4. Review and align scripts and application configuration comments
+  - Review application scripts and supported configuration files, including Dockerfile, Compose, Makefile, lint/secret configuration, ignore files, and `go.mod`.
+  - Add concise Japanese comments for verified security, lifecycle, build, resource, or check decisions; leave obvious settings and unsupported comment surfaces unchanged.
+  - Preserve all commands, values, exclusions, and security settings.
+  - _Requirements: 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3_
+- [x] 5. Verify comment-only scope and Tier 1 checks
+  - Inspect the diff to confirm executable statements, schemas, dependency data, and configuration values are unchanged.
+  - Run app `make check`, applicable root plan/Python checks, and specification/document reference checks.
+  - Report automated Tier 1 results separately from Q01/Q09 human evidence and list any unverified checks.
+  - _Requirements: 1.5, 2.3, 3.1, 3.2, 3.3_

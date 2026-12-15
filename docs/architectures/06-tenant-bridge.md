@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+customer CRUD、name/status/created-date検索、name/ID順pageとtenant-scoped exportを明記する。tenant contextはallowlist lookup後に固定schema・DB role・connection poolへ結び付け、client値をschema名に使わない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 顧客一覧・編集。顧客登録、メモ更新、CSV出力。顧客コードは各社内で一意、viewerは読取のみ。合成顧客だけを扱う。
 
 ## 5. 技術・データ・実行環境
@@ -76,6 +78,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. A/Bに同じ顧客コードを作り独立して保存されることを確認。
 2. A roleからB schemaを直接SELECTして権限拒否を確認。A/B交互要求と例外後の再利用で別poolへ混入しないことを確認する。

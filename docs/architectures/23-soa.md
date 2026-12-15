@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+purchase orderとwarehouse reservationのCRUD相当、status/supplier/date/SKU検索・created/ID順pageを定義する。canonical requestとlocal webhookのtenant/recipientを検証し、retriesは同じoperation keyで重複予約を防ぐ。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 購買発注、連携結果。購買→倉庫への在庫引当と照会。企業発注番号一意、未知コードは明示エラー、二重送信で引当を増やさない。取引先API・請求・支払なし。
 
 ## 5. 技術・データ・実行環境
@@ -81,6 +83,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 購買コードBOX-1を倉庫SKU/数量へ変換し、各契約のJSONを比較する。
 2. 未対応コード、warehouse停止、保存後の応答消失を試す。同じrequest_idで再送し二重引当なしを確認。

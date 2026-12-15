@@ -56,3 +56,31 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 利用者の追加指示に基づき、3画面で蔵書の登録・参照・編集・削除を実装。schemaとruntime依存は追加していない。実装前のHTTP404をRedとして記録し、実DBの入力・認可・履歴保護・独立DB接続間の競合を含めてGreenを確認した。[仕様](../apps/01-monolith/docs/spec/requirements.md)、[Code Tour](../apps/01-monolith/docs/code-tour.md)、[ADR](../apps/01-monolith/docs/adr/0002-book-crud.md)、READMEの構成previewも更新。
 
 `make check`が整形・vet/lint0・race・secret scan・依存・Tier補助7/7を通過し、更新imageのDocker build/upがhealthy、実HTTP smokeでCRUDと従来の導線が合格。既存データをresetするdestroy/restoreは使っていない。静的検査ツールの再installは直接上書きからatomic置換へ修正し、回帰試験を追加。rootはPython10試験・ruff・文書参照・計画検査が合格。Gitコミット・本人の理解・描画確認・Terraform/AWSの未達/未検証は継続する。
+
+## SaaS機能計画の拡張（2026-12-14）
+
+承認された全25教材tenant-aware方針に基づき、COMMON/TENANCY/CAPABILITIES、PLAN、25個別計画、出典台帳を更新した。25行の対応表と依頼されたpattern inventoryを静的検査へ追加し、各計画の共通resource・tenant契約参照、tenant-awareな§4、G01〜G06演習、正常/失敗演習を検証する。01のtenant未実装状態と、10のreplica構成、12のquota/cache invalidation、15の生成snapshot撤収、18のイベント正本とCRUD相当、20のrun record撤収、22の2 tenant条件も検査対象に含めた。
+
+検査結果:
+
+- `python3 scripts/check_plan.py`: 44 Markdown文書、25個別計画、24 host topology＋1 Lambda root、161 HCLファイルの構造検査に合格。
+- `python3 -m unittest discover -s scripts`: 16件成功。新規の計画検査負例では、project row/pattern/tenant演習/22の単一tenant表現/01のtenant未実装表示の欠落を拒否する。
+- `ruff check scripts`、`ruff format --check scripts`、`python3 -m compileall -q scripts`、`git diff --check`: 合格。
+- 既知の矛盾（10/12/15/18/20/22）を個別計画と対応表へ反映し、root READMEから機能対応表と共通tenant契約への導線を追加した。
+
+この検証は計画・設定の構造確認であり、25アプリの実装やTier 1達成を意味しない。01も今回の全25 tenant要件は未実装。マークダウン上のMermaidは実rendererで描画未確認。Terraform fmt/validate/test/tflint、外部URL全件HTTP確認、AWS資源の作成・実行、各アプリの`make check`は未実施（計画変更のみのためアプリ検査は対象外）。本人によるCode Tour・変更・理解も未確認のまま。
+
+今回更新した25教材の所要時間は再見積もりしていない。PLAN.mdにある125〜197時間等は拡張前の参考値として扱い、01のtenant実装を測定してから更新する。SOURCES.mdには参照時点と資料の適用範囲を記録し、取得時に404だったNetflixの記事は根拠に含めていない。
+
+## ER図・コメント検査とCIのコミット準備（2026-12-15）
+
+一時引継ぎメモを読み、元の未コミット変更を保持したまま隔離worktreeで内容を分類した。既存PR #1の5コミットは保持し、その先へ計画更新、コメント/検査tooling、ER図生成、CI修正を分けて追加する。一時メモは指示どおり削除し、共有Skills・アプリ実行データ・AWSは変更していない。
+
+- `make -C apps/01-monolith check`: Go vet/lint 0件、race/shuffle、ER同期、gitleaks、Go/Python AST、Python31試験、Ruff、依存方向、repository baseline、Tier補助7/7が合格。元の作業ツリーと隔離worktreeの両方で確認した。
+- `make erd`を2回実行してbyte単位で一致。隔離worktreeで生成物を意図的に古くすると、実tblsを使った`erd-check`が失敗し、古いfileを書き換えない。復元後は合格。
+- `actionlint v1.7.12`、5 specの検査、計画・文書参照、`git diff --check`が合格。Playwright helperは`node --check`による構文確認だけで、host browserを実行していない。
+- LinuxのGitleaks asset名をamd64から公式のx64へ対応し、負例→修正後の試験を確認。個人homeのSkillなしでもrepository内Tier checkerと追加baselineを実行する。コメント・秘密対策・workflow設定の欠落は負例で拒否する。
+- 未分類Go packageを拒否する境界検査へschema-docsと標準libraryだけを使うscriptsを登録した。formatter漏れ、重複CSS comment、生成器commentの誤ったatomic保証も修正した。
+- secret hookはSQLの主キー・外部キーを誤検知した。生成物とgeneratorにある既知の行だけをpathと全文の正規表現で限定し、一般的なfile除外や検査無効化は使わない。秘密鍵headerの合成fixtureは引き続き拒否する。
+
+当該コミット準備時はHosted CI未確認だった。PR更新後、head `bfce11ce66316fb5ab78b7a627317192f58f12fa`の[run 49459962662](https://github.com/maton369/architecture-practice/actions/runs/49459962662)がcompleted/successとなり、検査jobとPR-only no-op jobの両方を確認した。ローカル検査をGitHub Actions合格の代わりにはしていない。01の新tenant baselineと本人のQ01/Q09確認は未完了で、02の実装・AWS/deploy・Terraform実行には着手しない。
