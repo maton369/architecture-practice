@@ -1,4 +1,9 @@
-"""localhostの実HTTP formを使って図書館の主要導線を検証する."""
+"""稼働中の図書館へ localhost の実 HTTP form を送り、主要導線を確認する.
+
+make smoke から呼ばれ、Cookie と画面の CSRF token を引き継いで蔵書 CRUD・貸出・返却を行う。
+合成 DB に操作結果を残すため、停止中の静的検査や一時 DB の単体試験とは実行範囲が異なる。
+browser の実描画は確認せず、外部サービスや実利用者の情報も使わない。
+"""
 
 import http.cookiejar
 import re

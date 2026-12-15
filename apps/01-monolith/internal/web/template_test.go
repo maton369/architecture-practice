@@ -11,6 +11,9 @@ import (
 
 /*
 蔵書の保存値を HTML として解釈せず、テンプレート出力で escape することを検証する。
+
+HTML として解釈される文字列を持つ view を組み立て、一覧と蔵書詳細の template 出力を直接確認する。
+DB への保存や HTTP handler は通さず、browser や JavaScript も実行しない。
 */
 
 // TestCatalogueAndBookEscapeStoredHTML は保存済みmarkupが両templateで実行可能HTMLにならないことを確認する。

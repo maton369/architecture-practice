@@ -11,6 +11,9 @@ import (
 
 /*
 バックアップが commit 済み状態を保持し、復元前の検証で無関係な SQLite ファイルを拒否することを確かめる。
+
+Store.Backup と RestoreSnapshot を一時 directory の実 SQLite へ適用し、件数と復元後の状態を読む。
+拒否時には現在の DB を保持することも確認する。launcher の停止確認や Docker volume の試験は別途行う。
 */
 
 // TestSnapshotRestoresTheCommittedState はbackup時点の未返却貸出が復元後も維持されることを確認する。

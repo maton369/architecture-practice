@@ -11,13 +11,19 @@ import (
 	"path/filepath"
 	"time"
 
+	// Go 製の SQLite driver を登録し、CGO なしの教材 binary から同じ保存処理を使う。
 	_ "modernc.org/sqlite"
 )
 
 /*
-教材が使う単一の SQLite データベースを管理する。
+このファイルは図書館の単一 SQLite DB の接続・schema・貸出保存を担当する。
 
-HTTP や業務サービスには依存せず、schema・トランザクション・永続化の境界を担当する。
+cmd/library が Open で Store を作って library に渡し、library が業務処理から呼ぶ。
+HTTP や library には依存しない。DB の直接検査を要する web の health handler と、schema-docs も
+この層を使うが、利用者の権限や HTTP 応答の判断は持ち込まない。
+
+Open は保存先を用意して migration を適用し、Close までの接続を所有する。Begin で渡した transaction は
+呼出元が確定する。貸出は DB の部分一意制約でも競合を防ぎ、貸出の参照・返却は member_id で本人に絞る。
 */
 
 var (
@@ -63,6 +69,8 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	}
 	location := url.URL{Scheme: "file", Path: absolute}
 	query := location.Query()
+	// modernc.org/sqlite v1.64.0 の接続設定で、接続の作り直し後も FK と即時書込を維持する。
+	// busy_timeout の 5 秒は lock 待ちの暫定上限で、SQL 全体の実行期限ではない。
 	query.Add("_pragma", "foreign_keys(1)")
 	query.Add("_pragma", "busy_timeout(5000)")
 	query.Set("_txlock", "immediate")
@@ -71,6 +79,8 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
+	// 1 process 内の書込待ちを単純にするため接続数を 1 にする。別 process の競合は DB 制約で防ぐ。
+	// lifetime 10 分は接続を使い続けないための暫定値で、測定による根拠は未記録。
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)
 	db.SetConnMaxLifetime(10 * time.Minute)
@@ -87,7 +97,10 @@ func (s *Store) Close() error { return s.db.Close() }
 // Ping はcontextの期限内にSQLiteへ接続できるか確認する。
 func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 
-// Begin は呼び出し元のcontextを使ってtransactionを開始する。
+// Begin は呼び出し元の context を使って即時書込 transaction を開始する。
+//
+// commit / rollback の責任は受け取った library や migration 処理が持つ。
+// 採番や履歴確認と更新の間に別の書込が割り込まないよう、Open の driver 設定を共通で使う。
 func (s *Store) Begin(ctx context.Context) (*sql.Tx, error) { return s.db.BeginTx(ctx, nil) }
 
 // migrate は schema migration と適用済み version の記録を同じ transaction で行う。
@@ -149,6 +162,7 @@ func (s *Store) InsertLoan(ctx context.Context, tx *sql.Tx, loan Loan, memberID 
 		return fmt.Errorf("find book: %w", err)
 	}
 	var id string
+	// 空き確認後の割込みにも部分一意制約を効かせる。競合は既存行の上書きではなく「登録なし」にする。
 	err = tx.QueryRowContext(ctx, `INSERT INTO loans(id,book_id,member_id,borrowed_at) VALUES(?,?,?,?)
  ON CONFLICT(book_id) WHERE returned_at IS NULL DO NOTHING RETURNING id`, loan.ID, loan.BookID, memberID, loan.BorrowedAt).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -190,6 +204,7 @@ type ReturnRequest struct {
 
 // ReturnLoan は本人の貸出だけを返却済みにし、最初の返却時刻を維持する。
 func (s *Store) ReturnLoan(ctx context.Context, tx *sql.Tx, request ReturnRequest) (Loan, error) {
+	// 本人の貸出だけを対象にし、再送では最初の返却時刻を残す。新しい別の貸出には触らない。
 	result, err := tx.ExecContext(ctx, "UPDATE loans SET returned_at=COALESCE(returned_at,?) WHERE id=? AND member_id=?", request.ReturnedAt, request.LoanID, request.MemberID)
 	if err != nil {
 		return Loan{}, fmt.Errorf("return loan: %w", err)

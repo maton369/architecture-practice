@@ -15,6 +15,9 @@ import (
 
 一部の競合テストは同じ DB ファイルを別接続で開き、プロセス内 mutex だけに頼らない
 SQLite の整合性を確認する。
+
+newService が test ごとに実 DB を作り、cleanup で接続を閉じる。借り手・別利用者の両方を
+用意して参照と返却の境界を確かめる。開始用 channel は競合を起こしやすくするもので、実行順は固定しない。
 */
 
 // newService は一時SQLite DB上のserviceを作り、test終了時に閉じる。

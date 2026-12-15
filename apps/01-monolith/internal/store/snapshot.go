@@ -11,12 +11,18 @@ import (
 )
 
 /*
-SQLite の整合性を保ったバックアップ作成と、検証済みスナップショットからの復元を扱う。
+このファイルは学習用 DB の snapshot 作成と、停止後の復元を担当する。
 
-ファイル置換は一時ファイルを経由し、途中で失敗しても既存 DB を部分書き込みで壊さない。
+cmd/library の backup / restore mode から呼ばれ、HTTP には公開しない。restore 時に app が停止していることは
+共通 launcher が先に確認する。ここでは snapshot の整合性と schema を確認してから DB の置換へ進む。
+
+コピー途中の失敗で既存ファイルを壊さないよう、同じ directory 内の一時ファイルを経由して置換する。
+検査はこの教材の schema との照合であり、任意のファイルの安全性や完全なデータ復旧を証明するものではない。
 */
 
 // Backup は VACUUM INTO で整合性のある独立コピーを作り、指定先へ原子的に置き換える。
+//
+// コピーが完成するまで既存の snapshot は保持する。途中の SQL 失敗を成功として扱わない。
 func (s *Store) Backup(ctx context.Context, path string) error {
 	temporary, err := os.CreateTemp(filepath.Dir(path), "snapshot-*.sqlite")
 	if err != nil {
@@ -27,6 +33,7 @@ func (s *Store) Backup(ctx context.Context, path string) error {
 		return err
 	}
 	defer func() { _ = os.Remove(name) }()
+	// VACUUM INTO は既存ファイルへ出力できないため、確保した一時名だけを残す。
 	if err := os.Remove(name); err != nil {
 		return err
 	}
@@ -51,7 +58,9 @@ func RestoreSnapshot(ctx context.Context, databasePath, snapshotPath string) (re
 	return replaceFromSnapshot(databasePath, snapshotPath)
 }
 
-// validateSnapshot はSQLite整合性、schema version、図書館固有schemaを確認する。
+// validateSnapshot は SQLite 整合性、schema version、図書館固有 schema を確認する。
+//
+// version 1 と蔵書・貸出の必須列を確認する。全業務ルールや固定 fixture の完全一致までは検証しない。
 func validateSnapshot(ctx context.Context, snapshot *sql.DB) error {
 	var integrity string
 	if err := snapshot.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity); err != nil {
@@ -95,5 +104,6 @@ func replaceFromSnapshot(databasePath, snapshotPath string) (restoreErr error) {
 	if err := target.Close(); err != nil {
 		return err
 	}
+	// 同じ directory の完成済みファイルへ置き換え、copy の途中状態を現行 DB として見せない。
 	return os.Rename(target.Name(), databasePath)
 }

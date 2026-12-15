@@ -1,4 +1,8 @@
-"""Go import graphを解析し、図書館アプリの依存方向を検査する."""
+"""01 の import graph を調べ、承認した依存方向を make check で確認する.
+
+Go が報告する package ごとの import を allowlist と照合する。未分類の package や
+逆依存があれば失敗する。ソースと DB は変更せず、関数内の呼出し方や意味までは評価しない。
+"""
 
 import json
 import subprocess

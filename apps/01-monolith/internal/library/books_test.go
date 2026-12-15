@@ -14,6 +14,9 @@ import (
 
 競合テストでは別々の SQLite 接続から貸出と削除を行い、履歴の確認と変更が競合しても
 両方が成功しないことを確かめる。
+
+呼出し経路は library.Service → 実 SQLite。HTTP の確認は web の試験に任せ、ここでは
+拒否後の件数・保存値と、再接続後も残る業務状態を確認する。一時 DB は test 終了時に閉じて削除する。
 */
 
 var cataloguer = library.Actor{MemberID: "alice", CanBorrow: true, CanManageBooks: true}

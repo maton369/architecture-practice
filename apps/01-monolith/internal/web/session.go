@@ -10,9 +10,13 @@ import (
 )
 
 /*
-合成利用者の server-side session と、教材内の簡易リクエスト上限を管理する。
+このファイルは localhost 教材の合成利用者 session と、簡易な要求数の上限を管理する。
 
-Cookie はランダムな session ID だけを持ち、権限の正本はサーバー側の session entry に置く。
+app.go の ServeHTTP が sessionFor / allow を呼び、chooseMember が selectActor で利用者を切り替える。
+Cookie にはランダムな ID だけを持たせ、Actor・CSRF token・期限の正本はサーバーの map に置く。
+
+複数の HTTP goroutine が同じ map を触るため mutex で読み書きを囲む。切替では古い ID を失効させ、
+古い form の token を再利用させない。session と rate limit はメモリだけにあり、再起動で失われる。
 */
 
 // session は利用者権限をserver-sideで保持し、CSRFと有効期限を結び付ける。
@@ -46,6 +50,7 @@ func (s *sessions) sessionFor(w http.ResponseWriter, r *http.Request) (session, 
 			return entry, true
 		}
 	}
+	// 期限切れを先に捨て、未知 Cookie の繰返しで map が増え続けるのを防ぐ。128 件は教材用の暫定予算。
 	if len(s.entries) >= 128 {
 		return session{}, false
 	}
@@ -70,7 +75,10 @@ func (s *sessions) selectActor(w http.ResponseWriter, current session, actor lib
 	return true
 }
 
-// setSessionCookie は権限を含めず、HttpOnlyのsession IDだけをcookieへ設定する。
+// setSessionCookie は権限を含めず、HttpOnly の session ID だけを Cookie へ設定する。
+//
+// 1 時間は session と揃えた暫定期限。SameSite だけに頼らず POST の CSRF も確認する。
+// localhost HTTP 専用のため Secure は付けていない。外部公開用の認証 Cookie には転用しない。
 func setSessionCookie(w http.ResponseWriter, entry session) {
 	http.SetCookie(w, &http.Cookie{Name: "library_session", Value: entry.ID, Path: "/", MaxAge: 3600, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 }
@@ -84,6 +92,8 @@ type limiter struct {
 }
 
 // allow は固定 1 分窓ごとの要求数を mutex で保護しながら判定する。
+//
+// app 全体を 1 bucket とし、偽造できる IP header では分割しない。窓の境界では要求が集中し得る。
 func (l *limiter) allow() bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
