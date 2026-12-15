@@ -24,6 +24,10 @@ const generatedERDiagram = "# schema.sqlite\n\n## Relations\n\n```mermaid\nerDia
 
 /*
 schema文書生成器がmigrationを適用した出力と読み取り専用の差分検査を行うことを検証する。
+
+生成器へ失敗する opener / tbls を渡す試験と、実 migration を使う試験を分けている。
+生成物の欠落・余分なファイル・差分を検出し、check 失敗や生成途中の失敗でも既存文書を保持する。
+副作用は test の一時 directory に限定し、実サービスや学習用 DB を用意しない。
 */
 
 // TestTblsCommandReportsMissingBinary はtool未導入を成功扱いせず、実行時の原因を保持する。

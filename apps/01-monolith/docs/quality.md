@@ -67,3 +67,11 @@ HTTP試験は実装前の`go test ./internal/web -run 'TestBook' -count=1`で、
 追加したschema-docsから実アプリと同じmigrationを一時DBへ適用し、tblsの生成物を標準checkで照合する。生成器のmissing binary・非zero終了、migration失敗、古い/余分/欠落file、cleanupの試験を実行した。Go/Pythonの全named宣言とtestの存在・形式検査、Ruff、31件のroot Python試験を含む`make check`が合格した。
 
 PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[Hosted CI](https://github.com/maton369/architecture-practice/actions/runs/49459962662)で検査とno-opの両jobがsuccess。CIはAWS/deployを実行していない。新tenant baselineは未実装でQ03未達、Q01/Q09の本人確認も未完了。Q10の形式合格だけでTier 1総合完了とは判定しない。今回host browserを実行していない。
+
+## main.goを見本にした説明形式（2026-12-16）
+
+ユーザーが追記したcmd/library/main.goに合わせ、01のGo・補助Python/JS・template/CSSの概要を責務・呼出元・依存方向・処理経路・副作用の段落へ揃えた。必要な関数契約、DB transactionと履歴保護、認可・CSRF・session、暫定の制限値の理由も実装と照合した。template単体試験とHTTP/DB試験を混同する説明はしない。
+
+01のmake check（既存の検査環境）でGoのvet/lint/race/shuffle・ER同期・secret scan・doc comment・依存方向・Tier補助、root Python31件とRuffが成功した。Docker内Go 1.26.12で全20 Go fileのコメント/位置を除くASTとcompiler directiveを比較し、実行内容の一致を確認。Pythonの実行AST、補助JSのtoken、template/CSSのコメント外の内容も一致した。01のアプリやbrowserを起動する変更は含めない。
+
+今後の正本は[コメント形式](../../../docs/COMMENT_STYLE.md)。規約の形式合格と内容のreview、本人の理解確認は分け、総合Tier 1の未達を維持する。GitHub上の検証結果は、この変更のPRから参照する。

@@ -13,7 +13,13 @@ import (
 )
 
 /*
-01-monolithの保守対象Goファイルを解析し、名前付き宣言のdoc commentを検査する。
+このファイルは 01 の Go ソースに対する doc comment 検査コマンドで、make check から呼ばれる。
+
+Go の構文木から module と named type / function / method を調べ、private・test も含めて
+日本語の説明と識別子の prefix を要求する。生成物と third-party は検査対象から除く。
+
+違反は相対 path・行・識別子とともに標準エラーへ出し、失敗の終了コードを返す。
+ソースは変更しない。コメントの有無・書式を確かめる検査であり、説明内容の正しさはコードとの review が必要。
 */
 
 // violation は宣言コメントの規約違反とソース位置を表す。

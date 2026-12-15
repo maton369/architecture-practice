@@ -16,8 +16,13 @@ import (
 )
 
 /*
-schema文書コマンドは、store.Openがmigrationを適用した一時SQLite DBから図を生成する。
-checkモードは生成物を追跡対象の文書と比較し、ファイルを変更しない。
+このファイルは migration から ER 図・schema 文書を作る開発用コマンドの入口。
+
+Makefile の erd / erd-check から呼ばれ、store.Open で一時 SQLite に実 migration を適用してから
+固定版の tbls に渡す。図を手書きで更新せず、アプリが作る schema と文書の対応を保つ。
+
+生成結果を検査してから generate mode で docs/schema を置換する。check mode は既存文書と比較するだけで
+追跡対象の文書を書き換えない。どちらも一時ファイルを片付け、教材の稼働 DB には接続しない。
 */
 
 // runMode はschema文書を生成するか、既存の生成物と比較するかを表す。
@@ -79,7 +84,10 @@ func main() {
 	}
 }
 
-// run は一時DBにmigrationを適用し、生成物の更新または読み取り専用の差分検査を行う。
+// run は一時 DB に migration を適用し、生成物の更新または読み取り専用の差分検査を行う。
+//
+// mode と依存を検査してから生成する。生成失敗では現在の docs を置換せず、
+// 後片付けも失敗した場合は処理の失敗と一緒に呼出元へ残す。
 func (g schemaDocsGenerator) run(ctx context.Context, selectedMode runMode) (runErr error) {
 	if err := g.validateConfiguration(selectedMode); err != nil {
 		return err

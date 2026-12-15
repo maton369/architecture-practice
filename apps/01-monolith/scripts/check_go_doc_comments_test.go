@@ -8,6 +8,9 @@ import (
 
 /*
 checkerの受け入れ条件を、宣言種別・違反・除外対象ごとに確認する。
+
+短い fixture の構文木と一時 source tree を使い、欠落・誤 prefix・private/test の取りこぼしを確認する。
+判定内容の意味を自動評価する試験ではない。fixture の書込先は test 終了時に破棄する。
 */
 
 // TestCheckSourceAcceptsDocumentedDeclarations は型・関数・methodの正しい日本語doc commentを受け付ける。

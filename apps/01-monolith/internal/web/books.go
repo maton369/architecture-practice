@@ -8,9 +8,13 @@ import (
 )
 
 /*
-蔵書詳細と CRUD の HTTP 境界を担当し、form・path parameterをlibraryの型へ変換する。
+このファイルは蔵書の詳細・作成・更新・削除の HTTP handler を担当する。
 
-認可、入力値の検証、貸出履歴との整合性はlibraryに委ねる。handlerはHTTP statusとredirectを決める。
+app.go の New が route を登録し、ServeHTTP の共通保護を通過した要求だけがここへ来る。
+path から蔵書 ID、form から title / author を取り出し、session の Actor と一緒に library へ渡す。
+
+権限・入力制約・貸出履歴の保護は library が判断する。ここでは削除の明示確認と HTTP 応答を扱い、
+成功後は 303 で読取画面へ移す。DB を直接操作せず、失敗の公開範囲は app.fail に揃える。
 */
 
 // bookID はrequest pathのidを正の10進int64へ変換する。

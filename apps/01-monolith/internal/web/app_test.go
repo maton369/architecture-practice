@@ -20,6 +20,9 @@ import (
 HTTP 境界の主要な貸出導線、拒否応答、入力上限、host/origin 制限を検証する。
 
 各テストは一時 DB と in-process handler を使い、Compose の学習データを変更しない。
+
+newApp が web・library・store を組み立て、browser helper が Cookie と form の CSRF を引き継ぐ。
+応答 status だけでなく保存状態と拒否後の情報露出を確認する。実 browser の描画を確認する試験ではない。
 */
 
 // browser はHTTP testでcookieと画面から得たCSRF tokenを再利用するclientである。

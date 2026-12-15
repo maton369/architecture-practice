@@ -11,6 +11,9 @@ import (
 HTTP 経由の蔵書 CRUD、読取専用利用者の拒否、貸出履歴の保持を検証する。
 
 拒否された操作の後は DB の件数・内容も確認し、画面上の制御だけでなく副作用がないことを確かめる。
+
+app_test.go と同じ一時 DB / browser helper を使い、form → handler → library → store の経路を通す。
+蔵書情報の共有と貸出情報の本人限定を混同しないよう、別の利用者からの結果も読む。
 */
 
 // bookForm はCSRF tokenと蔵書変更項目を持つform fixtureを返す。

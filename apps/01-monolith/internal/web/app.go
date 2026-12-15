@@ -19,9 +19,16 @@ import (
 )
 
 /*
-ブラウザー向けの HTTP 境界を担当し、図書館のユースケースを HTML 画面へつなぐ。
+このファイルは図書館の HTTP 境界を組み立て、ブラウザーの操作を library のユースケースへつなぐ。
 
-セッション・フォーム保護・資源上限をルート処理より前に適用し、テンプレートは実行ファイルへ埋め込む。
+cmd/library が New へ service と database を渡し、作られた handler を HTTP server に渡す。
+通常の業務は library へ委ね、database を直接使うのは /healthz の応答確認だけとする。
+
+外側の CrossOriginProtection と、この handler の Host・rate limit・session・CSRF 検査を経て route に進む。
+ルート固有の蔵書 CRUD は books.go、session の保存と切替は session.go、表示は埋込み template が担当する。
+
+応答は HTML / CSS と安全な error message に限定する。画面の組立て失敗は本文を書き始める前に検出し、
+内部の失敗はログへ残す。合成利用者の切替は localhost 教材用で、本番のログイン処理ではない。
 */
 
 //go:embed assets/*
@@ -68,6 +75,7 @@ func New(service *library.Service, database *store.Store, options Options) http.
 		options.Logger = slog.Default()
 	}
 	if options.RateLimit <= 0 {
+		// 1 分 300 件は教材全体の連打を抑える暫定値。利用者別の保証や本番容量の測定値ではない。
 		options.RateLimit = 300
 	}
 	templates := template.Must(template.New("pages").Funcs(template.FuncMap{"jst": formatJST}).ParseFS(assets, "assets/*.html"))
@@ -85,7 +93,10 @@ func New(service *library.Service, database *store.Store, options Options) http.
 	return http.NewCrossOriginProtection().Handler(server)
 }
 
-// ServeHTTP はloopback、rate limit、session、CSRFをroute処理より先に適用する。
+// ServeHTTP は loopback、rate limit、session、CSRF を route 処理より先に適用する。
+//
+// health と CSS は session 枠を消費しない。POST を拒否した時点では handler と業務保存を呼ばない。
+// context へ入れる session はこの要求の値で、グローバルな「現在の利用者」は作らない。
 func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	setSecurityHeaders(w)
 	if !isLoopbackHost(r.Host) {
@@ -118,7 +129,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.mux.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionContextKey{}, entry)))
 }
 
-// setSecurityHeaders は全responseに適用するbrowser向け安全headerを設定する。
+// setSecurityHeaders は拒否応答も含めた browser 向けの安全 header を設定する。
+//
+// script と外部資源・frame 埋込みを制限し、保存情報や URL の漏れを減らす。
+// HTML escape やサーバー認可の代わりにはせず、request ID は server 生成値だけを使う。
 func setSecurityHeaders(w http.ResponseWriter) {
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -160,6 +174,7 @@ func (a *app) serveStylesheet(w http.ResponseWriter, r *http.Request) {
 // validateForm はrequest body上限とsession固有CSRF tokenをroute前に検証する。
 func (a *app) validateForm(w http.ResponseWriter, r *http.Request, entry session) bool {
 	// ルートへ渡す前に本文サイズと CSRF token を検査し、不正要求を副作用の前に止める。
+	// 8 KiB は短い蔵書 form に収めるための暫定上限。CSRF はこの session の token と照合する。
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if err := r.ParseForm(); err != nil {
 		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
@@ -275,7 +290,9 @@ func (a *app) returnBook(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/loans/"+loan.ID, http.StatusSeeOther)
 }
 
-// render はtemplateをbufferへ完成させてからresponseへ書き込む。
+// render は template を buffer へ完成させてから response へ書き込む。
+//
+// template の失敗が HTTP 成功本文の途中へ混ざるのを防ぐ。送信後の通信失敗は応答を作り直さずログへ残す。
 func (a *app) render(w http.ResponseWriter, r *http.Request, name string, page view) {
 	var buffer bytes.Buffer
 	if err := a.templates.ExecuteTemplate(&buffer, name, page); err != nil {

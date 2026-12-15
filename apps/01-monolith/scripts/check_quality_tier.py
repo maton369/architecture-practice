@@ -1,4 +1,9 @@
-"""アプリのTier metadataを照合し、導入済みTier checkerへ委譲する."""
+"""01 の Tier metadata と静的な品質設定を make check から照合する.
+
+まず repository baseline を実行し、同梱または導入済みの checker に検査を委ねる。
+ローカルの Skill がない環境でも共通 baseline を省かない。判定は設定の確認であり、
+業務動作・認可・本人の理解を確認したという総合 Tier 完了宣言には使わない。
+"""
 
 import os
 import runpy

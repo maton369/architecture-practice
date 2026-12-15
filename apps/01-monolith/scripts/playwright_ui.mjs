@@ -9,9 +9,13 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /*
-browser containment policyを満たす使い捨てVM内で、使い捨てDBとbrowser contextを使って画面を検証する。
-host実行は禁止。browser contextとorigin制限だけではVMの隔離を代替しない。
-page の通信先をアプリの loopback origin に制限し、結果と screenshot を cache に保存する。
+このファイルは browser containment policy を満たす使い捨て VM 内だけで実行する UI 検証の入口。
+
+Makefile の test-ui から呼ばれ、合成 DB と app process を用意して各画面を操作し、結果と screenshot を
+cache に保存する。通信先は教材の loopback origin に絞るが、それだけで VM の隔離を代替しない。
+
+host 実行は禁止。現時点では適合する VM がなく、このファイルの存在を UI 検証の実施済み証拠としない。
+VM に渡す公開 fixture の選別と、home / repository / 認証情報・host / LAN / metadata の遮断は別途必要。
 */
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));

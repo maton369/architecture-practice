@@ -11,9 +11,13 @@ import (
 )
 
 /*
-蔵書の入力検証と登録・更新・削除を扱う。
+このファイルは蔵書の参照と CRUD の業務ルールを担当し、web/books.go から呼ばれる。
 
-利用者の権限と業務ルールをここで確認し、保存処理は store に任せる。
+form や path の表現は受け取らず、Actor と BookInput / BookUpdate を検証して store に保存を依頼する。
+任意の利用者 ID や所有者情報を蔵書入力へ混ぜず、貸出 ID の表示範囲は利用者本人に限定する。
+
+変更には管理権限を要求する。更新は ID と貸出状態を保ち、削除は返却済みを含む貸出履歴を保護する。
+transaction の確定をここで管理し、拒否した操作で DB の内容を変えない。
 */
 
 // BookInput は蔵書の編集可能な項目だけを受け取る。所有者や貸出状態は入力させない。
@@ -40,6 +44,9 @@ func requireCataloguer(actor Actor) error {
 }
 
 // normalizedBook は前後の空白を除き、編集可能項目の制約を検証する。
+//
+// title は最大 200、author は最大 100 code point。空値・不正 UTF-8・制御文字は ErrInvalid にする。
+// この制限は学習用の業務入力契約であり、HTTP 本文の byte 上限とは別に確認する。
 func normalizedBook(input BookInput) (store.Book, error) {
 	book := store.Book{Title: strings.TrimSpace(input.Title), Author: strings.TrimSpace(input.Author)}
 	if !validBookField(book.Title, 200) || !validBookField(book.Author, 100) {

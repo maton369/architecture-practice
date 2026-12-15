@@ -1,5 +1,9 @@
-{{/* 図書館の一覧・詳細・貸出画面を構成する HTML template。
-  値の HTML escape は html/template に任せ、画面側で安全な HTML として扱わない。
+{{/* このファイルは一覧・蔵書詳細・貸出画面の server-side template をまとめる。
+  app.go の render が view を渡し、各 handler の成功応答を組み立てる。
+
+  表示値の HTML escape は html/template に任せ、保存値を安全な HTML とみなさない。
+  操作の表示可否は補助であり、権限は library でも確認する。form は CSRF と対象 ID を送るが、
+  利用者の権限や所有者は入力させず server-side session から決める。
 */}}
 {{ define "head" }}
   <head>

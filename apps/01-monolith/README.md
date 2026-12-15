@@ -37,6 +37,8 @@ make up
 
 ## 構成を読む
 
+コードのコメントは[main.goを見本にした形式](../../docs/COMMENT_STYLE.md)で、ファイルの役割と処理経路、必要な契約・判断理由を説明する。
+
 ![単一Goバイナリ内のweb、library、storeとSQLiteの処理経路](docs/screenshots/architecture.svg)
 
 これは実装の構成図で、UIスクリーンショットではありません。通常の方針ではホストのブラウザー自動化は禁止です。この作業ではユーザーの明示承認を得た一回限りの例外としてPlaywrightでUIを確認しました。画面画像とJSON結果は無視対象の`.cache/playwright-ui-*`にあり、READMEやGitには含めていません。この実行は今後のホスト自動化を許可するものではありません。
