@@ -21,7 +21,7 @@
   - Add meaningful Japanese Google-style docstrings to every maintained Python module, named class, function, and method in implementation and test files.
   - Review summary quality, applicable sections, annotation redundancy, and semantic accuracy.
   - _Requirements: 1.1, 1.2, 1.4, 1.5, 2.4, 3.1, 3.2, 3.4, 3.5, 3.6, 3.8_
-- [ ] 5. Add the CI workflow and document the decision
+- [x] 5. Add the CI workflow and document the decision
   - Add `docs/adr/0006-github-actions-ci.md` describing the alternatives, the requested GitHub Actions choice, and why deployment is excluded.
   - Add `.github/workflows/ci.yml` for root checks and 01 `make check` on pull requests and pushes to `main`.
   - Pin official actions to verified immutable commit SHAs; configure explicit tool versions, read-only permissions, bounded timeouts, concurrency cancellation, and non-persistent checkout credentials.

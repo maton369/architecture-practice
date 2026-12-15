@@ -1,29 +1,33 @@
-# 0006: GitHub ActionsでPRとmainの検査を実行する
+# 0006: Pull requestの検査にGitHub Actionsを使う
 
 - 状態: accepted
-- 日付: 2026-12-14
-- 品質 Tier: 1（CI/CD自体はTier 1必須条件ではない）
+- 日付: 2026-12-15
+- 品質 Tier: 1
 
 ## 背景
 
-GitHub上のPRでrootの計画・Python検査と01 monolithの`make check`が実行されることを確認する必要がある。手元のworktreeには未コミットの変更があるため、PRはclean worktreeから作成する。実デプロイ、AWS resource、credentials、production dataは対象外である。
-
-01の`make check`が利用するTier補助checkerはprivateな共有Skills repositoryにある。GitHub-hosted runnerからprivate repositoryへアクセスするtokenを追加せずに同じ検査を動かせるよう、現在のchecker snapshotをrepository内へ置き、同期元commitを記録する。
+01 Monolithにはローカルの `make check` があるが、PRやdefault branchへのpushで自動実行するGitHub Actions workflowがなかった。ユーザーはPR上でCIの動作を確かめるよう依頼し、deployは未実施・AWSは不使用と指定した。ローカル検査だけではGitHub上のworkflow起動や権限を確認できない。
 
 ## 検討した選択肢
 
-- **A: GitHub Actions** — 長所: PR上で実行結果を確認でき、既存GitHub repositoryのbranch/PRフローに直結する。短所: workflowとrunner toolchainの保守が必要。
-- **B: ローカル検査のみ** — 長所: workflowを持たずに済む。短所: hosted runnerやPR上の実行成功を検証できない。
-- **C: 別のCI provider** — 長所: GitHub Actions以外の実行基盤を選べる。短所: provider、credentials、設定が増え、今回の検証範囲を超える。
+- **A: GitHub Actions** — 長所: このrepoのPR・pushイベントに直接結びつき、Hosted runner上で検査できる。短所: GitHub Actionsへの設定と少量の実行時間が必要。
+- **B: ローカルのみの検査** — 長所: 新しいCI providerを追加しない。短所: PR上でworkflowが実行されることを検証できず、依頼を満たさない。
+- **C: 別のCI provider** — 長所: provider固有の機能を使える。短所: 新しいサービス依存を増やし、GitHub上のPR checkとしては余分な設定になる。
 
 ## 決定
 
-ユーザーが承認したとおりGitHub Actionsを用い、pull requestと`main`へのpushでGitHub-hosted runner上の検査を実行する。Actionはimmutable commit SHAで固定し、jobごとに必要最小限のpermissions、timeout、concurrency cancellationを設定する。PR検査が成功した場合だけ、実デプロイを行わないno-op placeholderを実行する。
-
-01のTier補助checkerは`maton369/claude-skills` commit `6309fe3a984f7dee46fb8ba7604e67a80875521a`のsnapshotを`scripts/check_tier.py`として同梱する。`make check`はこのrepository-local checkerを優先し、private repository accessやsecretを必要としない。
+**Aを採用する。** `.github/workflows/ci.yml` はpull requestと`main`へのpushで、root計画検査と01の `make check` を実行する。Actionは公式repositoryのimmutable commit SHAに固定し、jobごとに短いtimeout、PR単位のconcurrency cancel、read-only permissions、`persist-credentials: false` を設定する。PRでは検査成功後にtoken権限・checkoutがなく、通信commandを実行しないno-op jobを置き、deployを設定していないことを明示する。runner自体のnetwork隔離を保証する設定ではない。
 
 ## 影響
 
-PR上でrootと01の検査結果を確認できる。runner toolchainとpinned Actionを更新する作業が必要になる。no-op placeholderはログを出すだけで、network access、credentials、resource mutation、deploymentを行わない。AWS利用やTier 1の完了を意味しない。
+- 失敗した検査はPR checkを赤にし、ER図の生成物差分も01 `make check` 経由で検出する。
+- workflowはGitHub-hosted runnerを使い、GitHub上のcontents readだけを許可する。repository secrets、AWS credentials、OIDC、production dataは使わない。
+- deploy job、AWS resource、infrastructure applyは作らない。no-op jobはdeployの代替ではなく、何も変更しない。
+- action/tool versionが更新されたときは、公式release・immutable SHA・checksumを確認して明示的に更新する。
+- hosted CIの動作を証明するのは実際のGitHub Actions runだけであり、ローカルのactionlint成功はその代わりにならない。
 
-checker snapshotが共有Skills側で更新された場合は、同期元と差分を確認したうえで、明示的なrepository変更として更新する。CIはprivate Skills repositoryの状態に依存しない。
+## 参照
+
+- [GitHub Actions workflow](../../.github/workflows/ci.yml)
+- [ER図生成ADR](0007-generated-er-diagrams.md)
+- [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)

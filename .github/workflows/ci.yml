@@ -1,12 +1,13 @@
+# Pull requests and main updates run repository checks; this workflow never deploys.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -17,57 +18,53 @@ defaults:
     shell: bash
 
 jobs:
-  validate:
-    name: Validate repository
-    runs-on: ubuntu-24.04
+  checks:
+    name: Repository and 01 checks
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          python-version: "3.10.13"
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version: "1.26.3"
+          go-version: 1.26.12
           cache: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          node-version: "22.23.4"
+          python-version: "3.12"
 
-      - name: Install pinned Python linter
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.23.4
+
+      - name: Install pinned Ruff
         run: python -m pip install --disable-pip-version-check ruff==0.15.14
 
-      - name: Check plan and documentation
-        run: python -I scripts/check_plan.py
+      - name: Check project plans
+        run: python scripts/check_plan.py
 
-      - name: Run root Python tests
-        run: python -m unittest discover -s scripts -p 'test_*.py'
-
-      - name: Check Python lint and formatting
-        run: |
-          ruff check .
-          ruff format --check .
-
-      - name: Install pinned 01 check tools
+      - name: Set up 01 check tools
         run: make -C apps/01-monolith setup
 
-      - name: Check 01 monolith
+      - name: Check 01 and repository code
         run: make -C apps/01-monolith check
 
-  deployment-placeholder:
-    name: Deployment placeholder (no-op)
-    if: ${{ github.event_name == 'pull_request' && needs.validate.result == 'success' }}
-    needs: validate
-    runs-on: ubuntu-24.04
+  no-deployment:
+    name: No deployment configured
+    if: github.event_name == 'pull_request' && needs.checks.result == 'success'
+    needs: checks
+    runs-on: ubuntu-latest
     timeout-minutes: 1
     permissions: {}
     steps:
-      - name: Confirm no deployment is configured
-        run: echo "No deployment performed; this is a no-op placeholder."
+      - name: Confirm deployment is intentionally absent
+        run: echo "No deployment was configured or performed."

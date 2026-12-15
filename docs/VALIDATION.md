@@ -71,3 +71,16 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 この検証は計画・設定の構造確認であり、25アプリの実装やTier 1達成を意味しない。01も今回の全25 tenant要件は未実装。マークダウン上のMermaidは実rendererで描画未確認。Terraform fmt/validate/test/tflint、外部URL全件HTTP確認、AWS資源の作成・実行、各アプリの`make check`は未実施（計画変更のみのためアプリ検査は対象外）。本人によるCode Tour・変更・理解も未確認のまま。
 
 今回更新した25教材の所要時間は再見積もりしていない。PLAN.mdにある125〜197時間等は拡張前の参考値として扱い、01のtenant実装を測定してから更新する。SOURCES.mdには参照時点と資料の適用範囲を記録し、取得時に404だったNetflixの記事は根拠に含めていない。
+
+## ER図・コメント検査とCIのコミット準備（2026-12-15）
+
+一時引継ぎメモを読み、元の未コミット変更を保持したまま隔離worktreeで内容を分類した。既存PR #1の5コミットは保持し、その先へ計画更新、コメント/検査tooling、ER図生成、CI修正を分けて追加する。一時メモは指示どおり削除し、共有Skills・アプリ実行データ・AWSは変更していない。
+
+- `make -C apps/01-monolith check`: Go vet/lint 0件、race/shuffle、ER同期、gitleaks、Go/Python AST、Python31試験、Ruff、依存方向、repository baseline、Tier補助7/7が合格。元の作業ツリーと隔離worktreeの両方で確認した。
+- `make erd`を2回実行してbyte単位で一致。隔離worktreeで生成物を意図的に古くすると、実tblsを使った`erd-check`が失敗し、古いfileを書き換えない。復元後は合格。
+- `actionlint v1.7.12`、5 specの検査、計画・文書参照、`git diff --check`が合格。Playwright helperは`node --check`による構文確認だけで、host browserを実行していない。
+- LinuxのGitleaks asset名をamd64から公式のx64へ対応し、負例→修正後の試験を確認。個人homeのSkillなしでもrepository内Tier checkerと追加baselineを実行する。コメント・秘密対策・workflow設定の欠落は負例で拒否する。
+- 未分類Go packageを拒否する境界検査へschema-docsと標準libraryだけを使うscriptsを登録した。formatter漏れ、重複CSS comment、生成器commentの誤ったatomic保証も修正した。
+- secret hookはSQLの主キー・外部キーを誤検知した。生成物とgeneratorにある既知の行だけをpathと全文の正規表現で限定し、一般的なfile除外や検査無効化は使わない。秘密鍵headerの合成fixtureは引き続き拒否する。
+
+Hosted CIはこの時点では未確認。ローカル検査をGitHub Actions合格の代わりにしない。実際のPR更新後の結果を追記する。01の新tenant baselineと本人のQ01/Q09確認は未完了で、02の実装・AWS/deploy・Terraform実行には着手しない。
