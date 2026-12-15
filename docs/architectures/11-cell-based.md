@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+room/member管理のCRUD、message history read、postとtombstone、room/author/date検索・created/message ID順pageを定義する。routerがtenantをcellへ割当て、各cellも受入tenantとrowを照合する。セル内のpool分離を省略しない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: チャット（手動更新）、割当・セル状態。合成4社を各セル2社。投稿・履歴。tenant/roomの所属確認、message_idで二重投稿防止。リアルタイム配信・添付・社間DMは省く。
 
 ## 5. 技術・データ・実行環境
@@ -81,6 +83,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 4社で投稿しtenant→cell→DBを表にする。同一セルの別社アクセスもTENANCY.mdで拒否確認する。
 2. cell-a停止でAの2社だけが失敗しBの2社が投稿継続。router停止は全社へ影響することも記録する。

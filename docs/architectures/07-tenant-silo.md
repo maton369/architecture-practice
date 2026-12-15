@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+contract metadataのcreate/read/update/archive/restoreとrevision参照、title/status/date検索、updated/ID順pageを追加する。tenantはserver-side identityから専用app/DB/fileへroutingし、他tenantへのfallbackを禁止する。revision本文は上書きしない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 契約書一覧、本文・版。架空テキストの登録・改訂・閲覧。既存版は上書きしない。自社editorだけ更新。電子署名・PDF・法的効力は対象外。
 
 ## 5. 技術・データ・実行環境
@@ -78,6 +80,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. A/Bの契約を登録し、mount一覧とDBを照合。TENANCY.mdの分離試験を実施。
 2. app-aだけ停止してBの閲覧・改訂が継続すること、A要求のBへの誤転送が拒否されることを確認。

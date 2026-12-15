@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+article CRUDとtitle/tag/status検索・updated/ID順pageにpublish/unpublishを加える。plugin configはtenantごとにenable/order/version管理し、認可はcoreがplugin呼出し前に行う。pluginがtenant filterや認可を迂回できない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 記事編集・preview、plugin一覧。信頼済みの目次／注意書きplugin2個。適用順を固定、plugin_id/version一意、記事の保存失敗をplugin成功で隠さない。未信頼コードのuploadは禁止。
 
 ## 5. 技術・データ・実行環境
@@ -74,6 +76,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. plugin2個の有効順を変え、保存本文とpreviewを比較。
 2. 例外を投げるpluginとAPI version不一致を投入して明示エラーを確認。同一processの無限loopは全体を止め得ることを教材で説明する。

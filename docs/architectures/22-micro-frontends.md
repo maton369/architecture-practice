@@ -24,7 +24,9 @@
 
 ## 4. 最小画面・機能・業務ルール
 
-画面3領域: shell、お知らせ、備品申請。合成1社、備品申請と状態表示。数量は1〜5個。備品成果物停止でもお知らせは表示。企業間のSaaS提供はこの教材に追加しない。
+announcementとsupply requestのCRUD相当、status/title/created-date検索・created/ID順page、publish/withdraw/submit/cancelを定義する。各frontendはUI上のtenant選択を認可とみなさず、backend APIがtrusted identityでtenant/roleを検査する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
+画面3領域: shell、お知らせ、備品申請。tenant A/Bと同じlocal resource IDを持つ合成データを用意し、backend APIがtrusted local identity・membershipでテナントを分離する。備品申請の数量は1〜5個。備品成果物停止でもお知らせは表示する。Pool/Bridge等のtenant配置方式の比較は対象外だが、全resourceのtenant境界は適用する。
 
 ## 5. 技術・データ・実行環境
 
@@ -81,8 +83,10 @@ sequenceDiagram
 
 ## 8. 体験手順
 
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
+
 1. 2つの成果物とshellを別buildし、それぞれのURLと公開契約を辿る。
-2. 備品静的server停止またはmodule load失敗を作り、お知らせとshellが残ることを確認。APIへ数量6を直接送って拒否されることも確認する。
+2. 備品静的server停止またはmodule load失敗を作り、お知らせとshellが残ることを確認。tenant AからBの同一local IDを取得・取消できないこと、APIへ数量6を直接送って拒否されることも確認する。
 3. お知らせだけv2へ更新しmanifestを切替。shellと備品成果物を再buildせず表示が変わり、rollbackできることを確認する。
 
 ## 9. 学習完了条件

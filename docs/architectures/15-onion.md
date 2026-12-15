@@ -24,11 +24,13 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+quoteの作成・参照・改訂・取消とage/rider/status検索・created/ID順pageを定義する。quote snapshotはtenant-scopedなJSON fileへ永続化し、料金表はversion付き共有read-only fixtureとする。計算後の変更は旧snapshotを上書きせず新versionとして保存する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面1枚: 見積入力と内訳。合成年齢18〜80、架空の基本料＋特約、整数円。対象年齢外は拒否、計算versionを記録。契約・引受審査・法令判断は扱わない。
 
 ## 5. 技術・データ・実行環境
 
-Go標準HTTP/HTML、料金表はversion付きJSON fixture。見積保存DBなし。メモリ予算0.5GB、入口18015。
+Go標準HTTP/HTML、料金表とtenant-scoped quote snapshotはversion付きJSON file。DBや追加packageを使わず、生成物は個別削除可能な`.data/`へ保存する。メモリ予算0.5GB、入口18015。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -41,7 +43,10 @@ flowchart LR
     A --> D[Policy / Money / AgeBand]
     D --> P[RateCatalog port]
     P --> J[JSON catalog adapter]
-    J --> F[(version付き料金表)]
+    J --> F[(version付き共有料金表)]
+    A --> Q[QuoteStore port]
+    Q --> S[tenant-scoped JSON snapshot adapter]
+    S --> QS[(生成quote snapshots / .data)]
 ```
 
 AWS図は[Terraform root](../../infra/terraform/labs/15-onion/main.tf)と対応。矢印は接続開始方向と宛先port。[共通network](../AWS.md)・[移植契約](../PORTABILITY.md)を適用し、今回は配備しない。
@@ -65,15 +70,20 @@ sequenceDiagram
     participant A as Application
     participant D as Policy
     participant R as RateCatalog
-    H->>A: 年齢・特約
+    participant Q as QuoteStore
+    H->>A: TenantContext・年齢・特約
     A->>D: Quote
     D->>R: version指定で料率取得
     R-->>D: 純粋データ
     D-->>A: 金額・内訳
+    A->>Q: tenant付きsnapshotを保存
+    Q-->>A: quote ID / version
     A-->>H: 見積
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 2つの年齢区分と特約で見積し、domainだけの計算表と一致させる。
 2. 対象外年齢と料金表version欠落を拒否。JSON破損でも不正な金額で成功させない。
@@ -89,7 +99,7 @@ domainが外部技術へ依存せず、境界年齢と整数円の計算が一�
 
 将来 `apps/15-onion/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
 
-固有の対象: app停止。生成データはなし。destroyではbuild成果物のみ削除し料金表fixtureは保持。
+固有の対象: app停止。destroyで`.data/`内の生成quote snapshotsとbuild成果物を削除し、version付き料金表fixtureは保持。
 
 ## 11. 再現限界とAWS利用判断
 

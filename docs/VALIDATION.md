@@ -56,3 +56,18 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 利用者の追加指示に基づき、3画面で蔵書の登録・参照・編集・削除を実装。schemaとruntime依存は追加していない。実装前のHTTP404をRedとして記録し、実DBの入力・認可・履歴保護・独立DB接続間の競合を含めてGreenを確認した。[仕様](../apps/01-monolith/docs/spec/requirements.md)、[Code Tour](../apps/01-monolith/docs/code-tour.md)、[ADR](../apps/01-monolith/docs/adr/0002-book-crud.md)、READMEの構成previewも更新。
 
 `make check`が整形・vet/lint0・race・secret scan・依存・Tier補助7/7を通過し、更新imageのDocker build/upがhealthy、実HTTP smokeでCRUDと従来の導線が合格。既存データをresetするdestroy/restoreは使っていない。静的検査ツールの再installは直接上書きからatomic置換へ修正し、回帰試験を追加。rootはPython10試験・ruff・文書参照・計画検査が合格。Gitコミット・本人の理解・描画確認・Terraform/AWSの未達/未検証は継続する。
+
+## SaaS機能計画の拡張（2026-12-14）
+
+承認された全25教材tenant-aware方針に基づき、COMMON/TENANCY/CAPABILITIES、PLAN、25個別計画、出典台帳を更新した。25行の対応表と依頼されたpattern inventoryを静的検査へ追加し、各計画の共通resource・tenant契約参照、tenant-awareな§4、G01〜G06演習、正常/失敗演習を検証する。01のtenant未実装状態と、10のreplica構成、12のquota/cache invalidation、15の生成snapshot撤収、18のイベント正本とCRUD相当、20のrun record撤収、22の2 tenant条件も検査対象に含めた。
+
+検査結果:
+
+- `python3 scripts/check_plan.py`: 44 Markdown文書、25個別計画、24 host topology＋1 Lambda root、161 HCLファイルの構造検査に合格。
+- `python3 -m unittest discover -s scripts`: 16件成功。新規の計画検査負例では、project row/pattern/tenant演習/22の単一tenant表現/01のtenant未実装表示の欠落を拒否する。
+- `ruff check scripts`、`ruff format --check scripts`、`python3 -m compileall -q scripts`、`git diff --check`: 合格。
+- 既知の矛盾（10/12/15/18/20/22）を個別計画と対応表へ反映し、root READMEから機能対応表と共通tenant契約への導線を追加した。
+
+この検証は計画・設定の構造確認であり、25アプリの実装やTier 1達成を意味しない。01も今回の全25 tenant要件は未実装。マークダウン上のMermaidは実rendererで描画未確認。Terraform fmt/validate/test/tflint、外部URL全件HTTP確認、AWS資源の作成・実行、各アプリの`make check`は未実施（計画変更のみのためアプリ検査は対象外）。本人によるCode Tour・変更・理解も未確認のまま。
+
+今回更新した25教材の所要時間は再見積もりしていない。PLAN.mdにある125〜197時間等は拡張前の参考値として扱い、01のtenant実装を測定してから更新する。SOURCES.mdには参照時点と資料の適用範囲を記録し、取得時に404だったNetflixの記事は根拠に含めていない。

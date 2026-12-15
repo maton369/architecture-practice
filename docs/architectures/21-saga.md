@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+bookingとparticipant stateの作成・参照・変更・取消、status/date/destination検索・created/ID順pageを定義する。tenantはcoordinatorが確立し、全participant command・resultにも固定して再検証する。各遷移と補償をaudit可能にする。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 旅行申込、進捗/補償状態。航空1区間＋宿泊1泊。部分確保のまま成功にしない。金銭・レンタカー・実予約APIはなし。各participantは実DBの在庫を更新する。
 
 ## 5. 技術・データ・実行環境
@@ -85,6 +87,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 正常予約で両在庫が減り、全体成功になることを確認。
 2. stay在庫なし、flight応答消失、取消中coordinator停止、Cancelの一時失敗を順に試す。再開後に二重確保せず、補償未完了を成功表示しないことを確認する。

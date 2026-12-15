@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+project/taskのCRUD、title/status/assignee検索、updated/ID順pageとCSV exportを明記する。全query・関連keyにtenantを含め、RLSとアプリ認可を併用する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)の他教材共通要件も適用。
+
 画面2枚: プロジェクト一覧、タスク詳細。タスク作成・完了・CSV出力。閲覧者は更新不可、別社データは取得も存在確認も不可。共通分離試験を必須実施。
 
 ## 5. 技術・データ・実行環境
@@ -76,6 +78,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. A/Bへ同じIDをseedし各社の一覧・完了・CSVが自社だけになることを確認。
 2. TENANCY.mdの全試験を実施。repositoryのtenant条件を意図的に外しても実DBロールのRLSで越境できないことを別試験で確認する。

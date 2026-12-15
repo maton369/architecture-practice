@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+sensor configurationとalarmのCRUD/acknowledge/close、readingのappend-only履歴を定義する。filterはsensor/time/severity、sortはoccurred_at/seq、page順は安定させる。tenant IDはeventと各consumerのstore/projectionへ含める。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 温度履歴、警報一覧。合成センサー3台、手動／定周期送信、閾値超過の警報作成。event_id重複で警報増加なし。古いseqで最新値を戻さない。外部通知なし。
 
 ## 5. 技術・データ・実行環境
@@ -91,6 +93,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 閾値未満→超過の2イベントを送り、履歴2件・警報1件を確認。
 2. alarmだけ停止し、historyが継続することを確認。再起動、同じevent_idの再送、逆順seq送信で欠落と重複効果がないことを確認。

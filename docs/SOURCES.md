@@ -86,8 +86,22 @@
 | ignite | [Igniteの分散トランザクション](https://ignite.apache.org/docs/ignite2/latest/key-value-api/transactions) |
 | ignite-case | [Apache Igniteの採用一覧](https://ignite.apache.org/use-cases/provenusecases.html) |
 | hybrid-case | [GitHubのモノリス／サービス併用](https://github.blog/engineering/how-we-organize-and-get-things-done-with-serviceowners/) |
+| outbox | [AWS Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) |
+| stripe-idempotency | [Stripe Idempotent requests](https://docs.stripe.com/api/idempotent_requests) |
+| shopify-cursors | [Shopify Relative Cursor Pagination（2019-08-12）](https://shopify.engineering/pagination-relative-cursors) |
+| shopify-graphql-pagination | [Shopify GraphQL pagination](https://shopify.dev/docs/api/usage/pagination-graphql) |
+| shopify-webhook-retries | [Shopify Troubleshoot webhooks](https://shopify.dev/docs/apps/build/webhooks/troubleshoot) |
+| azure-load-leveling | [Microsoft Queue-Based Load Leveling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling) |
+| azure-throttling | [Microsoft Throttling Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling) |
+| azure-circuit-breaker | [Microsoft Circuit Breaker Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) |
+| azure-cache-aside | [Microsoft Cache-Aside Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) |
+| azure-dead-letter | [Microsoft Service Bus Dead-Letter Queues](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues) |
+| ms-grpc-http | [Microsoft gRPC and HTTP API comparison](https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison?view=aspnetcore-11.0) |
+| fowler-parallel-change | [Martin Fowler, Parallel Change（2014-05-13）](https://martinfowler.com/bliki/ParallelChange.html) |
 
 追加の実装時参照: [PostgreSQL RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)、[NATS JetStream consumers](https://docs.nats.io/nats-concepts/jetstream/consumers)、[Lambda Runtime Interface Emulator](https://github.com/aws/aws-lambda-runtime-interface-emulator)。これらは実装開始時に採用versionに合わせて再確認する。
+
+今回の追加調査では、Stripeのidempotency key保持・再利用規則、ShopifyのWebhook retry回数・pagination測定値を教材の普遍的な設定値として転記しない。Stripe API v1/v2や各サービスのversionで動作が異なり、Shopifyのcursor記事は2019年の特定shopの測定だからである。採るのは「同じ操作の再送を識別する」「cursorには安定順序と走査中変更の限界がある」「失敗は上限付きで可視化する」という一般化可能な学習目的だけとする。Microsoft/AWSの資料もサービス機能の採用指示とはせず、パターンの課題と考慮点に限って利用する。確認日: 2026-12-14。
 
 ## 調査の限界
 
@@ -95,4 +109,6 @@
 
 追加調査: [Zalandoのmicro frontends](https://engineering.zalando.com/posts/2021/03/micro-frontends-part1.html)の本文で、本番サイトの複数チームによる独立した画面提供と統合方式の変更を確認した。
 
-Mermaidはテキストの静的確認までで、実レンダラーでの表示検証は今回未実施。参照先ページの全件HTTP健全性検査も行っていない。料金は料金ページだけでなく東京リージョンPrice Listを取得し、[AWS.md](AWS.md)にSKU・publicationDate・算術を記録した。
+検索結果に含まれたNetflixの優先度付きload shedding記事は取得先が404となったため、今回の根拠には採用しない。load sheddingはMicrosoftのthrottling/load-leveling指針と限定的なローカル演習に基づく。
+
+Mermaidはテキストの静的確認までで、実レンダラーでの表示検証は今回未実施。新規参照先の全件HTTP健全性検査も行っていない。料金は料金ページだけでなく東京リージョンPrice Listを取得し、[AWS.md](AWS.md)にSKU・publicationDate・算術を記録した。

@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+show/seat/bookingのCRUD相当とsection/row/status/show検索・seat key順pageを定義する。partition keyはtenant/show/seatを含み、reserve/cancelを同一entryのatomic operationで行う。負荷配分とload balancingを混同せず、node failure時の限定範囲を示す。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面2枚: 座席一覧、予約結果。合成100席、1席の確保と取消。1席の有効確保は最大1件。課金・予約期限・大量ユーザーは省く。全node消失では再seedとし永続性の限界を明記。
 
 ## 5. 技術・データ・実行環境
@@ -83,6 +85,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. 2node起動でpartition配置とbackupを表示し、同じ席へ10並行要求を送って1件だけ成功させる。
 2. owner nodeを1台停止し、復旧または安全な拒否と再配置を観察。全nodeを停止してメモリ正本消失を確認する。2nodeのネットワーク分断で両系書込を許す試験はせず、安全設定を確認する。

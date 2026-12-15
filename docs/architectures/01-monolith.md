@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+主資源のcreate/read/update/delete相当、search/filter/sort/page、validation・error・persistenceは[共通契約](../COMMON.md)に従い、蔵書・貸出の項目とdomain operationは[対応表](../CAPABILITIES.md)に記す。テナント対応は今回の計画追加であり、現行01にはない。将来は合成session→membershipからtenant contextを作り、蔵書・貸出の全queryと変更へ適用する。
+
 画面3枚: 蔵書一覧（登録フォーム含む）、蔵書詳細・編集・削除確認、貸出詳細。蔵書CRUDと貸出・返却。1冊の有効貸出は最大1件、返却済みの再返却は状態を変えない。貸出履歴のある蔵書は削除不可。共有蔵書の更新は合成利用者A/Bのみ、貸出の参照・返却は所有者のみ。利用者管理・予約・延滞料金は作らない。
 
 ## 5. 技術・データ・実行環境
@@ -73,6 +75,8 @@ sequenceDiagram
 ```
 
 ## 8. 体験手順
+
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
 
 1. seedの1冊を借りて返す。SQLで貸出行と返却日時を照合する。
 2. 同じ本を2要求で同時に借り、1件だけ成功することを確認。app停止で全画面が止まる。

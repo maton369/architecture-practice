@@ -24,6 +24,8 @@ CSV加工。読込→検証→正規化→集計→出力のデータ変化を�
 
 ## 4. 最小画面・機能・業務ルール
 
+dataset/import run/resultの作成・参照・取消・retry・archiveを定義し、source/status/date検索、created/job ID順pageを加える。tenant-scoped manifest・input/output fileとrun recordを`.data/`へ永続化し、同じrun keyの再処理を冪等にする。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
+
 画面1枚＋CLI: fixture選択・結果/不正行。架空の商品売上CSV最大1MB。必須列・整数数量・整数単価を検証し日別集計。入力fileを上書きしない。不正行は別出力し理由を残す。
 
 ## 5. 技術・データ・実行環境
@@ -76,6 +78,8 @@ sequenceDiagram
 
 ## 8. 体験手順
 
+全25教材共通のtenant境界演習G01〜G06を[TENANCY.md](../TENANCY.md)に従って実施し、適用外の経路は理由を記録する。ここに記すarchitecture固有の正常系・失敗系も行い、利点と代償を説明する。
+
 1. 正常・不正の混在CSVを処理し各段のrecord例と出力を照合する。
 2. 書込先を読取専用にして取消が全段に伝わることを確認。writerを遅延させchannelが上限を超えないことを観察する。
 3. 通貨列の固定値検証の段を追加し、既存段を変えず合成できることを確認する。
@@ -90,7 +94,7 @@ sequenceDiagram
 
 将来 `apps/20-pipeline/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
 
-固有の対象: app/CLI停止。destroyで生成結果と不正行fileだけ削除。入力fixtureは保持。
+固有の対象: app/CLI停止。destroyで`.data/`内の生成結果・不正行file・run recordを削除。入力fixtureは保持。
 
 ## 11. 再現限界とAWS利用判断
 
