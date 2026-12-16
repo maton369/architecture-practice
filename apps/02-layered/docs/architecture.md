@@ -27,7 +27,7 @@ flowchart LR
     D[一時dev container 型 lint test ER secret scan] --> T[(試験ごとの一時SQLite)]
 ```
 
-app networkはinternal。devは通常networkなしで検査する。依存の取得は固定digestのimage buildで行い、`.env`/鍵/cache/実DBはcontextに含めない。devに渡すGit metadataはread-onlyで、home・Docker socket・認証情報は渡さない。ブラウザー用の隔離VMとは別物であり、このcontainerでホストのbrowser自動操作を許可しない。
+appは02専用の通常bridgeを使い、hostへの公開先は127.0.0.1だけに固定する。internal-onlyではこのPCのDocker Engine 29.9.2で公開portが生成されないため採用しない。外向き通信の強制遮断は保証しない。devは通常networkなしで検査する。依存の取得は固定digestのimage buildで行い、`.env`/鍵/cache/実DBはcontextに含めない。devに渡すGit metadataはread-onlyで、home・Docker socket・認証情報は渡さない。ブラウザー用の隔離VMとは別物であり、このcontainerでホストのbrowser自動操作を許可しない。
 
 ## 更新シーケンス
 
@@ -89,3 +89,5 @@ flowchart LR
 ```
 
 既存の[02 Terraform root](../../../infra/terraform/labs/02-layered/main.tf)にapp host/data diskを対応させる参照図。GoからNodeへの変更でEC2/EBSの個数は変えない。AMI準備・image配備・EBSのmount・SSMでの実操作は未実施。RDS/Lambdaへ自動置換せず、AWS資源も作成しない。費用/削除/移植の共通条件は[AWS](../../../docs/AWS.md)・[PORTABILITY](../../../docs/PORTABILITY.md)。
+
+networkの根拠: [Docker Compose networking](https://docs.docker.com/compose/how-tos/networking)、[Desktopのport公開](https://docs.docker.com/desktop/features/networking/)。host疎通はcontainer内healthとは別にmake smokeで検査する。

@@ -5,8 +5,9 @@ import unittest
 from contextlib import nullcontext
 from pathlib import Path
 from subprocess import CalledProcessError, CompletedProcess
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import labctl
 from labctl import (
     ensure_single_product,
     exclusive_lock,
@@ -32,6 +33,55 @@ def checkpoint_results():
 
 class LaunchControlTests(unittest.TestCase):
     """lifecycle controllerの単一product・lock・削除安全性を検証する."""
+
+    def test_smoke_probes_host_before_container_business_checks(self):
+        """container内だけ正常でもhostから到達しなければ成功にしない."""
+        with (
+            patch("labctl.active_projects", return_value=["arch-02-layered"]),
+            patch("labctl.exclusive_lock", return_value=nullcontext()),
+            patch("labctl.check_host_health", create=True) as health,
+            patch("labctl.subprocess.run") as run,
+        ):
+            execute("smoke", "02-layered")
+        health.assert_called_once_with()
+        self.assertIn("smoke", run.call_args.args[0])
+
+    def test_host_failure_prevents_mutating_container_smoke(self):
+        """公開portが到達不能ならCRUD用fixtureを追加する前に失敗する."""
+        with (
+            patch("labctl.active_projects", return_value=["arch-02-layered"]),
+            patch("labctl.exclusive_lock", return_value=nullcontext()),
+            patch("labctl.check_host_health", create=True, side_effect=RuntimeError),
+            patch("labctl.subprocess.run") as run,
+            self.assertRaises(RuntimeError),
+        ):
+            execute("smoke", "02-layered")
+        run.assert_not_called()
+
+    def test_host_health_requires_small_valid_success_and_closes_connection(self):
+        """固定localhostだけを接続先にし、不正応答・巨大応答・接続失敗を拒否する."""
+        for status, body, failure in [
+            (200, b'{"status":"ok"}', None),
+            (503, b'{"status":"ok"}', None),
+            (200, b"not-json", None),
+            (200, b"x" * 1025, None),
+            (200, b'{"status":"ok"}', OSError),
+        ]:
+            with self.subTest(status=status, size=len(body), failure=failure):
+                connection = Mock()
+                connection.getresponse.return_value.status = status
+                connection.getresponse.return_value.read.return_value = body
+                connection.request.side_effect = failure
+                with patch(
+                    "labctl.HTTPConnection", create=True, return_value=connection
+                ) as factory:
+                    if status == 200 and body == b'{"status":"ok"}' and failure is None:
+                        labctl.check_host_health()
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            labctl.check_host_health()
+                factory.assert_called_once_with("127.0.0.1", 18002, timeout=5)
+                connection.close.assert_called_once_with()
 
     def test_other_product_blocks_start(self):
         """別productが稼働中なら起動を拒否する."""

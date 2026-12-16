@@ -12,14 +12,14 @@
 
 ## 起動と検査
 
-ホストにはDocker・Make・起動制御用の既存Python 3だけが必要。Node/npm/Python packageの導入、build、型/lint/testはDocker内で行う。依存の初回取得にはregistryへの接続が必要だが、実行時に外部API・CDN・認証基盤は使わない。appは外向き経路を持たない専用network上で動く。
+ホストにはDocker・Make・起動制御用の既存Python 3だけが必要。Node/npm/Python packageの導入、build、型/lint/testはDocker内で行う。依存の初回取得にはregistryへの接続が必要だが、実行時に外部API・CDN・認証基盤は使わない。appは専用bridge上で動き、公開portは127.0.0.1だけへbindする。外向き通信のnetwork強制遮断は保証しない。
 
 ```sh
 cd apps/02-layered
 make setup
 make check
 make up
-make smoke
+make smoke       # PC側の公開health → container内の主要操作を確認
 ```
 
 接続先は **http://127.0.0.1:18002**。最初は401と「合成利用者」を表示する。会社A・更新担当と会社Aを選んで「切り替える」。会社Bの利用者を使う場合は会社もBへ変更する。所属しない組合せは403になる。実認証ではなく、このPCだけの合成fixtureである。

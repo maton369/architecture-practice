@@ -16,3 +16,6 @@
   - _Requirements: 7.2, 7.4, 9.3, 9.4_
 - [x] 7. 復旧imageの識別と停止前の検査を修正し、最新ソースをPR・CIへ記録する
   - _Requirements: 8.3, 9.2, 9.4_
+
+- [x] 8. localhost公開の不具合を修正し、host疎通をsmokeの前提にする
+  - _Requirements: 8.1, 9.1, 9.2_

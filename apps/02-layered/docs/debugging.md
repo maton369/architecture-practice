@@ -23,3 +23,7 @@ checkpointは稼働containerの実image IDを保存する。buildだけでlatest
 rollbackは正常imageの再指定でありDBの巻戻しではない。データの復旧は`make down`→`make restore`→`make up`。snapshotが壊れている/別schema/symlinkなら元DBを保持して拒否する。起動中のDBファイルを単純copyしたり、稼働中にrestoreを強行したりしない。
 
 build/型/lintのエラーはDocker内の`make check`で再現する。ルールや型を弱めず該当する層を直す。source mapとNode debuggerを人が使う場合もポートをlocalhostに限定する。エージェントによるホストbrowser/CDPの自動操作は行わない。
+
+## container内は正常なのに画面が開かない
+
+`docker compose ps`のPORTSと`curl --fail --max-time 5 http://127.0.0.1:18002/health`を確認する。Engine 29.9.2ではinternal-onlyの接続でPortBindingsの要求が残っても実公開portが空になった。02は専用の通常bridgeと127.0.0.1への公開を使う。`make down`→`make up`でnetworkを作り直し、DBは保持する。`make smoke`はhost側のこの疎通に成功してからcontainer内のCRUDへ進む。外向きnetwork遮断の保証は行わない。

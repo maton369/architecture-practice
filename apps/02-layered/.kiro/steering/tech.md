@@ -19,7 +19,7 @@ Docker内でtsc、ESLint recommendedTypeChecked、独自ASTのコメント/依�
 
 ## 技術的な制約
 
-M4/16GB・arm64、同時稼働1教材。appは512MiB/1CPU、開発検査は一時的1GiB/1CPUが上限。実測と予算を区別する。ホストへnpm依存を入れず、依存取得はDocker buildのみ。実行時の通信はlocalhost/02専用network内に限る。hostのbrowser自動操作とAWS配備は禁止。
+M4/16GB・arm64、同時稼働1教材。appは512MiB/1CPU、開発検査は一時的1GiB/1CPUが上限。実測と予算を区別する。ホストへnpm依存を入れず、依存取得はDocker buildのみ。実行時の業務通信はlocalhost/02専用bridge内で完結する。公開先は127.0.0.1。外向き通信の強制遮断は保証しない。hostのbrowser自動操作とAWS配備は禁止。
 
 ## 費用の上限
 

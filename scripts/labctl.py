@@ -10,11 +10,13 @@ DBのsnapshot操作はapp停止後に限定する。checkpointは稼働container
 
 import argparse
 import fcntl
+import json
 import re
 import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +82,32 @@ def runtime_command(slug):
     if slug not in commands:
         raise RuntimeError("No runtime command for this product")
     return commands[slug]
+
+
+def check_host_health():
+    """02の公開localhostをhostから確認し、container内だけの成功を除外する.
+
+    smokeがDBへ試験用社員を追加する前に呼ぶ。固定URLだけへ接続し、redirectや
+    proxyを経由せず、5秒・1024byte以内の正常healthだけを受け付ける。
+    応答本文や認証情報は例外へ含めない。
+    """
+    connection = HTTPConnection("127.0.0.1", 18002, timeout=5)
+    try:
+        connection.request("GET", "/health")
+        response = connection.getresponse()
+        body = response.read(1025)
+        if (
+            response.status != 200
+            or len(body) > 1024
+            or json.loads(body) != {"status": "ok"}
+        ):
+            raise RuntimeError("02 localhost health failed; check published port 18002")
+    except (OSError, HTTPException, ValueError) as exc:
+        raise RuntimeError(
+            "02 localhost health failed; check published port 18002"
+        ) from exc
+    finally:
+        connection.close()
 
 
 def save_checkpoint(compose, app, slug, baseline):
@@ -228,6 +256,7 @@ def execute(action, slug):
                 )
             if f"arch-{slug}" not in active:
                 raise RuntimeError("Start the product before running its HTTP smoke")
+            check_host_health()
             command = [
                 *compose,
                 "exec",

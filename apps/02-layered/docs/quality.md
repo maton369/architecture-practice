@@ -10,7 +10,7 @@
 | Q04 秘密/再現性 | package-lock、固定runtime/scanner、開発Pythonの固定版、ignore-scripts、env除外、gitleaks。npm auditの本番依存は2026-12-16検出0 | ソース/lockは[実装commit cb9b2ff](https://github.com/maton369/architecture-practice/commit/cb9b2ff0dec4f51753c777e9d07f0fb47d1faf3d)と[PR #10](https://github.com/maton369/architecture-practice/pull/10)に記録済み。Gitの記録とscan結果を区別する。auditは将来の安全やOS全体の不存在証明ではない |
 | Q05 型/lint/境界 | Docker内make check。tsc、recommendedTypeChecked、TSDoc構文・独自コメント/層、Prettier、違反fixture、実ESLint設定の回帰試験 | 設定存在だけで合格にしない。全体結果は下の記録 |
 | Q06 Web防御/上限 | Origin/CSRF、escape、CSP/nosniff/no-store、timeout、120要求/分、128session/30分、512MiB、ログ保存量上限 | 公開TLS・本番認証なし。ASVS適用範囲は下表 |
-| Q07 故障検知/復旧 | 実HTTP smoke、read-only volumeの503、同一containerのhealthと実image IDによるcheckpoint、停止前にimageを準備するrollback、safe error/request_idログ | image rollbackはDBを戻さない |
+| Q07 故障検知/復旧 | host公開health＋container内CRUD smoke、read-only volumeの503、同一containerのhealthと実image IDによるcheckpoint、停止前にimageを準備するrollback、safe error/request_idログ | image rollbackはDBを戻さない |
 | Q08 合成データ再生成 | 冪等seed、停止付きSQLite snapshot、schema/digest・integrity/FK・fixture照合後の置換、破損/symlink拒否試験 | 全合成データは破棄可能。実データのbackup設計へ転用しない |
 | Q09 人の理解 | README、ADR、Code Tour8地点、依存/通信/sequence図、migration生成ER、debugging、変更演習 | 本人の説明・AIなし変更、実描画/VMでのUI自動操作は未確認 |
 | Q10 コメント | TSのnamed helper/class/method/type/interfaceの日本語TSDoc、moduleの概要block、mjsのJSDoc、匿名testの日本語シナリオ。欠落を実ESLintで拒否。外部ライブラリ/パターン/設定値の理由も使用箇所に補足 | 内容の正確さ/有用性と本人の理解はlintだけで証明しない |
@@ -59,3 +59,7 @@ serviceは単なる転送だけでなく退職/部署/versionを判断し、repo
 ## commit時の秘密検査
 
 git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、rootの`.gitallowed`で初期migrationと生成ERの5種類のDDL行だけを、pathと行末まで固定して許可する。別pathや同じ行に追記された値は許可しない。gitleaksとcommit hookは有効なまま維持する。変更対象92ファイルのgit-secrets検査、許可行のpath/行末境界、架空のAWS access key形式の拒否を確認した。既存01にも同様のprovider誤検知があり、全ファイルのgit-secrets検査は未通過。変更対象の検査と、全ソースに対するDocker内gitleaksは成功している。
+
+## host公開経路の追加検証
+
+container内smokeだけでは、Engine 29.9.2のinternal-only networkでhost公開portが生成されない問題を検出できなかった。専用の通常bridgeと127.0.0.1だけへの公開へ修正し、hostのhealth 200とCRUD smokeの成功を確認した。外向き通信のnetwork強制遮断は保証しない。launcherの追加3試験は修正前の2失敗/5 error（subtestを含む）から、既存を含む18試験の成功を確認した。CIにもruntimeの起動・host/CRUD smoke・常時停止を追加した。最終headの結果はPR #10を参照する。

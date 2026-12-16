@@ -72,6 +72,12 @@ CIのchecks02は同じ`make check`を呼ぶ。GitHub上の実行は未実施。S
 
 公開commitでもローカルのDocker内make checkを再実行し、アプリ/検査50件、共通Python43件、型/ESLint/TSDoc/整形/build/ER同期/secret scan/計画検査が成功した。commit hookのgit-secretsとDocker pre-commitも有効なまま通過した。初期DDLと生成ERの誤検知だけをpath・完全行で許可し、10行すべての境界と架空access-key形式の拒否を確認した。実描画と本人の理解確認は未確認のまま維持する。
 
+## 2026-12-16: PCからのHTTP到達を修正
+
+container内の実TCP試験が成功しても、PCからの18002接続は失敗していた。Engine 29.9.2ではinternal-only接続のPortBindings要求が保存されても実公開portは空だった。専用bridgeへ変更し、127.0.0.1:18002→8080の公開、hostからのhealth 200、host確認後のCRUD smoke成功を確認した。通常の停止/起動で既存volumeは保持した。他のMySQL containerは変更していない。上記の外向き通信なしという記録は修正前の構成に限り、現在はnetwork強制遮断を保証しない。
+
+host healthのtimeout・最大本文長・状態/JSON検証・接続解放と、到達失敗時にCRUDへ進まないことを追加試験で確認した。launcher18試験が成功。GitHub CIへも起動→host/CRUD smoke→常時停止を追加した。最終headの結果はPR #10を参照する。
+
 ## 本人の操作・理解
 
 - 手動の起動/停止/削除: 未確認。

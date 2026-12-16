@@ -72,6 +72,13 @@ jobs:
       # Node/Python packageはrunnerへ入れず、開発imageと同じmake checkを使う。
       - name: Check 02 inside Docker
         run: make -C apps/02-layered check
+      - name: Verify 02 published HTTP and business operations
+        run: |
+          make -C apps/02-layered up
+          make -C apps/02-layered smoke
+      - name: Stop 02 runtime
+        if: always()
+        run: make -C apps/02-layered down
 
   no-deployment:
     name: No deployment configured

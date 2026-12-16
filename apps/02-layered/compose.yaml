@@ -43,4 +43,6 @@ volumes:
   directory-data:
 networks:
   default:
-    internal: true
+    # internalだけの接続ではDocker Engine 29.9.2で公開portが生成されなかった。
+    # 専用bridgeと127.0.0.1へのpublishを使う。egressの強制遮断は保証しない。
+    driver: bridge

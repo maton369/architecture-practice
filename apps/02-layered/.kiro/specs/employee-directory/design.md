@@ -70,3 +70,11 @@ TDDの順序は、1)契約とSQLiteのtenant/一意/Tx試験、2)業務状態/ve
 型検査、ESLint Flat Configの3層（組込み・recommendedTypeChecked・独自AST規約）、Prettier、全named宣言の日本語TSDocとモジュール概要block comment、依存方向、migration由来のER図同期、gitleaksをDocker内のmake checkで実行する。匿名のテストcallbackは日本語のシナリオ名を必須とし、named helperにはTSDocを要求する。Reactを使わないためhooksルールは対象外。
 
 ホストブラウザー自動操作は禁止。HTTP/HTMLの自動検査と実描画を区別し、VM未用意の画面操作・画像、本人の理解/変更演習は未確認のまま報告する。
+
+### localhost公開の不具合修正（2026-12-16）
+
+Docker Engine 29.9.2でinternal networkだけに接続したappは、PortBindingsの指定があっても実際の公開portが空になり、hostから18002へ到達できなかった。ユーザー承認済みのlocalhost操作を満たすため、appは02専用の通常bridgeへ変更し、公開先は127.0.0.1だけに固定する。外部APIへの依存は追加しない。外向き通信のnetwork強制遮断は保証しない。proxyやprivileged firewallは教材のために増設しない。
+
+smokeはhost側の固定localhost healthを上限付き・timeout付きで確認した後、container内のCRUD確認へ進む。host疎通失敗をhealth成功や学習完了として扱わない。業務schema・認可・既存DB・browser containmentは変更しない。
+
+CIのchecks02にも起動→host疎通/CRUD smoke→常時停止を追加し、compiler/testだけでは発見できない公開経路を検査する。
