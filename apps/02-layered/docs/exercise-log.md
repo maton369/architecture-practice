@@ -66,6 +66,12 @@ CIのchecks02は同じ`make check`を呼ぶ。GitHub上の実行は未実施。S
 
 最新runtimeで実TCPの正常CRUD・状態/version・越境/role拒否を確認し、readonly volumeではread成功/write503を検出した。修正したrollbackでhealthyへ復旧した。既存DBを保持して再起動し、01と無関係なMySQL containerは操作していない。2026-12-16の本番依存npm auditは検出0。実装Issueは[#9](https://github.com/maton369/architecture-practice/issues/9)で管理し、ソース・lockとHosted CIの証拠を実装PRへ残す。
 
+## 2026-12-16: Gitへの記録とGitHub CI
+
+[実装commit cb9b2ff](https://github.com/maton369/architecture-practice/commit/cb9b2ff0dec4f51753c777e9d07f0fb47d1faf3d)に02の実装・lock・教材と復旧修正を記録し、[PR #10](https://github.com/maton369/architecture-practice/pull/10)へpushした。[CI #49704421031](https://github.com/maton369/architecture-practice/actions/runs/49704421031)は同じheadで02 Docker検査、共通/01検査、配備なし確認の全3 jobが成功した。記録追記後の最新headの結果はPRを参照する。上記の「未コミット」「GitHub CI未実施」はそれぞれの作業時点の記録である。
+
+公開commitでもローカルのDocker内make checkを再実行し、アプリ/検査50件、共通Python43件、型/ESLint/TSDoc/整形/build/ER同期/secret scan/計画検査が成功した。commit hookのgit-secretsとDocker pre-commitも有効なまま通過した。初期DDLと生成ERの誤検知だけをpath・完全行で許可し、10行すべての境界と架空access-key形式の拒否を確認した。実描画と本人の理解確認は未確認のまま維持する。
+
 ## 本人の操作・理解
 
 - 手動の起動/停止/削除: 未確認。

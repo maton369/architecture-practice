@@ -7,7 +7,7 @@
 | Q01 起動/停止/削除 | Docker dev/runtime、固定digest、排他launcher、専用volume、health、smoke。lifecycleの結果はexercise-log | 本人の手動起動/再起動/削除は未確認 |
 | Q02 主要整合性 | repository/service/HTTPの実SQLite試験。番号重複、状態遷移、古いversion、独立2接続、書込失敗と回復 | 網羅的な実業務の検証ではない |
 | Q03 認可 | DB membership、全業務SQLのtenant、最大50件/page1000、8KiB、最小DTO。G01〜G06は下表 | 合成利用者切替は実認証ではない |
-| Q04 秘密/再現性 | package-lock、固定runtime/scanner、開発Pythonの固定版、ignore-scripts、env除外、gitleaks。npm auditの本番依存は2026-12-16検出0 | ソース/lockは実装PRへ記録し、Gitの記録とscan結果を区別する。auditは将来の安全やOS全体の不存在証明ではない |
+| Q04 秘密/再現性 | package-lock、固定runtime/scanner、開発Pythonの固定版、ignore-scripts、env除外、gitleaks。npm auditの本番依存は2026-12-16検出0 | ソース/lockは[実装commit cb9b2ff](https://github.com/maton369/architecture-practice/commit/cb9b2ff0dec4f51753c777e9d07f0fb47d1faf3d)と[PR #10](https://github.com/maton369/architecture-practice/pull/10)に記録済み。Gitの記録とscan結果を区別する。auditは将来の安全やOS全体の不存在証明ではない |
 | Q05 型/lint/境界 | Docker内make check。tsc、recommendedTypeChecked、TSDoc構文・独自コメント/層、Prettier、違反fixture、実ESLint設定の回帰試験 | 設定存在だけで合格にしない。全体結果は下の記録 |
 | Q06 Web防御/上限 | Origin/CSRF、escape、CSP/nosniff/no-store、timeout、120要求/分、128session/30分、512MiB、ログ保存量上限 | 公開TLS・本番認証なし。ASVS適用範囲は下表 |
 | Q07 故障検知/復旧 | 実HTTP smoke、read-only volumeの503、同一containerのhealthと実image IDによるcheckpoint、停止前にimageを準備するrollback、safe error/request_idログ | image rollbackはDBを戻さない |
@@ -48,14 +48,14 @@ Skills同梱のASVS 5.0.0を照合した選別記録。一般公開/実認証の
 | V13/V14/V15 | 非root/専用volume/環境分離、最小DTO、秘密非出力、版とlock、依存更新時の再検査。OS・依存全体の外部監査は未実施 |
 | V16/V17 | L1の範囲に加えて共通条件でgeneric errorと安全なログ。WebRTCなし |
 
-再開時に採用版と既知脆弱性を確認し、影響する修正版が出たら更新・全検証する。auditだけで不存在保証をしない。UIの実描画/操作と本人の理解は別途確認するため、総合Tier 1完了は宣言しない。Git/CIの確定結果は実装PRと演習記録へ追記する。
+再開時に採用版と既知脆弱性を確認し、影響する修正版が出たら更新・全検証する。auditだけで不存在保証をしない。UIの実描画/操作と本人の理解は別途確認するため、総合Tier 1完了は宣言しない。Git/CIの確定結果は[PR #10](https://github.com/maton369/architecture-practice/pull/10)と演習記録を参照する。
 
 ## 自己レビューと過剰設計
 
-2026-12-16にTSDoc構文検査と型検査の拒否試験を追加し、Docker内の50件と共通37件が成功した。設定があるだけで型安全と扱わず、実compiler/実lintの診断を確認する。共通quality-tierのTier 1補助スクリプト7/7と、これらの実検査は別の証拠。技術別dev-tipsのNode Tier 1要件に従い、CIのchecks02でも同じ経路を実行する。GitHub CI自体は未実行。
+2026-12-16にTSDoc構文検査と型検査の拒否試験を追加し、Docker内の50件と共通37件が成功した。設定があるだけで型安全と扱わず、実compiler/実lintの診断を確認する。共通quality-tierのTier 1補助スクリプト7/7と、これらの実検査は別の証拠。技術別dev-tipsのNode Tier 1要件に従い、CIのchecks02でも同じ経路を実行する。その後、[実装commit cb9b2ff](https://github.com/maton369/architecture-practice/commit/cb9b2ff0dec4f51753c777e9d07f0fb47d1faf3d)の[CI #49704421031](https://github.com/maton369/architecture-practice/actions/runs/49704421031)で02 Docker・共通/01・配備なし確認の全3 jobが成功した。追記後の最終headの結果は[PR #10](https://github.com/maton369/architecture-practice/pull/10)で確認する。
 
 serviceは単なる転送だけでなく退職/部署/versionを判断し、repositoryはtenantと原子性を担当する。3層を3台に分けず、キュー/ORM/DI/SPAを増やさない。01にも層に似た分割があること、別stackが性能比較の条件を変えることを教材へ明記した。DB snapshotをユーザー向けexportと混同せず、特権CLIの境界を分けた。テスト成功と人の理解を同じチェックにしない。
 
 ## commit時の秘密検査
 
-git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、rootの`.gitallowed`で初期migrationと生成ERの5種類のDDL行だけを、pathと行末まで固定して許可する。別pathや同じ行に追記された値は許可しない。gitleaksとcommit hookは有効なまま維持する。変更対象92ファイルのgit-secrets検査、許可行のpath/行末境界、架空のAWS access key形式の拒否を確認した。既存01を含む全履歴のprovider由来の誤検知解消は今回の対象外。
+git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、rootの`.gitallowed`で初期migrationと生成ERの5種類のDDL行だけを、pathと行末まで固定して許可する。別pathや同じ行に追記された値は許可しない。gitleaksとcommit hookは有効なまま維持する。変更対象92ファイルのgit-secrets検査、許可行のpath/行末境界、架空のAWS access key形式の拒否を確認した。既存01にも同様のprovider誤検知があり、全ファイルのgit-secrets検査は未通過。変更対象の検査と、全ソースに対するDocker内gitleaksは成功している。
