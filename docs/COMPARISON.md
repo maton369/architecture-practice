@@ -2,14 +2,14 @@
 
 25候補は異なる分類軸を持つ。[PLAN.md](PLAN.md)の順で実装し、各方式は別の小ドメインとして作る。以下のメモリは未実測のアプリ＋依存serviceの予算で、Docker VM/OSの余裕は別に必要。原則1教材だけ起動する。AWSは実行せず、定義と図を読む。
 
-全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01は実装・技術検証済みで本人の確認待ち。02〜25は未実装・未達。
+全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01と02は実装し、本人の確認と技術検証の範囲を各品質記録へ分けて残す。03〜25は未実装・未達。
 
 ## 全候補の比較
 
 | 教材 | 優先度 | ドメイン | コード上の差 | ローカル実行単位と保存 | メモリ予算 | 守る整合性 | AWS対応host数 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [01-monolith](architectures/01-monolith.md) | S | 図書館 | 一括配置・単一Tx | app 1 / SQLite | 0.5GB | 単一Tx | 1 |
-| [02-layered](architectures/02-layered.md) | A前提 | 社員名簿 | 水平3層、下向き依存 | app 1 / SQLite | 0.5GB | 単一Tx | 1 |
+| [02-layered](architectures/02-layered.md) | A前提 | 社員名簿 | 水平3層、下向き依存、TypeScriptの境界schema | Node/Hono app 1 / SQLite | 0.5GB | 単一Tx | 1 |
 | [03-modular-monolith](architectures/03-modular-monolith.md) | S | EC | 公開module API、内部SQLの隠蔽 | app 1 / SQLite | 0.75GB | 跨る単一Tx | 1 |
 | [04-service-based](architectures/04-service-based.md) | S | 人事勤怠 | 粗粒度processと共有schema | edge+HR+勤怠 / PG | 1.5GB | 共有DB行lock | 4 |
 | [05-tenant-pool](architectures/05-tenant-pool.md) | S必須 | プロジェクト | tenant context＋行/RLS | app / PG | 1.5GB | 複合FK・RLS | 2 |
@@ -116,3 +116,5 @@ rootごとにprovider入力とstateを分ける。共有moduleの変更は全roo
 Terraformは追加依頼に基づく独立成果物であり、全アプリの実装前にAWS環境を作る工程へ変えない。shared moduleはnetwork/host/diskが24回現れるための小さい共通化。アプリのservice所有DB・tenant専用disk・セル内認可という不変条件を崩さない。
 
 本人の理解、全アプリのM4上の実測、Mermaidの描画、Terraform fmt/validate/test/tflint、アプリの起動・性能は未確認。文書・構造チェックとこれらを分けて[検証記録](VALIDATION.md)へ残す。
+
+02の開発環境はDockerで統一し、runtime 512MiBとは別に検査用一時containerへ1GiBを割り当てる。01も内部に責務分割があり、monolithとlayeredは排他的ではない。異なるstackを使うため速度/メモリをarchitectureだけの差として比較しない。実測と本人の確認は[02品質記録](../apps/02-layered/docs/quality.md)を参照。

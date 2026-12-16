@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "evidence": [
+    {
+      "id": "E01",
+      "kind": "project-plan",
+      "reference": "evidence.md",
+      "summary": "02の計画・設計と後続の実装記録。商業性の証拠ではない。"
+    },
+    {
+      "id": "E02",
+      "kind": "public",
+      "reference": "https://www.microsoft.com/ja-jp/office-pipc-template/result.aspx?id=13291",
+      "summary": "従業員名簿用途のテンプレートの存在。"
+    },
+    {
+      "id": "E03",
+      "kind": "public",
+      "reference": "https://kintone-sol.cybozu.co.jp/apps/022-shain-meibo.html",
+      "summary": "社員名簿用途の公式紹介。"
+    },
+    {
+      "id": "E04",
+      "kind": "assumption",
+      "reference": "evidence.md",
+      "summary": "架空の対象・市場数値・価格・費用・感情であり顧客実績は0。"
+    },
+    {
+      "id": "E05",
+      "kind": "public",
+      "reference": "https://support.google.com/google-ads/answer/6396841?hl=en",
+      "summary": "CPAの定義。"
+    },
+    {
+      "id": "E06",
+      "kind": "public",
+      "reference": "https://stripe.com/resources/more/cac-in-saas",
+      "summary": "CACと一般的な3:1の目安。"
+    },
+    {
+      "id": "E07",
+      "kind": "public",
+      "reference": "https://www.forentrepreneurs.com/saas-metrics-2-definitions-2/",
+      "summary": "LTV式と粗利補正などの前提。"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "F01",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "セグメント分解を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F02",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "バリューチェーンと関係者を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F03",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "GTM比較を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F04",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "TAM/SAM/SOM算定を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F05",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "既存代替比較を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E02",
+        "E03",
+        "E04"
+      ]
+    },
+    {
+      "id": "F06",
+      "path": "model.md",
+      "status": "hypothesis",
+      "summary": "リーンキャンバスを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E02",
+        "E03",
+        "E04"
+      ]
+    },
+    {
+      "id": "F07",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "ペルソナを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F08",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "エンパシーマップを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F09",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "As-Isジャーニーを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F10",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "モチベーショングラフを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F11",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "仮説検証ボードを学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F12",
+      "path": "solution.md",
+      "status": "hypothesis",
+      "summary": "To-Be体験と機能を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    },
+    {
+      "id": "F13",
+      "path": "solution.md",
+      "status": "hypothesis",
+      "summary": "ワイヤーフレームと遷移を学習用に簡略化した独自の図表。",
+      "uncertainties": "架空ケース。課題・需要・費用・支払い意思・継続は未検証。要件詳細の承認ではない。",
+      "evidence": [
+        "E01",
+        "E04"
+      ]
+    }
+  ]
+}

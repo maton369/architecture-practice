@@ -1,11 +1,73 @@
-# 02 レイヤード
+# 02 レイヤード：社員名簿
 
-ソフトウェアアーキテクチャを小規模なアプリで学ぶ教材です。現在は**計画段階・未実装**です。品質目標はTier 1で、達成済みという意味ではありません。
+状態: TypeScript版を実装。Dockerでの技術検証を[品質記録](docs/quality.md)へ記録する。本人の操作・理解確認とTier 1総合完了は別に判定する。
 
-- [この教材の個別計画・構成図・AWS図・シーケンス](https://github.com/maton369/architecture-practice/blob/main/docs/architectures/02-layered.md)
-- [学習順序と共通制約](https://github.com/maton369/architecture-practice/blob/main/docs/PLAN.md)
-- [Tier 1の完了条件](https://github.com/maton369/architecture-practice/blob/main/docs/QUALITY_TIER1.md)
-- [Terraform参照定義](https://github.com/maton369/architecture-practice/blob/main/infra/terraform/labs/02-layered/main.tf)
-- [リポジトリ管理・clone手順](https://github.com/maton369/architecture-practice/blob/main/docs/REPOSITORIES.md)
+既存の[個別計画](../../docs/architectures/02-layered.md)に従い、presentation → service → repositoryの責務と、1要求が保存先まで進む経路を学ぶ。物理的な3台構成やマイクロサービス化は行わない。
 
-実装開始の指示を受けてから、最小ユースケース・試験・起動手順・Code Tour・ADRをこのリポジトリへ追加します。現時点で起動できるアプリや検証済みの実行結果はありません。共通ツールは親リポジトリで管理し、実装後も同時稼働は1教材だけです。AWSの作成・配備は別途明示承認が必要です。
+読む順番は本書 → [構成図](docs/architecture.md) → [Code Tour](docs/code-tour.md) → [要件](.kiro/specs/employee-directory/requirements.md)・[設計](.kiro/specs/employee-directory/design.md) → [演習](docs/exercises.md) → [品質記録](docs/quality.md)。選定の経緯は[キックオフ](docs/kickoff.md)・[ADR](docs/adr/0001-typescript-hono.md)を参照。
+
+[事業検証の図表・市場/採算の簡易サンプル](docs/discovery/README.md)も用意した。架空値の計算演習であり、市場/採算の仮説は事実として扱わない。実装の要件・設計・順序はユーザー承認済み。
+
+コメントは[01のmain.goを見本にした形式](../../docs/COMMENT_STYLE.md)で、moduleの役割と経路、必要な契約・判断理由を説明する。TypeScript宣言はTSDocで検査する。
+
+## 起動と検査
+
+ホストにはDocker・Make・起動制御用の既存Python 3だけが必要。Node/npm/Python packageの導入、build、型/lint/testはDocker内で行う。依存の初回取得にはregistryへの接続が必要だが、実行時に外部API・CDN・認証基盤は使わない。appは外向き経路を持たない専用network上で動く。
+
+```sh
+cd apps/02-layered
+make setup
+make check
+make up
+make smoke
+```
+
+接続先は **http://127.0.0.1:18002**。最初は401と「合成利用者」を表示する。会社A・更新担当と会社Aを選んで「切り替える」。会社Bの利用者を使う場合は会社もBへ変更する。所属しない組合せは403になる。実認証ではなく、このPCだけの合成fixtureである。
+
+画面は一覧と登録・編集フォームの2種類。登録、氏名/部署変更、退職/復職、退職者の論理削除/取消しができる。削除取消しだけでは復職しない。社員番号は削除後も再利用しない。検索は氏名部分一致・部署完全一致、状態/削除filter、整列・offsetページ。退職者の部署変更は409、古い画面の再送も409になる。
+
+```sh
+make down       # app/networkを停止。DBとsnapshotは保持
+make up         # 冪等seed。既存の編集を上書きしない
+make inspect    # ローカル運用用の全合成tenantの件数・状態
+make down
+make backup     # 停止中だけ。一貫したdirectory.snapshot.sqliteを専用volumeへ保存
+make restore    # 停止中だけ。schema・整合性・fixtureを確認して置換
+make up
+make destroy    # 02のapp/network/専用volumeとhost生成data/buildだけを削除
+```
+
+別教材が動いていれば起動/検査を拒否し、自動停止・削除しない。関係のないDockerサービスを操作しない。開発検査の一時containerも同じ教材として排他管理する。destroyはDocker全体のpruneを行わず、build cache/imageも自動削除しない。完全撤去が必要なら停止・destroy後に、02のimage名を`docker image ls`で確認して個別に削除する。
+
+## 開発と故障復旧
+
+```sh
+make typecheck
+make lint
+make test
+make format      # コンテナ内のPrettierでソースを整形
+make erd         # migrationからER/DDLを再生成
+make build       # 固定runtimeのapp imageをbuild。変更後はmake upで作り直す
+make checkpoint  # 稼働container自身のhealth成功後、その実image IDをbaselineへ保存
+```
+
+検査の設定は[ESLint](eslint.config.mjs)、[独自ルールと回帰試験](scripts/rules.test.mjs)、[一括検査](scripts/check.sh)、[ER図](docs/schema/erd.md)。`make pre-commit`もDocker内でgitleaksを実行する。今回のPCのGit hookは既存git-secretsの後にDocker内pre-commitを呼び、元のhookはrepoのignore対象.runtimeへ保存した。setupは他PCのGit設定を自動変更しない。
+
+```sh
+DIRECTORY_READONLY=true make up
+make smoke       # 実read-only volumeへの書込が503になることを検知
+make rollback    # 復旧imageの準備→停止→再起動。DIRECTORY_READONLYをexportしていたら先にunset
+make smoke
+```
+
+readonly演習は正常稼働とcheckpointの後で行う。通常の`make up`またはrollbackでは環境変数をfalseへ戻し、故障を解除する。rollbackはDBを巻き戻さない。データの復旧には停止付きsnapshot restoreを使う。[debugging](docs/debugging.md)に障害の見分け方を記す。
+
+## 学習の範囲
+
+01はGo、02はTypeScript 6.0.3・Node 26.12.1・Hono 4.13.27・Node標準SQLite。双方とも単一配置のモノリスでもあり、02は内部の層と変更経路に焦点を当てる。別stackなので性能差をアーキテクチャだけの差としない。React/ORM/DI/キュー/DBサーバー/Kubernetesは導入しない。
+
+本番の認証・HA・分散処理は再現しない。sessionは再起動で失効し、rate limitもリセットされる。Nodeの同期SQLiteはevent loopを占有する。app上限512MiB、開発検査上限1GiBで、実測は品質記録を参照。UIの実描画、隔離VMでのブラウザー自動操作、本人の理解確認は未実施。UI画像を作り物で代用しない。
+
+目標は[共通Tier 1基準Q01〜Q10](../../docs/QUALITY_TIER1.md)と02固有の完了条件。テスト成功と本人の理解確認は分けて記録する。
+
+[全体計画](../../docs/PLAN.md)・[Terraform参照定義](../../infra/terraform/labs/02-layered/main.tf)・[リポジトリ管理](../../docs/REPOSITORIES.md)。Terraformの存在はAWS作成・配備の承認を意味しない。

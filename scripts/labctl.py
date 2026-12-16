@@ -1,4 +1,12 @@
-"""Compose lifecycle commandを直列化し、同時稼働する学習productを一つに制限する."""
+"""教材の起動・検査・復旧を直列化し、同時稼働するproductを一つに制限する.
+
+各appのMakefileから呼ばれ、slugに対応するCompose projectと専用資源だけを操作する。
+他教材が稼働中なら自動停止せず拒否し、同じ教材の一時tool containerは同じ範囲として扱う。
+
+DBのsnapshot操作はapp停止後に限定する。checkpointは稼働containerのhealthと実image IDを
+結び付け、rollbackは復旧imageの準備後に再起動する。DBの巻戻しはrestoreと分ける。
+通常の停止はデータを保持し、専用volumeと生成物の削除は明示的なdestroyだけで行う。
+"""
 
 import argparse
 import fcntl
@@ -14,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def ensure_single_product(slug, active):
     """指定product以外に起動中のCompose projectがないことを確認する."""
-    others = set(active) - {f"arch-{slug}"}
+    others = {project.removesuffix("-tools") for project in active} - {f"arch-{slug}"}
     if others:
         raise RuntimeError(
             f"Stop the current learning product first: {', '.join(sorted(others))}"
@@ -23,7 +31,7 @@ def ensure_single_product(slug, active):
 
 @contextmanager
 def exclusive_lock(path):
-    """Lock fileを排他的に取得し、処理終了時に必ず解放する."""
+    """flockのadvisory lockを非blockingで取得し、協調するlauncher間の同時変更を拒否する."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as lock:
         try:
@@ -63,6 +71,79 @@ def active_projects():
     )
 
 
+def runtime_command(slug):
+    """実装済み教材のhealth/運用入口を返し、異なるruntimeへGoを流用しない."""
+    commands = {
+        "01-monolith": ["/library"],
+        "02-layered": ["node", "/app/.build/cmd/directory.js"],
+    }
+    if slug not in commands:
+        raise RuntimeError("No runtime command for this product")
+    return commands[slug]
+
+
+def save_checkpoint(compose, app, slug, baseline):
+    """同一containerのhealth成功後に実image IDをbaselineへ保存する.
+
+    executeが単一教材のlock内から呼ぶ。latestはbuildだけでも別imageへ動くため、
+    稼働containerを1つに特定してから、そのcontainer自身を検査する。
+    識別・healthの失敗では既存baselineを上書きせず、DBやappの稼働も変更しない。
+    """
+    selected = subprocess.run(
+        [*compose, "ps", "-q", "app"],
+        check=True,
+        text=True,
+        capture_output=True,
+        cwd=app,
+    ).stdout.split()
+    if len(selected) != 1 or not re.fullmatch(r"[a-f0-9]{12,64}", selected[0]):
+        raise RuntimeError("Checkpoint requires exactly one running app container")
+    container_id = selected[0]
+    image_id = subprocess.run(
+        ["docker", "container", "inspect", "--format", "{{.Image}}", container_id],
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout.strip()
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
+        raise RuntimeError("Cannot identify the running app image")
+    subprocess.run(
+        ["docker", "exec", container_id, *runtime_command(slug), "-mode", "health"],
+        check=True,
+        cwd=app,
+    )
+    subprocess.run(["docker", "image", "tag", image_id, baseline], check=True)
+
+
+def run_tool(slug, command):
+    """開発検査も排他lock内のDockerで行い、hostへ依存を導入しない."""
+    if not re.fullmatch(r"[0-9]{2}-[a-z0-9-]+", slug) or not command:
+        raise RuntimeError("Invalid product or empty tool command")
+    app = ROOT / "apps" / slug
+    configuration = app / "compose.tools.yaml"
+    if not configuration.is_file():
+        raise RuntimeError("This product has no Docker development environment")
+    with exclusive_lock(ROOT / ".runtime" / "labs.lock"):
+        ensure_single_product(slug, active_projects())
+        # subprocessのargv配列でcommandを渡し、shellによる展開/再解釈を行わない。
+        subprocess.run(
+            [
+                "docker",
+                "compose",
+                "-p",
+                f"arch-{slug}-tools",
+                "-f",
+                str(configuration),
+                "run",
+                "--rm",
+                "dev",
+                *command,
+            ],
+            check=True,
+            cwd=app,
+        )
+
+
 def execute(action, slug):
     """承認済みlifecycle actionを単一product lock内で実行する."""
     if not re.fullmatch(r"[0-9]{2}-[a-z0-9-]+", slug):
@@ -80,36 +161,43 @@ def execute(action, slug):
     ]
     with exclusive_lock(ROOT / ".runtime" / "labs.lock"):
         active = active_projects()
-        if action in ["up", "inspect", "backup", "restore", "rollback"]:
+        if action in [
+            "up",
+            "inspect",
+            "backup",
+            "restore",
+            "rollback",
+            "checkpoint",
+            "guard",
+            "smoke",
+        ]:
             ensure_single_product(slug, active)
+        if action == "guard":
+            return
         if action in ["backup", "restore"] and f"arch-{slug}" in active:
             raise RuntimeError(
                 "Run make down before backup/restore; data is preserved."
             )
-        if action in ["checkpoint", "rollback"] and slug != "01-monolith":
+        if action in ["checkpoint", "rollback"] and slug not in {
+            "01-monolith",
+            "02-layered",
+        }:
             raise RuntimeError(
-                "Image checkpoints currently cover only the implemented single-app monolith"
+                "Image checkpoints cover only the implemented 01/02 single-app products"
             )
         image = f"arch-{slug}-app"
         if action == "checkpoint":
             if f"arch-{slug}" not in active:
                 raise RuntimeError("Start and verify the app before checkpointing")
-            subprocess.run(
-                [*compose, "exec", "-T", "app", "/library", "-mode", "health"],
-                check=True,
-                cwd=app,
-            )
-            subprocess.run(
-                ["docker", "image", "tag", image + ":latest", image + ":baseline"],
-                check=True,
-            )
+            save_checkpoint(compose, app, slug, image + ":baseline")
             return
         if action == "rollback":
-            subprocess.run([*compose, "down", "--remove-orphans"], check=True, cwd=app)
+            # 復旧imageの準備を先に済ませ、baseline欠落で稼働appまで止めない。
             subprocess.run(
                 ["docker", "image", "tag", image + ":baseline", image + ":latest"],
                 check=True,
             )
+            subprocess.run([*compose, "down", "--remove-orphans"], check=True, cwd=app)
             subprocess.run(
                 [*compose, "up", "-d", "--no-build", "--wait", "--wait-timeout", "60"],
                 check=True,
@@ -133,6 +221,22 @@ def execute(action, slug):
                 "--wait-timeout",
                 "60",
             ]
+        elif action == "smoke":
+            if slug != "02-layered":
+                raise RuntimeError(
+                    "Use the product-specific make smoke for this product"
+                )
+            if f"arch-{slug}" not in active:
+                raise RuntimeError("Start the product before running its HTTP smoke")
+            command = [
+                *compose,
+                "exec",
+                "-T",
+                "app",
+                *runtime_command(slug),
+                "-mode",
+                "smoke",
+            ]
         elif action == "down":
             command = [*compose, "down", "--remove-orphans"]
         elif action == "destroy":
@@ -141,7 +245,15 @@ def execute(action, slug):
             command = [*compose, "ps"]
         elif action in ["inspect", "backup", "restore", "rollback"]:
             if f"arch-{slug}" in active:
-                command = [*compose, "exec", "-T", "app", "/library", "-mode", action]
+                command = [
+                    *compose,
+                    "exec",
+                    "-T",
+                    "app",
+                    *runtime_command(slug),
+                    "-mode",
+                    action,
+                ]
             else:
                 command = [
                     *compose,
@@ -175,12 +287,22 @@ def main():
             "restore",
             "checkpoint",
             "rollback",
+            "guard",
+            "tool",
+            "smoke",
         ],
     )
     parser.add_argument("slug")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     try:
-        execute(args.action, args.slug)
+        if args.action == "tool":
+            command = args.command[1:] if args.command[:1] == ["--"] else args.command
+            run_tool(args.slug, command)
+        elif args.command:
+            parser.error("Only tool accepts additional command arguments")
+        else:
+            execute(args.action, args.slug)
     except (RuntimeError, subprocess.SubprocessError) as exc:
         print(f"labctl: {exc}", file=sys.stderr)
         return 1

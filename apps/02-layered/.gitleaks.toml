@@ -1,0 +1,4 @@
+# 標準detectorを使い、教材用という理由でsecretの除外を作らない。
+title = "Layered employee directory"
+[extend]
+useDefault = true

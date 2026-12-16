@@ -17,6 +17,23 @@
 
 01の`.golangci.yml`は`revive`の早期return・error flow・引数数・命名などを検査するが、重要なprivate関数にコメントがあるか、コメントが設計意図として正確かは保証しない。lint/testは実装の一部の規則・振る舞いを検査するもので、コメントの意味は人がコードと契約を照合してレビューする。今回[main.go](../apps/01-monolith/cmd/library/main.go)の`run`・`health`・`serve`でこの差を確認し、検証済みの理由と契約をコメントに追加した。関数ごとの定型コメントは追加しない。
 
+### 学べるコメント（全言語共通）
+
+利用者がコードを読みながら、外部ライブラリ・フレームワーク・設計パターン・セキュリティ・運用の判断を理解できるようにする。上の「形式」の規約に加え、コメントの中身を次のようにする。Go/TypeScriptに限らず、今後使う言語すべてに適用する。詳細と例はhuman-maintainability skillの`learning-comments.md`。
+
+- 基本文法（変数・分岐・ループ・関数・型・ジェネリクス・async/await等）と、標準ライブラリのAPIの説明（例: `signal.NotifyContext`、`errors.Join`、`context.WithTimeout`が何をするか）は書かない。コメントはエージェントがコードを読むたびにトークンを使うため。学びたいときは会話で聞くか`/coding-practice`を使う
+- 標準ライブラリを使ったコードでも、この実装でなぜその使い方をしたか（期限の値、別の書き方を選ばなかった理由）は書く
+- 外部ライブラリ（例: Zod、modernc.org/sqlite）は、ライブラリが担う責務と保証、アプリ側で実装する範囲、固有の制約、選んだ理由を書き、プロジェクト独自の処理と区別できるようにする
+- フレームワーク（例: Honoのmiddlewareの実行順序と`await next()`、Context.set/getのリクエストスコープ、net/httpのHandler）は、誰がいつ呼ぶか・context・エラーの伝わり方・暗黙の処理を書く
+- パターンは検索できる正式名称（Graceful Shutdown、Repository、Middleware、Idempotency、Rate Limiting等）と採用理由を書く。当てはまらない名前を付けない
+- セキュリティ・運用のコードは、防ぐ攻撃や障害、仕組み、対策の効き方、保証できない範囲、外したときの影響を書く。「安全のため」で済ませない
+- 主要なファイルの冒頭には、責務・アーキテクチャ上の位置・主な呼び出し元と依存先・処理の流れ・他ファイルとの分担・外部システムとの接続を書く
+- タイムアウト・上限・有効期限・レート制限などの値は、意味と理由を書く。根拠が無い暫定値はそう明記し、根拠を作らない
+- 説明は日本語。正式な技術用語・API名・パターン名は英語も併記して検索できるようにする。APIの仕様と今回の実装意図、事実と推測を分ける
+- 仕様は使用中の版（lockfile・go.mod・型定義・インストール済みのソース・公式ドキュメント）で確かめる。確かめられない仕様は断定しない。セキュリティ上の保証を誇張しない
+- 量を増やすことが目的ではない。同じAPIの説明は繰り返さない。説明のためだけに実装を変えない。実装を変えたらコメントも同じ変更で直す
+- 実装を終える前に、未知のAPI・フレームワークの実行順序・パターンの目的・依存関係・セキュリティの理由・リソースの生成から解放とエラー時の挙動を、コメントから理解できるか確認する。lint合格はこの確認の代わりにならない
+
 
 今後のコメントは、ユーザーが01のmain.goへ記した[説明形式](COMMENT_STYLE.md)に揃える。01・02と後続教材に適用し、言語別の記法・検査は以下を維持する。
 
@@ -43,7 +60,7 @@
 
 規範の出典は[Google Python Style Guide: Comments and Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)、[Go Doc Comments](https://go.dev/doc/comment)、[Ruff pydocstyle rules](https://docs.astral.sh/ruff/rules/#pydocstyle-d)、Python標準の[ast](https://docs.python.org/3/library/ast.html)とGo標準の[go/ast](https://pkg.go.dev/go/ast)・[go/parser](https://pkg.go.dev/go/parser)。言語固有の書式は各言語の公式仕様を優先する。
 
-readable-codeの関数50行は分割の目安であり、Go設定は空白を含む行数60・文数40を上限に採用する。閾値以内でも責務が複数ならレビューで分割する。TypeScript/Reactの実行コードはないため、ESLintやtscは導入しない。Node/npmはHTML/CSS整形と任意のPlaywright UI検証に使い、アプリ・runtime imageには含めない。Playwright package/browserはこのrepoの依存としてpinせず、ローカル利用可能性を検査し、無い場合は明示的に未実行とする。
+readable-codeの関数50行は分割の目安であり、Go設定は空白を含む行数60・文数40を上限に採用する。閾値以内でも責務が複数ならレビューで分割する。02ではTypeScriptを導入し、型付きESLintとtscをDocker内で実行する。Reactは採用しない。01のNode/npmはHTML/CSS整形用でruntimeには含めない。02はNodeをruntimeに含め、開発toolもDocker内だけで使う。Playwright/browser自動操作は隔離VM未用意のため実行せず、検証済みと扱わない。
 
 ## 今回の修正と判定範囲
 
@@ -52,3 +69,19 @@ readable-codeの関数50行は分割の目安であり、Go設定は空白を含
 主要な不変条件は貸出の一意性、所有者限定、返却再送の安全性、snapshotの検証と置換、HTTP境界の拒否順序。既存の実DB・HTTP・race試験で確かめる。追加ルールを緩めず0件にすることと、本人が説明・修正できることは別の条件である。
 
 Tier 1の補助検査7/7はファイル・設定の存在確認を含む。Gitコミットの実在、ASVS全項目の適合、本人の理解まで証明しない。現在はgo.sumとpackage-lock.jsonを含む単一リポジトリをcommit/push済み。本人の操作・理解は未確認のため、Tier 1総合完了とは宣言しない。判定の正本は[01品質記録](../apps/01-monolith/docs/quality.md)。
+
+## 02のTypeScript/TSDocとDocker規約
+
+2026-12-15ユーザーがTypeScript/Node.js/Hono/SQLite、開発・検査・実行のDocker必須を選択した。ホストにappのnpm依存を導入しない。
+
+- 全first-party TypeScript moduleは通常の`/* @file 日本語の役割 */`をimport後・最初の宣言前に持つ。全named function、constに代入するnamed arrow/function、class/method、type alias/interface、private/test helperは`/** ... */`の日本語TSDocを持つ。`@param`/`@returns`/`@throws`は型だけでは分からない契約がある場合に使う。field/local変数の全列挙はしない。
+- 匿名のtest callbackは独立したnamed宣言と数えず、日本語のシナリオ名をnode:testのtest/it/describeに付ける。生成物・node_modules・third-partyは対象外。設定JS/mjsにもmodule概要とnamed helperの契約を記す。
+- `eslint-plugin-tsdoc`の`tsdoc/syntax: error`でTSDocの構文・未知タグを検査し、module概要とJavaScriptのJSDocはTSDoc対象へ混ぜない。`@param name - 説明`を使い、TypeScriptで既知の型をタグへ重複記載しない。
+- [独自ESLintルール](../apps/02-layered/scripts/rules.mjs)はdoc commentの存在・日本語の有無とimport/re-exportの層契約を検査する。責務や理由の正確さ、複雑なfield契約の意味までは証明しない。検出能力はrules.test.mjsの違反/正常fixtureで試験する。
+- [ESLint設定](../apps/02-layered/eslint.config.mjs)は組込みの早期return・const・厳密比較等、typescript-eslint recommendedTypeChecked、独自ASTのnamed export/enum禁止・コメント/層を組み合わせる。全testも対象。React/JSXを使わないためhooks/jsx-a11yは対象外で、HTMLのlabel等はHTTP/ソースと目視で確認する。
+- ESLint configだけのdefault exportはツールの仕様。アプリのTypeScriptではdefault exportを禁止する。環境変数はconfig.tsで一度検証し、他の実行コードで直接process.envを参照しない。
+- make checkはDocker内でtsc --noEmit、eslint --max-warnings 0、Prettier、node:test、ER同期、gitleaks、rootのPython AST/Ruff/単体試験/計画検査を実行する。テスト成功と本人の操作・理解は別に記録する。
+
+TypeScriptの形式は[TSDoc公式](https://tsdoc.org/)と[構文検査plugin](https://github.com/microsoft/tsdoc/tree/main/eslint-plugin)、JavaScriptは[JSDoc公式](https://jsdoc.app/about-getting-started)、型情報付きlintは[typescript-eslint](https://typescript-eslint.io/getting-started/typed-linting/)を参照。runtime/本番依存と開発toolはmulti-stageで分ける。
+
+2026-12-16: 02の型安全性は設定名の存在だけで判定しない。実tsconfig/実契約を使うcompilerの拒否試験と、実ESLint設定を使うunsafe系/Promise/TSDocの拒否試験を`make check`で実行する。CIのchecks02も同じ経路を使う。型検査では外部入力の妥当性や認可・業務整合性まで証明しないため、Zod/実SQLite試験を併用する。SkillsのTier 1静的補助検査7/7とは別の証拠として記録する。

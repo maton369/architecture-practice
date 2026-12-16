@@ -1,8 +1,10 @@
 # 02 レイヤード：個別学習計画
 
-品質目標: **Tier 1**（現在は未実装・未達）。[共通の完了基準Q01〜Q09](../QUALITY_TIER1.md)を適用。
+品質目標: **Tier 1**（実装済み・本人の理解確認は未完了）。[共通の完了基準Q01〜Q10](../QUALITY_TIER1.md)を適用。
 
-元優先度A。分類: 内部のコード構成。[全体計画](../PLAN.md)の順に進める。本書の関数・パスは実装時に作る予定の名前で、現存コードではない。共通仕様は[COMMON.md](../COMMON.md)。
+2026-12-15の指示でproduct-kickoffを開始した。[開始記録](../../apps/02-layered/docs/kickoff.md)・[要件案](../../apps/02-layered/.kiro/specs/employee-directory/requirements.md)・[SNS調査](../research/02-social-research.md)を参照。その後、TypeScript/Node.js/Hono/SQLiteとDocker必須をユーザーが選択し、設計と実装順序を承認。現在は[実装](../../apps/02-layered/README.md)と[品質記録](../../apps/02-layered/docs/quality.md)を参照する。技術検証と本人の操作・理解は別に判定する。
+
+元優先度A。分類: 内部のコード構成。[全体計画](../PLAN.md)の順に進める。実装の関数名と読む順番は[Code Tour](../../apps/02-layered/docs/code-tour.md)を正とする。共通仕様は[COMMON.md](../COMMON.md)。
 
 ## 1. 定義・分類・採用例・参考資料
 
@@ -18,7 +20,7 @@
 
 ## 3. 設計上の特徴とコードの読み順
 
-`presentation.UpdateEmployee`→`service.ChangeDepartment`（在籍確認）→`repository.UpdateDepartment`（更新）。`cmd/directory`だけが組立てる。
+presentationのregisterWrites → DirectoryService.update（在籍/version確認）→ DirectoryRepository.save（条件付き更新）。src/cmd/directory.tsだけが組み立てる。
 
 ソースの依存契約: presentation→service→repository。presentationからSQLを呼ばず、repositoryからservice/HTTPをimportしない。サービスが具体repositoryに依存する構成から始め、13との比較点にする。
 
@@ -30,7 +32,7 @@ employeeのCRUD相当・department変更・archive/restoreと、name/department/
 
 ## 5. 技術・データ・実行環境
 
-Go標準HTTP/HTML＋SQLite。1 app。メモリ予算0.5GB、入口18002。
+TypeScript 6.0.3・Node 26.12.1・Hono 4.13.27・Node標準SQLite。1 app。開発/依存/検査/build/実行はDocker必須。runtime予算512MiB、検査用一時containerは1GiB、入口18002。選択肢と理由は[ADR](../../apps/02-layered/docs/adr/0001-typescript-hono.md)。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -91,7 +93,7 @@ sequenceDiagram
 
 ## 10. 起動・停止・削除
 
-将来 `apps/02-layered/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
+apps/02-layeredでmake setup → make check → make up → make smoke → make down。データ破棄はmake destroyで明示。backup/restoreは停止中だけ、image復旧はcheckpoint/rollback。[実行手順](../../apps/02-layered/README.md)と[COMMON.md](../COMMON.md)を参照する。
 
 固有の対象: app停止。専用SQLite volumeを削除。
 

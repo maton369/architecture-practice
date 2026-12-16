@@ -23,3 +23,7 @@
 ## 影響と不変条件
 
 独立アプリ間で別サービスのDBを読まない。04だけは共有DBによる結合自体を学ぶ。Java/JVMは24のみで他へ伝播させない。キュー、キャッシュ、DIライブラリは既定で追加しない。AWS構成図とTerraformは参照定義。Terraformはnetwork・host・disk、12の関数等を表すが、AMI準備・アプリ配備・DB初期化は今回作らない。[ADR 0003](0003-local-first-aws-portability.md)で移植境界を固定する。計画から技術を変える際は本書と各教材の契約を同時に直す。
+
+## 02のユーザー指定による例外（2026-12-15）
+
+01と異なるstackを学ぶため、02はTypeScript/Node.js/Hono/Node標準SQLiteへ変更した。[02 ADR](../../apps/02-layered/docs/adr/0001-typescript-hono.md)と承認済みdesignを参照する。他教材の言語をこの変更で一括変更しない。新規の環境構築はDocker必須という追加指示も適用する。

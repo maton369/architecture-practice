@@ -1,0 +1,24 @@
+name: arch-02-layered-tools
+services:
+  dev:
+    build:
+      context: ../..
+      dockerfile: apps/02-layered/Dockerfile
+      target: dev
+    image: arch-02-layered-dev:local
+    # Gitを必要とする補助検査のmetadataだけ。home、認証情報、Docker socketは渡さない。
+    volumes:
+      - ../../.git:/workspace/.git:ro
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /workspace
+    # 検査は外部通信なし。依存取得はimage buildの段階だけで行う。
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # compiler/lintを含むdevは1GiB/1CPU/128PIDの予算。runtimeとは別で性能比較に使わない。
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 128
+    init: true

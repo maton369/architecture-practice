@@ -1,23 +1,7 @@
-# SQLite schema identifiers are syntax, not credential material.
-^([0-9a-f]{40}:)?apps/01-monolith/internal/store/migrations/0001_library\.sql:[0-9]+:[[:space:]]+id[[:space:]]+(INTEGER|TEXT)[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y,$
-^([0-9a-f]{40}:)?apps/01-monolith/internal/store/store\.go:[0-9]+:[[:space:]]+if[[:space:]]+_,[[:space:]]+err[[:space:]]+:=[[:space:]]+tx\.ExecContext\(ctx,[[:space:]]+"CREATE[[:space:]]+TABLE[[:space:]]+IF[[:space:]]+NOT[[:space:]]+EXISTS[[:space:]]+schema_migrations[[:space:]]+\(version[[:space:]]+INTEGER[[:space:]]+PRIM[A]RY[[:space:]]+K[E]Y\)"\);[[:space:]]+err[[:space:]]+!=[[:space:]]+nil[[:space:]]+\{$
-
-# Exact reviewed SQL lines only; paths alone never exempt content.
-^([0-9a-f]{40}:)?apps/01-monolith/cmd/schema-docs/main\.go:[0-9]+:		"FOREIGN K[E]Y \(book_id\)",$
-^([0-9a-f]{40}:)?apps/01-monolith/cmd/schema-docs/main_test\.go:[0-9]+:	"\\"loans\\" \}o--\|\| \\"books\\" : \\"FOREIGN K[E]Y \(book_id\)\\"\\n" \+$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/README\.md:[0-9]+:"loans" \}o--\|\| "books" : "FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/books\.md:[0-9]+:    id INTEGER PRIMARY K[E]Y,$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/books\.md:[0-9]+:\| id \| PRIMARY K[E]Y \| PRIMARY K[E]Y \(id\) \|$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/books\.md:[0-9]+:"loans" \}o--\|\| "books" : "FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/loans\.md:[0-9]+:    id TEXT PRIMARY K[E]Y,$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/loans\.md:[0-9]+:\| - \(Foreign key ID: 0\) \| FOREIGN K[E]Y \| FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE \|$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/loans\.md:[0-9]+:\| sqlite_autoindex_loans_1 \| PRIMARY K[E]Y \| PRIMARY K[E]Y \(id\) \|$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/loans\.md:[0-9]+:\| sqlite_autoindex_loans_1 \| PRIMARY K[E]Y \(id\) \|$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/loans\.md:[0-9]+:"loans" \}o--\|\| "books" : "FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:          "type": "PRIMARY K[E]Y",$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:          "def": "PRIMARY K[E]Y \(id\)",$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:      "def": "CREATE TABLE books \(\\n    id INTEGER PRIMARY K[E]Y,\\n    title TEXT NOT NULL,\\n    author TEXT NOT NULL\\n\)"$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:          "type": "FOREIGN K[E]Y",$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:          "def": "FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:      "def": "CREATE TABLE loans \(\\n    id TEXT PRIMARY K[E]Y,\\n    book_id INTEGER NOT NULL REFERENCES books\(id\),\\n    member_id TEXT NOT NULL CHECK \(member_id IN \('alice', 'bob'\)\),\\n    borrowed_at TEXT NOT NULL,\\n    returned_at TEXT,\\n    CHECK \(returned_at IS NULL OR returned_at \\u003e= borrowed_at\)\\n\)"$
-^([0-9a-f]{40}:)?apps/01-monolith/docs/schema/schema\.json:[0-9]+:      "def": "FOREIGN K[E]Y \(book_id\) REFERENCES books \(id\) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"$
+# git-secrets: allow only these exact SQL declarations in the migration and its generated ER.
+# Full-line anchors keep appended credentials and other paths subject to scanning.
+^apps/02-layered/(src/repository/migrations/0001_directory\.sql|docs/schema/erd\.md):[0-9]+:    id TEXT PRIMARY [K]EY CHECK \(id IN \('A', 'B'\)\),$
+^apps/02-layered/(src/repository/migrations/0001_directory\.sql|docs/schema/erd\.md):[0-9]+:    id TEXT PRIMARY [K]EY,$
+^apps/02-layered/(src/repository/migrations/0001_directory\.sql|docs/schema/erd\.md):[0-9]+:    PRIMARY [K]EY \(user_id, tenant_id\)$
+^apps/02-layered/(src/repository/migrations/0001_directory\.sql|docs/schema/erd\.md):[0-9]+:    PRIMARY [K]EY \(tenant_id, local_id\),$
+^apps/02-layered/(src/repository/migrations/0001_directory\.sql|docs/schema/erd\.md):[0-9]+:    version INTEGER PRIMARY [K]EY CHECK \(version = 1\),$

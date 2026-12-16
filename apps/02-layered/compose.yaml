@@ -1,0 +1,46 @@
+name: arch-02-layered
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: apps/02-layered/Dockerfile
+      target: runtime
+    ports: ["127.0.0.1:18002:8080"]
+    volumes:
+      - type: volume
+        source: directory-data
+        target: /data
+        read_only: ${DIRECTORY_READONLY:-false}
+    labels:
+      architecture.practice.lab: "02-layered"
+    environment:
+      DIRECTORY_READONLY: ${DIRECTORY_READONLY:-false}
+    # 16GB PCで1教材を動かす予算。512MiB/1CPU/64PIDは実測capacityや性能保証ではない。
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    # 読取専用rootとcapability全削除/昇格禁止を併用し、書込先を専用data volumeに絞る。
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    # 小さなローカル演習でもstdoutの保存量を上限なしにしない。
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    # 3秒間隔/失敗10回は演習中の故障検知と起動待ちを両立する予算。app health自体は1.5秒で中断。
+    healthcheck:
+      test: [CMD, node, .build/cmd/directory.js, -mode, health]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+      start_period: 3s
+    # app内の5秒drainより長くし、終了処理のため3秒の余裕を残す。
+    stop_grace_period: 8s
+volumes:
+  directory-data:
+networks:
+  default:
+    internal: true

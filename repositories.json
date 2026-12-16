@@ -3,7 +3,7 @@
   "visibility": "public",
   "products": [
     { "slug": "01-monolith", "path": "apps/01-monolith", "status": "implemented" },
-    { "slug": "02-layered", "path": "apps/02-layered", "status": "planned" },
+    { "slug": "02-layered", "path": "apps/02-layered", "status": "implemented" },
     { "slug": "03-modular-monolith", "path": "apps/03-modular-monolith", "status": "planned" },
     { "slug": "04-service-based", "path": "apps/04-service-based", "status": "planned" },
     { "slug": "05-tenant-pool", "path": "apps/05-tenant-pool", "status": "planned" },
