@@ -58,7 +58,7 @@ serviceは単なる転送だけでなく退職/部署/versionを判断し、repo
 
 ## commit時の秘密検査
 
-git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、rootの`.gitallowed`で初期migrationと生成ERの5種類のDDL行だけを、pathと行末まで固定して許可する。別pathや同じ行に追記された値は許可しない。gitleaksとcommit hookは有効なまま維持する。変更対象92ファイルのgit-secrets検査、許可行のpath/行末境界、架空のAWS access key形式の拒否を確認した。既存01にも同様のprovider誤検知があり、全ファイルのgit-secrets検査は未通過。変更対象の検査と、全ソースに対するDocker内gitleaksは成功している。
+git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、rootの`.gitallowed`で初期migrationと生成ERの5種類のDDL行だけを、pathと行末まで固定して許可する。別pathや同じ行に追記された値は許可しない。gitleaksとcommit hookは有効なまま維持する。変更対象92ファイルのgit-secrets検査、許可行のpath/行末境界、架空のAWS access key形式の拒否を確認した。02追加時に既存01の許可設定を上書きしたため全ファイル検査に回帰を起こしていた。既存設定を復元し、01・02の許可と別path/追記の拒否を回帰試験へ追加した。既存許可の範囲は広げない。全ファイル（未追跡ソースを含みignore対象を除く）のgit-secrets検査と、架空access-key形式の拒否を確認した。
 
 ## host公開経路の追加検証
 
