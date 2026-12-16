@@ -16,7 +16,7 @@
 
 01専用のDockerfile.tools/compose.tools.yamlを採用する。Go/Node imageは既存の固定digest、Go検査toolは既存installerのversion/checksum、整形依存は既存lockを使う。tidyが参照する推移依存もbuildで取得する。hostへはMake/Docker/起動制御Pythonだけを要求する。
 
-ソースはcmd/internal/scriptsとlint設定をread-onlyで渡し、実DB・home・認証情報・Docker socketは渡さない。schema生成先と.buildは明示した出力先として渡す。compiler/lint cacheは01用の専用volumeへ置く。launcherの単一教材lockを使い、dev予算は2CPU/2GiBとする。
+ソースはcmd/internal/scriptsとlint設定をread-onlyで渡し、実DB・home・認証情報・Docker socketは渡さない。schema生成先と.buildは明示した出力先として渡す。compiler/lint cacheは01用の専用volumeへ置く。dev imageの数値UID/GIDをbuild時にhostへ合わせ、Linux CIのreport/schema書込をroot権限やworld-writable化に頼らず行う。cacheを別UIDの環境へ持ち越す場合はtools用volumeを再生成する。launcherの単一教材lockを使い、dev予算は2CPU/2GiBとする。
 
 通常testはrace/shuffle/atomic coverage、benchmarkはrace/coverageを外して別実行する。出力を4ファイルに限定し、CIで7日間保存する。速度・coverageの一律閾値は追加しない。TestMainは学習とpackage一時領域の後始末に限り、DB状態を共有しない。
 

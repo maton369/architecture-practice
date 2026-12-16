@@ -4,6 +4,9 @@ services:
     build:
       context: ../..
       dockerfile: apps/01-monolith/Dockerfile.tools
+      args:
+        DEV_UID: ${LOCAL_UID:-1000}
+        DEV_GID: ${LOCAL_GID:-1000}
     image: arch-01-monolith-dev:local
     # 選択したソースと合成schema文書だけを渡し、実DB・home・認証情報は渡さない。
     volumes:

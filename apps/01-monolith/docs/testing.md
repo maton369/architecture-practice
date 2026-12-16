@@ -46,7 +46,7 @@ make check      # 型相当のvet、lint、整形、試験、coverage、bench、
 
 `test`と`coverage`は同じ経路なので続けて実行する必要はない。実行後に`.build/reports/`へ生成される`coverage.out`はGoのstatement coverage、`coverage.txt`は関数別と全体の集計、`coverage.html`は未通過箇所を読む静的HTML、`benchmark.txt`は計測値である。成果物はGitへ入れず、CIでは`01-go-test-reports`として7日間保存する。ダウンロードしたHTMLをホストbrowser自動化で開かない。
 
-Go標準のcoverageは分岐網羅率ではない。百分率が高くても、貸出の一意性・履歴保護・所有者境界・再送安全性は個別に試験する。閾値は現段階では追加しない。未通過のmain/エラー経路は残件として説明し、除外指定や無意味な呼出しで率を増やさない。
+今回のprofileはcoverpkg未指定で、各package自身のtestを計測する。別packageのtestからの呼出しも合算する計測は、`-coverpkg=./...`を付けた別の条件として比較する。Go標準のcoverageは分岐網羅率ではない。百分率が高くても、貸出の一意性・履歴保護・所有者境界・再送安全性は個別に試験する。閾値は現段階では追加しない。未通過のmain/エラー経路は残件として説明し、除外指定や無意味な呼出しで率を増やさない。
 
 benchmarkはns/op・B/op・allocs/opと件数、Go版、OS/arch、CPU条件を一緒に読む。dev containerは2CPU/2GiBで、runtimeのcapacity測定ではない。CPU負荷やcacheが違う計測はそのまま比較しない。CIで実行失敗は拒否するが、時間の数値は合否条件にしない。厳密な比較が必要になった場合だけ、同条件で反復してbenchstat等を検討する。
 

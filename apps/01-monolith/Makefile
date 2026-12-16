@@ -5,6 +5,9 @@ export GOMODCACHE := $(ROOT)/.cache/go-mod
 export GOCACHE := $(ROOT)/.cache/go-build
 export GOLANGCI_LINT_CACHE := $(ROOT)/.cache/golangci-lint
 export BUILDX_CONFIG := $(ROOT)/.cache/buildx
+# Linux CIでもhost所有のreport/schemaへ書けるよう、dev imageの数値UID/GIDを合わせる。
+export LOCAL_UID := $(shell id -u)
+export LOCAL_GID := $(shell id -g)
 FORMAT := $(ROOT)/tools/formatting/node_modules/.bin/prettier --config $(ROOT)/tools/formatting/prettier.json --plugin $(ROOT)/tools/formatting/node_modules/prettier-plugin-go-template/lib/index.js
 TOOLS := $(ROOT)/.cache/tools
 LAB := python3 $(ROOT)/scripts/labctl.py

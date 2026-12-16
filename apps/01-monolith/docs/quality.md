@@ -84,8 +84,10 @@ PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[Hosted CI](h
 
 Docker内make checkでvet・lint 0 issues・整形・race/shuffle・Example・coverage・benchmark・ER・Go/Python doc・共通Python48件・計画・境界・Tier補助が成功した。初回のtidyが必要とした推移依存はimage build中に取得し、実検査はnetworkなしで行う。旧host cacheのtoolを使った成功とは扱わない。
 
-statement coverageは全体66.7%、library 87.5%、web 83.0%、store 54.4%、schema-docs 63.6%、検査scripts 75.0%。cmd/libraryは通常のgo testでは0.0%で、main/shutdown/signal等とDBの異常経路が残る。profileは通常testの範囲であり、従来の実HTTP smokeやプロセス起動確認まで含む率ではない。率を上げるための除外・閾値緩和はしていない。
+statement coverageは全体66.7%、library 87.5%、web 83.0%、store 54.4%、schema-docs 63.6%、検査scripts 75.0%。cmd/libraryは通常のgo testでは0.0%で、main/shutdown/signal等とDBの異常経路が残る。今回のprofileはcoverpkg未指定で各package自身のtestを集計し、別packageのtestからの呼出しを合算していない。通常testの範囲であり、従来の実HTTP smokeやプロセス起動確認まで含む率ではない。率を上げるための除外・閾値緩和はしていない。
 
 最初のbenchmark観測はGo 1.26.12/Linux arm64、dev container 2CPU/2GiB、race/coverageなし、100ms×3回。3冊は約30.5〜34.4µs/op・48 allocs/op、30冊は約56.6〜62.8µs/op・186 allocs/opだった。capacityや性能保証ではなく、再計測時は新しいraw reportと条件を読む。生成物は`.build/reports/`へ保存し、Gitへ含めない。CIは4種のreportだけを7日間保存する。
 
 本人による説明・AIなしの変更は引き続き未確認。今回の検査はブラウザー自動操作・AWS利用を行わない。
+
+Linux CIのreport所有者差も合成volumeで確認した。UID1001所有の0755領域は固定UID1000で書込拒否、UID1001で成功した。dev imageのUID/GIDをhostへ合わせるbuild引数を導入し、出力先をworld-writableにせず非rootで書く。
