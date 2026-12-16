@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "currency": "JPY",
+  "paying_unit": "company",
+  "market": {
+    "period": "year",
+    "geography": "説明用の仮想地域",
+    "horizon": "発売後12か月",
+    "tam": {
+      "customers": 10000,
+      "annual_price": "12000",
+      "evidence": [
+        "E04"
+      ],
+      "basis": "説明用の仮想地域の10000社×年12000円。実統計ではない。"
+    },
+    "sam": {
+      "customers": 1000,
+      "annual_price": "12000",
+      "evidence": [
+        "E04"
+      ],
+      "basis": "教材の提供条件に合うと仮定する1000社×年12000円。実統計ではない。"
+    },
+    "som": {
+      "customers": 10,
+      "annual_price": "12000",
+      "evidence": [
+        "E04"
+      ],
+      "basis": "仮の接触100社×商談率50%×成約率20%。発売後12か月。実績なし。"
+    }
+  },
+  "economics": {
+    "status": "forecast",
+    "cohort": "同じ地域・チャネルの獲得月コホート（架空）",
+    "monthly_arpa": "1000",
+    "gross_margin": "0.8",
+    "paid_lifetime_months": "12",
+    "ad_spend": "16000",
+    "other_acquisition_cost": "4000",
+    "new_paying_customers": 5,
+    "conversions": 5,
+    "conversion_event": "paying-customer",
+    "evidence": [
+      "E04"
+    ],
+    "basis": "月額1000円、提供原価200円、寿命12か月、広告費16000円、営業2時間×2000円、新規5社はすべて架空。税抜・割引返金なし。E04。実際の支出0円。"
+  }
+}

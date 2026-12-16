@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+.data
+.build
+node_modules
+coverage
+*.key
+*.pem

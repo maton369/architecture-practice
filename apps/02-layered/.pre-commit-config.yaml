@@ -1,0 +1,10 @@
+# 実行環境はmake pre-commitが用意するDocker内。ホストへPython依存を入れない。
+repos:
+  - repo: local
+    hooks:
+      - id: directory-secrets
+        name: Repository secrets (Docker)
+        entry: gitleaks dir . --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true

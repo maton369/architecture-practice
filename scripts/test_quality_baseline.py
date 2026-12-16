@@ -70,3 +70,31 @@ class QualityBaselineTests(unittest.TestCase):
         workflow.write_text("on:\n  pull_request_target:\n")
         with self.assertRaises(ValueError):
             check_baseline(self.root)
+
+    def test_second_product_metadata_and_lock_are_checked_when_implemented(self):
+        """02のmanifestがあれば01だけの検査で成功にしない."""
+        app = self.root / "apps/02-layered"
+        app.mkdir()
+        (app / "package.json").write_text("{}")
+        (app / "CLAUDE.md").write_text("quality-tier: 1\nstack: TypeScript, Docker\n")
+        (app / "AGENTS.md").write_text("quality-tier: 2\nstack: TypeScript, Docker\n")
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)
+        (app / "AGENTS.md").write_text((app / "CLAUDE.md").read_text())
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)
+        for name, text in {
+            ".gitignore": ".env\n.env.*\n",
+            ".dockerignore": ".env\n.env.*\n",
+            "package-lock.json": "{}",
+            "Dockerfile": "FROM example",
+            "Makefile": "check:\n\tdocker compose run dev",
+            "scripts/check.sh": "gitleaks dir .\n",
+        }.items():
+            path = app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        check_baseline(self.root)
+        (app / "package-lock.json").unlink()
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)

@@ -1,0 +1,13 @@
+# 開発用Python toolもコンテナ内だけに導入し、間接依存を含め版を固定する。
+cfgv==3.5.0
+distlib==0.4.5
+filelock==4.6.1
+identify==2.6.20
+nodeenv==1.12.0
+packaging==26.4
+platformdirs==4.15.1
+pre_commit==4.5.1
+python-discovery==1.9.14
+PyYAML==6.0.5
+ruff==0.15.14
+virtualenv==21.18.1

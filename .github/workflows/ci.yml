@@ -58,10 +58,32 @@ jobs:
       - name: Check 01 and repository code
         run: make -C apps/01-monolith check
 
+  checks02:
+    name: 02 Docker checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node/Python packageはrunnerへ入れず、開発imageと同じmake checkを使う。
+      - name: Check 02 inside Docker
+        run: make -C apps/02-layered check
+      - name: Verify 02 published HTTP and business operations
+        run: |
+          make -C apps/02-layered up
+          make -C apps/02-layered smoke
+      - name: Stop 02 runtime
+        if: always()
+        run: make -C apps/02-layered down
+
   no-deployment:
     name: No deployment configured
-    if: github.event_name == 'pull_request' && needs.checks.result == 'success'
-    needs: checks
+    if: github.event_name == 'pull_request' && needs.checks.result == 'success' && needs.checks02.result == 'success'
+    needs: [checks, checks02]
     runs-on: ubuntu-latest
     timeout-minutes: 1
     permissions: {}
