@@ -194,6 +194,25 @@ await test("CSRFとOriginの不一致を拒否し認証なし書込は401にす�
   });
 });
 
+await test("同一Originの実フォームPOSTを妨げないReferrerPolicyを使いnull Originは拒否する", async () => {
+  await withHttp(async ({ client, directory }) => {
+    const initial = await client.request("/employees");
+    assert.equal(initial.headers.get("referrer-policy"), "same-origin");
+    await client.login();
+    assert.equal(
+      (
+        await client.form(
+          "/employees/1",
+          { name: "拒否する変更", department: "開発", version: "1" },
+          { origin: "null" },
+        )
+      ).status,
+      403,
+    );
+    assert.equal(directory.get(actorA, 1).version, 1);
+  });
+});
+
 await test("本文8KiB超過と不正UTF8・重複field・許可しない型を拒否する", async () => {
   await withHttp(async ({ client, directory }) => {
     await client.login();

@@ -3,6 +3,10 @@ __pycache__/
 .DS_Store
 .cache/
 .cache/playwright-ui-*/
+# 各プロジェクトのスクリーンショットフォルダは、掲載用途にかかわらず除外する。
+**/screenshots/
+**/screenshot/
+**/scrennshot/
 .data/
 .build/
 .runtime/

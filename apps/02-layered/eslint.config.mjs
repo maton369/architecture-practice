@@ -53,6 +53,19 @@ export default [
       ],
       "project/documentation": "error",
       "project/layers": "error",
+      // Hono rawはescapeを省略するAPI。別名・namespace importも拒否し、外部値はhtml tagでescapeする。
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "hono/html",
+              importNames: ["raw"],
+              message: "外部入力を生HTMLに変換せず、html tagでescapeする。",
+            },
+          ],
+        },
+      ],
       "no-restricted-syntax": [
         "error",
         { selector: "ExportDefaultDeclaration", message: "named exportを使う。" },

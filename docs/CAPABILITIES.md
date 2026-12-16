@@ -2,6 +2,8 @@
 
 この表は全25教材への機能配分の正本。共通resource・tenant・エラー・学習契約は[COMMON.md](COMMON.md)と[TENANCY.md](TENANCY.md)、優先順位と前提関係は[PLAN.md](PLAN.md)、教材固有の実行経路と手順は各[個別計画](architectures/)に記す。ここにない機能をすべての教材へ横展開しない。
 
+2026-12-16のユーザー指示で01は現状の簡素な基準教材として維持し、追加のtenant-aware要件を遡及実装しない。02〜25には共通の最小機能とtenant境界を適用する。01のテナント分離は実装済み・検証済みと扱わない。
+
 **実装**はローカル教材で動く最小機能、**比較**は bounded simulation・図・契約比較による学習を示す。比較のみの題材に外部API、外部SaaS、本番規模のinfraを追加しない。
 
 ## 25教材の主要資源と固有要件
@@ -10,7 +12,7 @@
 
 | # / アーキテクチャ | 主資源・一覧queryの例 | Tenant境界 | Domain operation・固有の学習差分 |
 | --- | --- | --- | --- |
-| 01 Monolith — Library | 蔵書・貸出。title/author検索、availability filter、title/ID順 | 既存実装は未対応。合成session→membership→book/loan queryを追加予定 | borrow/return、貸出中delete拒否、返却再送、同時貸出。蔵書CRUDとmember-owned loan CRUD/read |
+| 01 Monolith — Library | 蔵書・貸出。title/author検索、availability filter、title/ID順 | 簡素な基準教材として追加tenant要件の対象外（2026-12-16指示）。合成利用者と既存の所有者/role認可を維持 | borrow/return、貸出中delete拒否、返却再送、同時貸出。蔵書CRUDとmember-owned loan CRUD/read |
 | 02 Layered — Employee directory | employee。name/department/status検索、department/name順 | presentation→service→repositoryへtenant context | department change、retire/restore、archive/restore、optimistic version |
 | 03 Modular monolith — Commerce | product・order・stock。name/category/availability、category/price順 | module APIがtenantを必須化しtenant-qualified keyを使う | atomic order/stock update、idempotency key、stock conflict、feature flag |
 | 04 Service-based — HR/attendance | employee・punch。name/department/status/date検索、date/ID順 | HRとattendance双方のAPI/SQLでtenantを検査 | clock-in/out、row lock、connection pool、共有DB migrationの互換性 |
@@ -44,7 +46,7 @@
 | データ操作 | import/export → 20, 05, 06 | 20で合成CSV取込/出力、Pool/Bridgeでtenant-scoped export。巨大な外部データ基盤は使わない |
 | データ操作 | soft delete/restore → 02, 06 | employee archive/restoreとcustomer archive。通常一覧からの非表示・復元・関連データ保持を比較 |
 | データ操作 | data versioning → 07, 15, 18, 19, 22, 23 | 契約revision、rate snapshot、event upcasting、plugin/frontend/contract version。新旧readerの互換性と保持コスト |
-| 認証・セキュリティ | authentication/authorization/tenant isolation → 全25 | synthetic local identity/membership、ID衝突、server-derived context、cross-tenant read/write拒否 |
+| 認証・セキュリティ | authentication/authorization → 全25、tenant isolation → 02〜25 | synthetic local identity/membership、ID衝突、server-derived context、cross-tenant read/write拒否 |
 | 認証・セキュリティ | RBAC → 05, 11, 13; ABAC → 07 | viewer/editorや承認者、文書属性の許可・拒否。全アプリへ不要なrole体系を広げない |
 | 認証・セキュリティ | Pool/Bridge/Silo/Cell → 05/06/07/11 | 共有row、schema/role、dedicated stack、cell+cell-internal poolingの隔離強度・費用 |
 | 認証・セキュリティ | rate limiting → 12 | tenant単位の小さいlocal quota、429相当と回復。分散global quotaを実装しない |

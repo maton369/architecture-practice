@@ -22,7 +22,7 @@ checkpointは稼働containerの実image IDを保存する。buildだけでlatest
 
 rollbackは正常imageの再指定でありDBの巻戻しではない。データの復旧は`make down`→`make restore`→`make up`。snapshotが壊れている/別schema/symlinkなら元DBを保持して拒否する。起動中のDBファイルを単純copyしたり、稼働中にrestoreを強行したりしない。
 
-build/型/lintのエラーはDocker内の`make check`で再現する。ルールや型を弱めず該当する層を直す。source mapとNode debuggerを人が使う場合もポートをlocalhostに限定する。エージェントによるホストbrowser/CDPの自動操作は行わない。
+build/型/lintのエラーはDocker内の`make check`で再現する。ルールや型を弱めず該当する層を直す。source mapとNode debuggerを人が使う場合もポートをlocalhostに限定する。browserの実操作は最新AGENTS.mdと[UI/UXレビュー](ui-ux-review.md)に従い、一時contextと合成DBを使う。
 
 ## container内は正常なのに画面が開かない
 

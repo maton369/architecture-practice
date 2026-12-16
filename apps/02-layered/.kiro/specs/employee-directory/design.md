@@ -1,6 +1,6 @@
 # Design Document
 
-状態: accepted（2026-12-15ユーザーが設計と実装順序を承認）。2026-12-15の実装指示とTypeScript/Node.js/Hono/SQLiteの選択、Docker必須の指示を反映する。既存の39受入条件の業務範囲を維持する。
+状態: accepted（2026-12-15ユーザーが設計と実装順序を承認）。2026-12-15の実装指示とTypeScript/Node.js/Hono/SQLiteの選択、Docker必須の指示を反映する。既存39条件の業務契約を維持し、2026-12-16のUI改善で6.5〜6.7を追加した（計42条件）。
 
 ## Overview
 
@@ -69,7 +69,7 @@ TDDの順序は、1)契約とSQLiteのtenant/一意/Tx試験、2)業務状態/ve
 
 型検査、ESLint Flat Configの3層（組込み・recommendedTypeChecked・独自AST規約）、Prettier、全named宣言の日本語TSDocとモジュール概要block comment、依存方向、migration由来のER図同期、gitleaksをDocker内のmake checkで実行する。匿名のテストcallbackは日本語のシナリオ名を必須とし、named helperにはTSDocを要求する。Reactを使わないためhooksルールは対象外。
 
-ホストブラウザー自動操作は禁止。HTTP/HTMLの自動検査と実描画を区別し、VM未用意の画面操作・画像、本人の理解/変更演習は未確認のまま報告する。
+2026-12-16の明示指示でホストの既存MCPを一時context・合成DBで使用する。HTTP/HTMLの自動検査と実描画を区別し、画面操作の証拠はdocs/ui-ux-review.mdへ記録する。本人の理解/変更演習は別の未確認事項である。
 
 ### localhost公開の不具合修正（2026-12-16）
 
@@ -78,3 +78,9 @@ Docker Engine 29.9.2でinternal networkだけに接続したappは、PortBinding
 smokeはhost側の固定localhost healthを上限付き・timeout付きで確認した後、container内のCRUD確認へ進む。host疎通失敗をhealth成功や学習完了として扱わない。業務schema・認可・既存DB・browser containmentは変更しない。
 
 CIのchecks02にも起動→host疎通/CRUD smoke→常時停止を追加し、compiler/testだけでは発見できない公開経路を検査する。
+
+### 初回と新規登録の表示改善（2026-12-16）
+
+認証前の一覧は401のままrenderWelcomeで利用者選択を案内し、社員を表示しない。登録のAppError 400/409だけを同じformへ戻す。registrationDraftは既存Zod schemaで各許可項目を独立検査し、有効な社員番号・氏名・部署だけをescape付き表示に渡す。未知キー、不正値、tenant/role/CSRFは復帰値へ含めない。保存の認可・入力検査は再送時にもserviceで実行する。
+
+更新のversion競合・認可・CSRF・保存障害の共通拒否経路は維持し、古いversionの入力を黙って新しいversionへ置き換えない。DB/schema・service・repositoryへの変更はない。一覧の横スクロール領域にfocusと説明を付け、viewerには読取用の文言を使う。レスポンシブ表の全面刷新やJavaScriptは追加しない。

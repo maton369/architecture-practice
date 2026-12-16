@@ -1,4 +1,5 @@
 import { AppError } from "../contracts/errors.ts";
+import { createSchema, type CreateEmployee } from "../contracts/employee.ts";
 
 /*
  * @file このファイルは HTTP query / form の文字列を厳密に読み、service に渡す辞書を作る。
@@ -7,8 +8,25 @@ import { AppError } from "../contracts/errors.ts";
  * どの業務項目が許されるか・権限があるかは contracts / service に任せる。
  *
  * 不正 UTF-8 や percent encoding を黙って補正せず400にし、同名項目の採用値が層ごとに変わることを防ぐ。
- * 失敗応答には入力の全文を含めない。DB・session・外部通信は使わない。
+ * 登録の失敗はregistrationDraftで有効な許可項目だけを表示へ戻す。全文や未知キーは反射しない。
+ * DB・session・外部通信は使わない。
  */
+
+/** 登録を再試行するための表示値。tenant・role・CSRF等は保持対象へ含めない。 */
+export type EmployeeDraft = Readonly<CreateEmployee>;
+
+/** 有効な許可項目だけを復帰用に残し、不正値や未知の入力をHTMLへ反射しない。 */
+export const registrationDraft = (fields: Record<string, string>): EmployeeDraft => {
+  // 業務schemaの各fieldを再利用するのは表示の復帰用。保存の検証・認可はserviceで必ず再実行する。
+  const number = createSchema.shape.employeeNumber.safeParse(fields.employeeNumber);
+  const name = createSchema.shape.name.safeParse(fields.name);
+  const department = createSchema.shape.department.safeParse(fields.department);
+  return {
+    employeeNumber: number.success ? number.data : "",
+    name: name.success ? name.data : "",
+    department: department.success ? department.data : "",
+  };
+};
 
 /** decodeURIComponentの例外を、入力を含めない400へ変換する。 */
 const decode = (value: string): string => {

@@ -11,7 +11,7 @@
 | 可読性、機械化できる規約は設定へ | 下表のlint/formatter。閾値緩和・除外・disableで違反を回避しない |
 | コメントは理由と契約、判断は文書へ | Goは名前付き関数・method・typeに識別子から始まる日本語doc commentを付け、Pythonはmodule・class・functionにGoogle形式の日本語docstringを付ける。AST checkerでprivate・nested・test宣言も検査する。コメントの有用性・正確さ・「なぜ」は人がレビューする |
 | AIなしで理解・修正、未確認事項の明記 | [変更演習](../apps/01-monolith/docs/exercises.md)と[品質記録](../apps/01-monolith/docs/quality.md)。自動試験の成功を本人の理解の証拠としない |
-| browser containment | ホストのブラウザー自動化は禁止。過去の一回限りの実行記録を、将来の許可に流用しない。今後はhome/repo/認証情報を持たず、host/LAN/metadataへ接続できない使い捨てVMを用意する。contextやorigin制限だけでは不十分。READMEの構成図とUI画像を区別 |
+| browser操作 | 2026-12-16ユーザー指示でVM必須条件を廃止。既存MCP/Playwrightの新しい一時context・合成データ・対象origin限定で操作し、個人profile/資格情報を使わない。承認・sandboxと外部内容を信頼しない条件は維持。READMEの構成図と実UI画像を区別 |
 
 ### コメント品質の検出限界
 
@@ -60,7 +60,7 @@
 
 規範の出典は[Google Python Style Guide: Comments and Docstrings](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)、[Go Doc Comments](https://go.dev/doc/comment)、[Ruff pydocstyle rules](https://docs.astral.sh/ruff/rules/#pydocstyle-d)、Python標準の[ast](https://docs.python.org/3/library/ast.html)とGo標準の[go/ast](https://pkg.go.dev/go/ast)・[go/parser](https://pkg.go.dev/go/parser)。言語固有の書式は各言語の公式仕様を優先する。
 
-readable-codeの関数50行は分割の目安であり、Go設定は空白を含む行数60・文数40を上限に採用する。閾値以内でも責務が複数ならレビューで分割する。02ではTypeScriptを導入し、型付きESLintとtscをDocker内で実行する。Reactは採用しない。01のNode/npmはHTML/CSS整形用でruntimeには含めない。02はNodeをruntimeに含め、開発toolもDocker内だけで使う。Playwright/browser自動操作は隔離VM未用意のため実行せず、検証済みと扱わない。
+readable-codeの関数50行は分割の目安であり、Go設定は空白を含む行数60・文数40を上限に採用する。閾値以内でも責務が複数ならレビューで分割する。02ではTypeScriptを導入し、型付きESLintとtscをDocker内で実行する。Reactは採用しない。01のNode/npmはHTML/CSS整形用でruntimeには含めない。02はNodeをruntimeに含め、開発toolもDocker内だけで使う。既存のホストbrowser MCPは上表の方針で利用し、操作できた範囲だけを検証済みとして記録する。
 
 ## 今回の修正と判定範囲
 
@@ -80,11 +80,27 @@ Tier 1の補助検査7/7はファイル・設定の存在確認を含む。Git�
 - [独自ESLintルール](../apps/02-layered/scripts/rules.mjs)はdoc commentの存在・日本語の有無とimport/re-exportの層契約を検査する。責務や理由の正確さ、複雑なfield契約の意味までは証明しない。検出能力はrules.test.mjsの違反/正常fixtureで試験する。
 - [ESLint設定](../apps/02-layered/eslint.config.mjs)は組込みの早期return・const・厳密比較等、typescript-eslint recommendedTypeChecked、独自ASTのnamed export/enum禁止・コメント/層を組み合わせる。全testも対象。React/JSXを使わないためhooks/jsx-a11yは対象外で、HTMLのlabel等はHTTP/ソースと目視で確認する。
 - ESLint configだけのdefault exportはツールの仕様。アプリのTypeScriptではdefault exportを禁止する。環境変数はconfig.tsで一度検証し、他の実行コードで直接process.envを参照しない。
+- HonoのHTML escapeを省略するrawは、no-restricted-importsで別名/namespace importも拒否する。安全なhtml tagを許可するfixtureと危険importを拒否するfixtureを、実ESLint設定で検証する。規約監査とSQL・HTTPの検証範囲は[02監査書](../apps/02-layered/docs/security-audit.md)に記録する。
 - make checkはDocker内でtsc --noEmit、eslint --max-warnings 0、Prettier、node:test、ER同期、gitleaks、rootのPython AST/Ruff/単体試験/計画検査を実行する。テスト成功と本人の操作・理解は別に記録する。
 
 TypeScriptの形式は[TSDoc公式](https://tsdoc.org/)と[構文検査plugin](https://github.com/microsoft/tsdoc/tree/main/eslint-plugin)、JavaScriptは[JSDoc公式](https://jsdoc.app/about-getting-started)、型情報付きlintは[typescript-eslint](https://typescript-eslint.io/getting-started/typed-linting/)を参照。runtime/本番依存と開発toolはmulti-stageで分ける。
 
 2026-12-16: 02の型安全性は設定名の存在だけで判定しない。実tsconfig/実契約を使うcompilerの拒否試験と、実ESLint設定を使うunsafe系/Promise/TSDocの拒否試験を`make check`で実行する。CIのchecks02も同じ経路を使う。型検査では外部入力の妥当性や認可・業務整合性まで証明しないため、Zod/実SQLite試験を併用する。SkillsのTier 1静的補助検査7/7とは別の証拠として記録する。
+
+## SQL・HTTP境界のセキュアコーディング
+
+2026-12-16追加。Go・TypeScriptと今後採用する言語に適用する。共通条件はSkillsのquality-tier、APIごとの差分と公式出典はdev-tipsの`language-security.md`に集約する。SQL・HTTP・ブラウザー資格情報がない機能は、適用しない理由を設計に残す。
+
+- SQLは固定文とdriver/ORMの値引数を分離する。入力の連結・通常の文字列補間・手製escapeに頼らず、先に入力を埋めた文をprepareすることも禁止する。列名・テーブル名・ASC/DESCは値バインドできないため、アプリ側の固定マッピングから選び、未知キーを拒否する。[Go公式](https://go.dev/doc/database/sql-injection)、[OWASP](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- GoはQueryContext/ExecContext/QueryRowContext等へ値を別引数で渡し、placeholderは採用driverに合わせる。TypeScriptも採用SQLite APIの引数バインドを使う。Prismaの直接のtagged templateやEF CoreのFormattableStringはAPIが値を分離するため、通常の補間済み文字列と区別する。Rawという名前だけで安全性を決めない。[Prisma公式](https://www.prisma.io/docs/orm/prisma-client/using-raw-sql/raw-queries)、[EF Core公式](https://learn.microsoft.com/en-us/ef/core/querying/sql-queries)
+- middlewareは実際のrouter/serverへ接続し、登録順・path・sub-router・例外を確認する。拒否時は応答後に終了し、下流を呼ばない。入口からstatusに加えて業務呼出し0回・保存状態不変を試験し、新ルート追加時も保護漏れを確認する。
+- actor/tenantはサーバー側で検証し、対象リソース・操作の認可をservice/policy/データアクセスでも行う。入力のtenant/ownerをそのまま信頼せず、scopeを掛けた取得・更新・削除で他者アクセスを拒否する。SQLi防御・UUID・型チェックは認可の代わりにならない。
+- Cookie等の自動送信資格情報を使う変更操作にはCSRF防御を適用する。GET等に更新を載せない。Go 1.26.12のCrossOriginProtectionはGET/HEAD/OPTIONSとSec-Fetch-Site/Origin両方の欠落を許可するため、信頼元・bypass・欠落時のtoken等の方針を仕様と試験に残す。既存のtoken防御を規約同期だけで削除しない。[固定版の実装](https://github.com/golang/go/blob/go1.26.12/src/net/http/csrf.go)
+- body上限は読み込み/parse前、取得上限はDB取得時に掛ける。Content-Type・形・更新可能項目も検証し、HTMLは出力文脈に合うescapeを使う。公開エラーへSQL/stack、ログへtoken/Cookie/秘密やbody全体を流さない。
+
+検証は、採用する実DB/driverで引用符入りの正規値とSQL風入力、安全な固定SQL断片、未許可sort、他利用者/他tenantの取得・更新・削除、適用するCSRF・入力上限の拒否を扱う。APIの形式検証でSQL風入力を拒否する場合も、保存層で値バインドを別に確認する。SQLiはmockの引数一致だけ、拒否はstatusだけで合格としない。
+
+静的に検査できる構文/APIは既存のlint/AST設定へ移し、危険fixtureの失敗と安全fixtureの成功を確認する。Goのgosec G201/G202等は導入候補であり、本変更で追加・実行したものではない。型・lint・補助Tier checkerの成功や規約の存在を総合安全性の証拠とせず、未接続の検査・未実施の試験を品質記録に残す。今回の作業は規約の更新であり、01/02のコード監査や総合Tier判定の更新ではない。
 
 ## Goのテスト規約と他言語への展開
 

@@ -30,7 +30,7 @@ tenant-qualified stream/account keyとmembershipを全command/queryで検証す�
 
 ## 5. 技術・データ・実行環境
 
-Go＋`.data/events.db`のSQLite append-only events tableと再構築可能なbalance projection。1 app。projectionは削除してrebuildできるがevent storeは正本。snapshotは任意の追加課題とし既定なし。メモリ予算0.75GB、入口18018。
+Go＋SQLite（将来生成する保存先: .data/events.db）のappend-only events tableと再構築可能なbalance projection。1 app。projectionは削除してrebuildできるがevent storeは正本。snapshotは任意の追加課題とし既定なし。メモリ予算0.75GB、入口18018。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -96,7 +96,7 @@ sequenceDiagram
 
 将来 `apps/18-event-sourcing/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
 
-固有の対象: app停止。projectionの削除・rebuildと、destroyで`.data/events.db`を含む正本event storeも消す操作を明確に分ける。
+固有の対象: app停止。projectionの削除・rebuildと、destroyで`.data`ディレクトリの`events.db`を含む正本event storeも消す操作を明確に分ける。
 
 ## 11. 再現限界とAWS利用判断
 

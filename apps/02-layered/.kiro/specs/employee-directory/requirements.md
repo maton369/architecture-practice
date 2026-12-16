@@ -2,7 +2,7 @@
 
 ## Introduction
 
-02レイヤード社員名簿の要件。2026-12-15の実装指示・TypeScript/Node.js/Hono/SQLiteの選択・設計と実装順序の承認を反映する。入力上限・状態遷移・tenantと主要整合性の39条件を維持し、環境構築から検査・実行までDockerを必須とする。
+02レイヤード社員名簿の要件。2026-12-15の実装指示・TypeScript/Node.js/Hono/SQLiteの選択・設計と実装順序の承認を反映する。既存39条件を維持し、2026-12-16の継続実装で初回案内・登録の修正導線・表の操作案内を加えた42条件とする。環境構築から検査・実行までDockerを必須とする。
 
 ## Requirements
 
@@ -62,6 +62,9 @@
 2. THE SYSTEM SHALL 更新本文を8KiBに制限し、超過を413で拒否する。HTTPの待ち時間と合成sessionごとの簡易rate limitを設け、超過を429で返す。
 3. THE SYSTEM SHALL 応答を社員番号・氏名・部署・在籍/archive状態・version等の画面に必要な項目へ絞り、session値・内部DBエラー・他tenantの情報を出さない。
 4. THE SYSTEM SHALL ASVS L1の適用/対象外・理由・証拠を記録し、ログはrequest_idとtenantを使って入口から保存失敗まで追えるようにする。氏名・本文・認証値をログへ出さない。
+5. WHEN 利用者未選択で社員一覧を開く THE SYSTEM SHALL 401と利用者の選択案内を返し、社員データを表示せず、想定した開始状態を操作ミスの見出しで表示しない。
+6. IF 新規登録で入力違反または社員番号重複となる THEN THE SYSTEM SHALL 400または409のまま登録formを表示し、有効な許可項目だけをescapeして保持する。未知項目・不正値・内部エラーは反射せず、再送でもCSRF・認可・一意性の検証を省略しない。
+7. THE SYSTEM SHALL 社員一覧の横スクロール領域をキーボードでfocus可能にし、操作案内を関連付ける。閲覧者の詳細リンクは編集できると案内せず、表示上の制限とは別にサーバーで認可を行う。
 
 ### Requirement 7
 **User Story:** As a learner, I want 層の違いをコードと検査で確認したい, so that フォルダー名だけのレイヤードにしない。
@@ -88,4 +91,4 @@
 1. THE SYSTEM SHALL G01〜G06の適用経路を実HTTP/DBで検証し、存在しないfile/job/event/cache/export経路は理由付きN/Aとする。
 2. THE SYSTEM SHALL 正常CRUD相当、退職済み部署変更拒否、番号重複、version競合、越境、DB故障・回復をTDDと故障演習で確認する。
 3. THE SYSTEM SHALL 部署検索の条件追加などの変更演習を用意し、修正が必要な層・不要な層を学習者が説明できるようにする。
-4. THE SYSTEM SHALL Q01〜Q10ごとの証拠と未達を記録し、本人の起動・主要経路説明・AIなしの変更が未確認ならTier 1総合完了と宣言しない。隔離VM未用意のUI自動操作や画像も未検証として扱う。
+4. THE SYSTEM SHALL Q01〜Q10ごとの証拠と未達を記録し、本人の起動・主要経路説明・AIなしの変更が未確認ならTier 1総合完了と宣言しない。UI自動操作は最新のbrowser方針に従い、実操作した範囲と未検証を分けて記録する。

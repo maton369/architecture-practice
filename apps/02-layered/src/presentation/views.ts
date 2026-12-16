@@ -1,6 +1,7 @@
 import { html } from "hono/html";
 import type { Action, Employee, EmployeePage } from "../contracts/employee.ts";
 import type { Session } from "./sessions.ts";
+import type { EmployeeDraft } from "./forms.ts";
 
 /*
  * @file このファイルは社員一覧と登録・編集 form の2種類の画面を server-side HTML として作る。
@@ -19,6 +20,12 @@ import type { Session } from "./sessions.ts";
  * DTO の値が markup へ変わる経路を views 内に限定する。
  */
 type Markup = ReturnType<typeof html>;
+
+/** 新規登録の失敗をformへ戻す契約。既存社員のversionや状態は上書きしない。 */
+export interface RegistrationFeedback {
+  message: string;
+  draft: EmployeeDraft;
+}
 
 /** boolean属性を文字列falseで出さず、選択中のoptionだけへ付ける。 */
 const option = (value: string, label: string, selected: string): Markup =>
@@ -155,38 +162,51 @@ const pagination = (page: EmployeePage, query: Record<string, string>): Markup =
 };
 
 /** 行は画面に必要な自社DTOだけを表示する。内部membershipやsessionは含めない。 */
-const employeeTable = (page: EmployeePage): Markup =>
-  html`<div class="table-scroll">
-    <table>
-      <caption class="visually-hidden">
-        社員一覧
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">社員番号</th>
-          <th scope="col">氏名</th>
-          <th scope="col">部署</th>
-          <th scope="col">状態</th>
-          <th scope="col">版</th>
-          <th scope="col">操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${page.items.map(
-          (row) =>
-            html`<tr>
-              <td class="number">${row.employeeNumber}</td>
-              <td><a href="/employees/${row.id}">${row.name}</a></td>
-              <td>${row.department}</td>
-              <td>${statusLabel(row)}</td>
-              <td class="number">v${row.version}</td>
-              <td><a href="/employees/${row.id}">詳細・編集 →</a></td>
-            </tr>`,
-        )}
-      </tbody>
-    </table>
-    ${page.items.length ? "" : html`<p class="empty">条件に一致する社員はいません。</p>`}
-  </div>`;
+const employeeTable = (page: EmployeePage, role: "editor" | "viewer"): Markup =>
+  html`<p class="hint" id="table-help">
+      表を横にスクロールすると、版と操作を確認できます。
+    </p>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-label="社員一覧の横スクロール"
+      aria-describedby="table-help"
+      tabindex="0"
+    >
+      <table>
+        <caption class="visually-hidden">
+          社員一覧
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">社員番号</th>
+            <th scope="col">氏名</th>
+            <th scope="col">部署</th>
+            <th scope="col">状態</th>
+            <th scope="col">版</th>
+            <th scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${page.items.map(
+            (row) =>
+              html`<tr>
+                <td class="number">${row.employeeNumber}</td>
+                <td><a href="/employees/${row.id}">${row.name}</a></td>
+                <td>${row.department}</td>
+                <td>${statusLabel(row)}</td>
+                <td class="number">v${row.version}</td>
+                <td>
+                  <a href="/employees/${row.id}"
+                    >${role === "editor" ? "詳細・編集 →" : "詳細を見る →"}</a
+                  >
+                </td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>
+      ${page.items.length ? "" : html`<p class="empty">条件に一致する社員はいません。</p>`}
+    </div>`;
 
 /** 更新担当だけに登録を案内する。非表示は認可の代わりではなくHTTPでも拒否する。 */
 export const renderList = (
@@ -210,24 +230,29 @@ export const renderList = (
       <section class="card" aria-label="社員の検索と一覧">
         ${filters(query)}
         <p class="result">検索結果 <strong>${page.total}件</strong></p>
-        ${employeeTable(page)}${pagination(page, query)}
+        ${employeeTable(page, session.actor?.role ?? "viewer")}${pagination(page, query)}
       </section>`,
     session,
   );
 
 /** 退職者の部署と不変の番号をreadonlyにし、Unicode長さはサーバーで判定する。 */
-const employeeFields = (employee: Employee | undefined, canEdit: boolean): Markup => {
+const employeeFields = (
+  employee: Employee | undefined,
+  canEdit: boolean,
+  draft?: EmployeeDraft,
+): Markup => {
   const row = employee ?? {
     employeeNumber: "",
     name: "",
     department: "",
+    ...draft,
     status: "active",
   };
   const canChangeDepartment = canEdit && row.status !== "retired";
   return html`<label for="employee-number"
       >社員番号${employee ? html`<span class="hint">登録後は変更できません</span>` : ""}</label
     >
-    ${employee ? html`<input id="employee-number" value="${row.employeeNumber}" readonly />` : html`<input id="employee-number" name="employeeNumber" required maxlength="20" pattern="[A-Za-z0-9-]+" placeholder="例 A025" />`}
+    ${employee ? html`<input id="employee-number" value="${row.employeeNumber}" readonly />` : html`<input id="employee-number" name="employeeNumber" value="${row.employeeNumber}" required maxlength="20" pattern="[A-Za-z0-9-]+" placeholder="例 A025" />`}
     <label for="employee-name">氏名<span class="hint">1〜100文字</span></label
     ><input
       id="employee-name"
@@ -298,7 +323,11 @@ const employeeHeading = (session: Session, employee: Employee | undefined): Mark
 };
 
 /** hidden versionは読んだ版のまま送り、後から取得した版で上書きしない。 */
-const employeeForm = (session: Session, employee: Employee | undefined): Markup => {
+const employeeForm = (
+  session: Session,
+  employee: Employee | undefined,
+  draft?: EmployeeDraft,
+): Markup => {
   const canEdit = session.actor?.role === "editor" && !employee?.archived;
   const action = employee ? `/employees/${employee.id}` : "/employees";
   const label = employee ? "変更を保存" : "登録する";
@@ -310,24 +339,48 @@ const employeeForm = (session: Session, employee: Employee | undefined): Markup 
         name="csrf"
         value="${session.csrf}"
       />${employee ? html`<input type="hidden" name="version" value="${employee.version}" />` : ""}
-      ${employeeFields(employee, canEdit)}${canEdit ? html`<button type="submit">${label}</button>` : html`<p class="hint">この状態・権限では編集できません。</p>`}
+      ${employeeFields(employee, canEdit, draft)}${canEdit ? html`<button type="submit">${label}</button>` : html`<p class="hint">この状態・権限では編集できません。</p>`}
     </form>
   </section>`;
 };
 
 /** 登録と編集を同じform構造で提供し、viewerと削除中の値は読取専用にする。 */
-export const renderEmployee = (session: Session, employee?: Employee): Markup => {
+export const renderEmployee = (
+  session: Session,
+  employee?: Employee,
+  feedback?: RegistrationFeedback,
+): Markup => {
   const isEditor = session.actor?.role === "editor";
   const title = employee ? "社員の詳細・編集" : "社員を登録";
   return layout(
     title,
     html`${employeeHeading(session, employee)}
+      ${
+        feedback && !employee
+          ? html`<section class="card error form-feedback" role="alert">
+              <h2>登録できませんでした</h2>
+              <p>${feedback.message}</p>
+              <p>有効な入力項目は保持しています。内容を修正して再登録してください。</p>
+            </section>`
+          : ""
+      }
       <div class="detail-grid">
-        ${employeeForm(session, employee)}${isEditor && employee ? stateActions(session, employee) : ""}
+        ${employeeForm(session, employee, employee ? undefined : feedback?.draft)}${isEditor && employee ? stateActions(session, employee) : ""}
       </div>`,
     session,
   );
 };
+
+/** 未選択は想定した開始状態として案内する。HTTPの401と社員非表示は呼出元で維持する。 */
+export const renderWelcome = (session: Session | undefined): Markup =>
+  layout(
+    "利用者を選択",
+    html`<section class="card">
+      <h1>学習用の利用者を選んで開始</h1>
+      <p>下の会社と利用者を選び、「切り替える」を押すと社員名簿を開けます。</p>
+    </section>`,
+    session,
+  );
 
 /** 入力や内部例外を反射せず、再読込・利用者再選択の経路を残す。 */
 export const renderError = (message: string, status: number, session?: Session): Markup =>
