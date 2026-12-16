@@ -74,24 +74,32 @@ func TestDeleteBookWithoutHistoryRemovesOnlyThatBook(t *testing.T) {
 
 // TestBookInputValidationHasNoWriteSideEffect は不正入力が作成・更新を変更しないことを確認する。
 func TestBookInputValidationHasNoWriteSideEffect(t *testing.T) {
-	service, _ := newService(t)
-	for _, input := range []library.BookInput{
-		{Title: " ", Author: "著者"}, {Title: "本", Author: "\t"},
-		{Title: strings.Repeat("本", 201), Author: "著者"},
-		{Title: "本", Author: strings.Repeat("著", 101)},
-		{Title: "不正\nタイトル", Author: "著者"}, {Title: "本", Author: "著\x00者"},
-		{Title: string([]byte{0xff}), Author: "著者"},
-	} {
-		if _, err := service.CreateBook(t.Context(), input, cataloguer); !errors.Is(err, library.ErrInvalid) {
-			t.Errorf("create invalid input %#v: %v", input, err)
-		}
-		if _, err := service.UpdateBook(t.Context(), library.BookUpdate{ID: 1, BookInput: input}, cataloguer); !errors.Is(err, library.ErrInvalid) {
-			t.Errorf("update invalid input %#v: %v", input, err)
-		}
+	cases := []struct {
+		name  string
+		input library.BookInput
+	}{
+		{"空白の書名", library.BookInput{Title: " ", Author: "著者"}},
+		{"空白の著者", library.BookInput{Title: "本", Author: "\t"}},
+		{"書名の上限超過", library.BookInput{Title: strings.Repeat("本", 201), Author: "著者"}},
+		{"著者の上限超過", library.BookInput{Title: "本", Author: strings.Repeat("著", 101)}},
+		{"書名の制御文字", library.BookInput{Title: "不正\nタイトル", Author: "著者"}},
+		{"著者の制御文字", library.BookInput{Title: "本", Author: "著\x00者"}},
+		{"不正なUTF8", library.BookInput{Title: string([]byte{0xff}), Author: "著者"}},
 	}
-	books, err := service.Books(t.Context(), cataloguer)
-	if err != nil || len(books) != 3 || books[0].Title != "小さな図書館の設計" {
-		t.Fatalf("invalid input modified books: %#v %v", books, err)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			service, _ := newService(t)
+			if _, err := service.CreateBook(t.Context(), tc.input, cataloguer); !errors.Is(err, library.ErrInvalid) {
+				t.Errorf("create input %#v: %v", tc.input, err)
+			}
+			if _, err := service.UpdateBook(t.Context(), library.BookUpdate{ID: 1, BookInput: tc.input}, cataloguer); !errors.Is(err, library.ErrInvalid) {
+				t.Errorf("update input %#v: %v", tc.input, err)
+			}
+			books, err := service.Books(t.Context(), cataloguer)
+			if err != nil || len(books) != 3 || books[0].Title != "小さな図書館の設計" {
+				t.Fatalf("invalid input modified books: %#v %v", books, err)
+			}
+		})
 	}
 }
 

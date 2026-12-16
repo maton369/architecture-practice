@@ -1,0 +1,28 @@
+name: arch-01-monolith-tools
+services:
+  dev:
+    build:
+      context: ../..
+      dockerfile: apps/01-monolith/Dockerfile.tools
+    image: arch-01-monolith-dev:local
+    # 選択したソースと合成schema文書だけを渡し、実DB・home・認証情報は渡さない。
+    volumes:
+      - ./.golangci.yml:/workspace/apps/01-monolith/.golangci.yml:ro
+      - ./cmd:/workspace/apps/01-monolith/cmd:ro
+      - ./internal:/workspace/apps/01-monolith/internal:ro
+      - ./scripts:/workspace/apps/01-monolith/scripts:ro
+      - ./docs/schema:/workspace/apps/01-monolith/docs/schema
+      - ./.build:/workspace/apps/01-monolith/.build
+      - go-build:/workspace/.cache/go-build
+      - lint-cache:/workspace/.cache/golangci-lint
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # race/compilerはruntimeより重いため2GiB/2CPU。全教材の同時稼働はしない。
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    init: true
+volumes:
+  go-build:
+  lint-cache:
