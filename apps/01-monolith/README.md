@@ -14,7 +14,7 @@ cd apps/01-monolith
 
 ## 起動して操作する
 
-前提: Docker Engine＋Compose、Python 3.10以降。検査にはGo 1.26系以上、make、Node.js 22系以上とnpmも使います。Node/npmはHTML/CSS整形と任意のPlaywright UI検証に使い、アプリの実行には不要です。Apple Silicon/arm64で検証しています。初回buildでは公式Go imageと依存を取得しますが、起動後のアプリは外部APIに依存しません。
+前提: Docker Engine＋Compose、make、起動制御用Python 3.10以降。Go/Node/npm/Python packageと検査toolは固定dev imageに含め、hostへの導入は不要です。初回build時だけ依存を取得します。Apple Silicon/arm64で検証します。
 
 リポジトリから次を実行します。
 
@@ -100,3 +100,7 @@ make rollback     # データを保持してbaseline imageから起動（build�
 baselineは1世代です。DB schemaを変える演習ではimageだけのrollbackでは戻せないので、先にsnapshotを取り、必要なら停止してrestoreします。元のソースは演習前にGitでcommitし、作業branchを作成してください。imageのrollbackはGitのソースを戻す操作ではありません。次の `make up` は現在のソースからbuildします。変更のbranch・commit・push手順は[リポジトリ管理](https://github.com/maton369/architecture-practice/blob/main/docs/REPOSITORIES.md)を参照。
 
 AWSの参照図・Terraformは[個別計画](https://github.com/maton369/architecture-practice/blob/main/docs/architectures/01-monolith.md)に対応。AWSを使用する必要はなく、作成・配備は行っていません。
+
+## Goのテストを学ぶ
+
+[Goテスト教材](docs/testing.md)で、名前付きテーブル、T/B/TB.Helper、Example、TestMain、coverage、benchmarkの読む順番と演習を説明する。`make test`はcoverageも保存し、`make bench`は別条件で計測する。結果は`.build/reports/`、CIの保存先は`01-go-test-reports`。

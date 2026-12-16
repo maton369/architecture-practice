@@ -64,14 +64,14 @@ make destroy  # 当該教材のデータも削除
 
 ## 開発環境
 
-2026-12-15ユーザー指示により、新規構築はDocker必須。02以降の依存導入・build・型/lint/test・実行をcontainerへ閉じ、ホストにapp依存を入れない。起動管理のMake/Docker/既存Pythonだけをホストで使う。01の既存host toolを移行済みとは扱わない。
+2026-12-15ユーザー指示により、新規構築はDocker必須。02以降の依存導入・build・型/lint/test・実行をcontainerへ閉じ、ホストにapp依存を入れない。起動管理のMake/Docker/既存Pythonだけをホストで使う。2026-12-16に01も固定dev image・Docker内の検査へ移行した。01の既存host cacheは自動で削除せず、以降の検査には使わない。
 
 ## 最小検証と不変条件
 
 全プロダクトに[Tier 1共通基準Q01〜Q10](QUALITY_TIER1.md)を適用する。以下の言語別検査と、個別計画の業務・故障実験も完了条件。secret scanと補助的なTier検査は実装時の `make check` に組み込む。
 
 - TDDの対象は実行コードの振る舞い。正常1件だけで終えず、各教材の主要競合・重複・違反・失敗回復を実DB・実プロセスで検査する。網羅的なUIテストやカバレッジ数値は要求しない。
-- Go: `gofmt -l` が空、`go vet ./...`、`go test ./...`。並行処理教材は `go test -race ./...`。`go list` のimport情報で禁止依存を検査する小さい検査を実装時に用意する。
+- Go: `gofmt -l` が空、`go vet ./...`、golangci-lint、race/shuffle付きtestとatomic coverageを実行する。名前付きtable、Helper、Output付きExample、代表benchmarkの規約は[コーディング規約](CODING_STANDARDS.md)へ集約する。TestMainは01で学び、必要なpackageだけへ導入する。`go list` のimport情報で禁止依存を検査する小さい検査を実装時に用意する。
 - TS: `tsc --noEmit`、`eslint . --max-warnings 0`。規約はFlat Configに集約し、named export、enum禁止、不要なconsoleの排除等を実行可能なルールにする。使わないReactのルールを導入しない。必要なら `node --test` を用いる。
 - Java: Mavenのcompile/testとCheckstyle。依存方向もパッケージ単位で検査する。JDKとIgniteの互換版を実装前に固定する。
 - 主要整合性はDB制約とTx／冪等記録で守る。意図的な故障の解除後に回復を確認する。業務整合性をmockで成功させた試験だけにしない。

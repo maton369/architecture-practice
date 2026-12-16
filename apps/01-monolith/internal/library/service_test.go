@@ -2,6 +2,7 @@ package library_test
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -20,17 +21,27 @@ newService が test ごとに実 DB を作り、cleanup で接続を閉じる。
 用意して参照と返却の境界を確かめる。開始用 channel は競合を起こしやすくするもので、実行順は固定しない。
 */
 
-// newService は一時SQLite DB上のserviceを作り、test終了時に閉じる。
-func newService(t *testing.T) (*library.Service, string) {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), "library.db")
-	database, err := store.Open(t.Context(), path)
+// newService はTestMainの親領域に独立DBを作り、test/benchmark終了時にcloseしてから削除する。
+// 返すpathは別接続からの永続化・競合試験に使う。
+func newService(tb testing.TB) (*library.Service, string) {
+	tb.Helper()
+	directory, err := os.MkdirTemp(testDatabaseRoot, "case-")
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
-	t.Cleanup(func() {
+	tb.Cleanup(func() {
+		if err := os.RemoveAll(directory); err != nil {
+			tb.Error(err)
+		}
+	})
+	path := filepath.Join(directory, "library.db")
+	database, err := store.Open(tb.Context(), path)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	tb.Cleanup(func() {
 		if err := database.Close(); err != nil {
-			t.Error(err)
+			tb.Error(err)
 		}
 	})
 	return library.New(database), path

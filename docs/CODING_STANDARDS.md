@@ -85,3 +85,25 @@ Tier 1の補助検査7/7はファイル・設定の存在確認を含む。Git�
 TypeScriptの形式は[TSDoc公式](https://tsdoc.org/)と[構文検査plugin](https://github.com/microsoft/tsdoc/tree/main/eslint-plugin)、JavaScriptは[JSDoc公式](https://jsdoc.app/about-getting-started)、型情報付きlintは[typescript-eslint](https://typescript-eslint.io/getting-started/typed-linting/)を参照。runtime/本番依存と開発toolはmulti-stageで分ける。
 
 2026-12-16: 02の型安全性は設定名の存在だけで判定しない。実tsconfig/実契約を使うcompilerの拒否試験と、実ESLint設定を使うunsafe系/Promise/TSDocの拒否試験を`make check`で実行する。CIのchecks02も同じ経路を使う。型検査では外部入力の妥当性や認可・業務整合性まで証明しないため、Zod/実SQLite試験を併用する。SkillsのTier 1静的補助検査7/7とは別の証拠として記録する。
+
+## Goのテスト規約と他言語への展開
+
+2026-12-16ユーザー指定。まず01で実践し、実行方法・読む順番・限界は[Goテスト教材](../apps/01-monolith/docs/testing.md)へ集約する。新規・変更するGo testに適用する。
+
+- 同じ処理に複数の条件を与えるテストは、名前付きcaseのtableと`t.Run`を基本とし、正常・境界・拒否・拒否後の状態を検証する。異なる手順を無理に1つのtableへ押し込まない。
+- testing.T/B/TBを受け取るnamed helperは先頭で`t.Helper()`/`b.Helper()`/`tb.Helper()`を呼ぶ。状態の準備と後始末は独立fixtureとCleanupへ置き、thelperで検査する。testing引数のない純粋なデータ生成関数は対象外。
+- 主要な公開APIの使い方は、期待出力付きのExampleで実行確認する。testableexamplesで出力欠落を拒否し、出力があるだけでなく通常のgo testで一致も確認する。
+- Goの変更後はrace/shuffle付きtestでatomic coverprofileを作り、関数別集計とHTMLを保存する。全体率だけで品質を判断せず、重要な拒否・整合性を率に関係なく検証する。数値目標を指定する場合は別途根拠と対象を定める。
+- 代表的な処理にBenchmarkを用意し、setupを計測区間から外し、B.LoopとReportAllocsで反復する。race/coverageなしで別実行し、条件と結果を保存する。性能値の閾値は今回のCIへ追加しない。
+- TestMainは01でpackage単位の準備・後始末と終了コードを学ぶ。必要性のないpackageへ一律導入せず、通常のfixtureにはCleanupを優先する。
+
+他言語へは次の対応で展開する計画とし、今回はGoだけを実装する。言語固有の仕組みを採用時に確認し、同名のAPIの存在を前提にしない。
+
+| 目的 | Goでの実践 | 他言語で検討する対応 |
+| --- | --- | --- |
+| 条件の列挙 | named table + t.Run | parameterized test / data-driven test |
+| 使用例の契約 | Output付きExample | 実行可能なdoc example / doctest / API使用例のtest |
+| helperの失敗位置 | T/B/TB.Helper | assertion stackの帰属・fixture helperの診断性 |
+| 準備・後始末 | Cleanup / 必要時TestMain | fixture scope / before・after hooks / try-finally |
+| 通過箇所 | statement profile + 関数別/HTML | 使用toolのstatement/branch/function等の定義を区別 |
+| 処理費用 | B.Loop + allocs/op | warm-up、setup分離、反復・統計に対応するbenchmark runner |

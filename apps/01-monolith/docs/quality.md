@@ -75,3 +75,19 @@ PR #1のhead `bfce11ce66316fb5ab78b7a627317192f58f12fa`に対する[Hosted CI](h
 01のmake check（既存の検査環境）でGoのvet/lint/race/shuffle・ER同期・secret scan・doc comment・依存方向・Tier補助、root Python31件とRuffが成功した。Docker内Go 1.26.12で全20 Go fileのコメント/位置を除くASTとcompiler directiveを比較し、実行内容の一致を確認。Pythonの実行AST、補助JSのtoken、template/CSSのコメント外の内容も一致した。01のアプリやbrowserを起動する変更は含めない。
 
 今後の正本は[コメント形式](../../../docs/COMMENT_STYLE.md)。規約の形式合格と内容のreview、本人の理解確認は分け、総合Tier 1の未達を維持する。GitHub上の検証結果は、この変更のPRから参照する。
+
+## Goテスト規約の実践（2026-12-16）
+
+[テスト教材](testing.md)に読む順番と実行条件を集約した。名前付きtableと独立fixture、T/B/TB.Helper、実SQLiteを使う貸出・返却のOutput付きExample、package一時領域のTestMain、B.Loopの3冊/30冊benchmarkを追加した。業務コード・schema・認可・依存方向は変更していない。
+
+実golangci-lintへHelper欠落とExample出力欠落のfixtureを渡し、既存設定で2ケースが拒否されないRedを確認した。thelper/testableexamples追加後は正常例を通し、不正例を拒否した。T/B/TBすべてのhelper名が診断に現れることも検証した。新規fixture lifecycleの全作業がtest-firstだったという証明とは区別する。
+
+Docker内make checkでvet・lint 0 issues・整形・race/shuffle・Example・coverage・benchmark・ER・Go/Python doc・共通Python48件・計画・境界・Tier補助が成功した。初回のtidyが必要とした推移依存はimage build中に取得し、実検査はnetworkなしで行う。旧host cacheのtoolを使った成功とは扱わない。
+
+statement coverageは全体66.7%、library 87.5%、web 83.0%、store 54.4%、schema-docs 63.6%、検査scripts 75.0%。cmd/libraryは通常のgo testでは0.0%で、main/shutdown/signal等とDBの異常経路が残る。今回のprofileはcoverpkg未指定で各package自身のtestを集計し、別packageのtestからの呼出しを合算していない。通常testの範囲であり、従来の実HTTP smokeやプロセス起動確認まで含む率ではない。率を上げるための除外・閾値緩和はしていない。
+
+最初のbenchmark観測はGo 1.26.12/Linux arm64、dev container 2CPU/2GiB、race/coverageなし、100ms×3回。3冊は約30.5〜34.4µs/op・48 allocs/op、30冊は約56.6〜62.8µs/op・186 allocs/opだった。capacityや性能保証ではなく、再計測時は新しいraw reportと条件を読む。生成物は`.build/reports/`へ保存し、Gitへ含めない。CIは4種のreportだけを7日間保存する。
+
+本人による説明・AIなしの変更は引き続き未確認。今回の検査はブラウザー自動操作・AWS利用を行わない。
+
+Linux CIのreport所有者差も合成volumeで確認した。UID1001所有の0755領域は固定UID1000で書込拒否、UID1001で成功した。dev imageのUID/GIDをhostへ合わせるbuild引数を導入し、出力先をworld-writableにせず非rootで書く。

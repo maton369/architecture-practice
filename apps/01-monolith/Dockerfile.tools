@@ -1,0 +1,29 @@
+# 固定toolchainを使い、Goの検査・依存取得をhostから分離する。
+FROM node:26.12.1-bookworm-slim@sha256:88e480776c6149ff1d098cd304f44bf18057fb5d284a3329b78162d29821e28c AS node
+FROM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS dev
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/quality \
+    && /opt/quality/bin/pip install --no-cache-dir ruff==0.15.14
+ENV PATH="/opt/quality/bin:/usr/local/go/bin:${PATH}" \
+    GOPATH=/workspace/.cache/go GOMODCACHE=/workspace/.cache/go-mod \
+    GOCACHE=/workspace/.cache/go-build GOLANGCI_LINT_CACHE=/workspace/.cache/golangci-lint
+WORKDIR /workspace
+COPY scripts/setup_go_tools.py scripts/setup_go_tools.py
+COPY tools/formatting/package.json tools/formatting/package-lock.json tools/formatting/
+RUN python3 scripts/setup_go_tools.py \
+    && npm ci --ignore-scripts --no-audit --no-fund --prefix tools/formatting
+WORKDIR /workspace/apps/01-monolith
+COPY apps/01-monolith/go.mod apps/01-monolith/go.sum ./
+RUN go mod download
+COPY --chown=${DEV_UID}:${DEV_GID} . /workspace
+# tidyが参照する推移依存のtest用moduleもbuild中に取得し、実検査はnetworkなしで行う。
+RUN go mod tidy -diff \
+    && mkdir -p /workspace/.cache/go-build /workspace/.cache/golangci-lint .build/reports \
+    && chown -R ${DEV_UID}:${DEV_GID} /workspace
+USER ${DEV_UID}:${DEV_GID}
