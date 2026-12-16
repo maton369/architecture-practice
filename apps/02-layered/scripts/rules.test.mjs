@@ -100,6 +100,38 @@ await test("実際のESLint設定でTSDocの未知タグとparam書式違反を�
   assert.ok(syntaxErrors.some((error) => error.message.includes("hyphen")));
 });
 
+await test("実際のESLint設定でHonoのrawを別名やnamespaceでimportする抜け道を拒否する", async () => {
+  const eslint = new ESLint();
+  for (const statement of [
+    "import { raw as unchecked } from 'hono/html';",
+    "import * as markup from 'hono/html';",
+  ]) {
+    const results = await eslint.lintText(
+      `/* @file 生HTMLへの変換を検査する。 */\n${statement}`,
+      {
+        filePath: "src/presentation/views.ts",
+      },
+    );
+    assert.ok(
+      results
+        .flatMap((result) => result.messages)
+        .some((message) => message.ruleId === "no-restricted-imports"),
+    );
+  }
+});
+
+await test("実際のESLint設定でHonoの安全なhtml tagのimportは許可する", async () => {
+  const eslint = new ESLint();
+  const results = await eslint.lintText(
+    "/* @file escapeを保つ表示。 */\nimport { html } from 'hono/html';\n/** 外部文字列をescapeする。 */\nexport const render = (value: string) => html`<p>${value}</p>`;",
+    { filePath: "src/presentation/views.ts" },
+  );
+  assert.deepEqual(
+    results.flatMap((result) => result.messages),
+    [],
+  );
+});
+
 await test("実際の型情報付きlintがany漏出と未処理Promiseを拒否する", async () => {
   const eslint = new ESLint();
   const results = await eslint.lintText(

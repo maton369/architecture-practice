@@ -1,0 +1,594 @@
+[
+  {
+    "case": "ui_initial",
+    "evidence_id": "ev_a0ba356ea2577bd55c03f86fb4ac2fc039113742da7e5c627bdf345d399f5db6",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "initial-render",
+        "action": "wait_for_timeout"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_list",
+    "evidence_id": "ev_f16861f608b7012e62edf4c7a2bb6c5bd75f33ef1982a8f3b696284d16b1c03e",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-fixture-user",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 403,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_list_fixed",
+    "evidence_id": "ev_f14760556e35ff1ca46aafe45b6183e28afdc2276b8e6c5bf9f43554e3b809fe",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-fixture-user",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_register",
+    "evidence_id": "ev_4926eefec8b3e59837287543d984c628a46b1137e1b6a3836e6a158affbf2247",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-user",
+        "action": "click"
+      },
+      {
+        "step_id": "open-register",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees/new"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_create",
+    "evidence_id": "ev_12d413261de4f8bfd81b6c57aae2949b6268a4c4ebc219351cf03d303134cca8",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-user",
+        "action": "click"
+      },
+      {
+        "step_id": "open-register",
+        "action": "click"
+      },
+      {
+        "step_id": "field-0",
+        "action": "fill"
+      },
+      {
+        "step_id": "field-1",
+        "action": "fill"
+      },
+      {
+        "step_id": "field-2",
+        "action": "fill"
+      },
+      {
+        "step_id": "register",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees/new"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/employees/25"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_duplicate",
+    "evidence_id": "ev_2a4e0c341a85edb3445a0dc6727a4fadf6c6dc5f55a3beb438b8eb30e48f66e7",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-user",
+        "action": "click"
+      },
+      {
+        "step_id": "open-register",
+        "action": "click"
+      },
+      {
+        "step_id": "field-0",
+        "action": "fill"
+      },
+      {
+        "step_id": "field-1",
+        "action": "fill"
+      },
+      {
+        "step_id": "field-2",
+        "action": "fill"
+      },
+      {
+        "step_id": "submit-duplicate",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees/new"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 409,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_edit_retire",
+    "evidence_id": "ev_771dcbd311b311640e57ef1f436b5557b986e9d1f4f4c8ec2b1d99daa6730395",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-user",
+        "action": "click"
+      },
+      {
+        "step_id": "find-created",
+        "action": "fill"
+      },
+      {
+        "step_id": "search",
+        "action": "click"
+      },
+      {
+        "step_id": "open-created",
+        "action": "click"
+      },
+      {
+        "step_id": "change-department",
+        "action": "fill"
+      },
+      {
+        "step_id": "save-edit",
+        "action": "click"
+      },
+      {
+        "step_id": "retire",
+        "action": "click"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees?name=UI%E7%A2%BA%E8%AA%8D&department=&status=all&archived=hide&sort=name&pageSize=20"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees/25"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/employees/25"
+      },
+      {
+        "status": 200,
+        "path": "/employees/25"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/employees/25/retire"
+      },
+      {
+        "status": 200,
+        "path": "/employees/25"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  },
+  {
+    "case": "ui_mobile",
+    "evidence_id": "ev_8f5be8ab2d7d3e664f088ba9bb7f18ea9ea363cb0a7d646696d964c0e9261feb",
+    "provider": "rea-playwright-browser-scenario",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.107"
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "device_scale_factor": 1
+    },
+    "origin": "http://127.0.0.1:18012",
+    "actions": [
+      {
+        "step_id": "select-user",
+        "action": "click"
+      },
+      {
+        "step_id": "search-name",
+        "action": "fill"
+      },
+      {
+        "step_id": "submit-by-keyboard",
+        "action": "press"
+      }
+    ],
+    "completed": true,
+    "page_errors": 0,
+    "request_failures": 0,
+    "response_statuses": [
+      {
+        "status": 303,
+        "path": "/"
+      },
+      {
+        "status": 401,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 303,
+        "path": "/fixture/session"
+      },
+      {
+        "status": 200,
+        "path": "/employees"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      },
+      {
+        "status": 200,
+        "path": "/employees?name=UI%E7%A2%BA%E8%AA%8D&department=&status=all&archived=hide&sort=name&pageSize=20"
+      },
+      {
+        "status": 200,
+        "path": "/style.css"
+      }
+    ],
+    "origins": ["http://127.0.0.1:18012"],
+    "events_dropped": 0
+  }
+]

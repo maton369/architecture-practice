@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 [cmd](../src/cmd/directory.ts) | entrypoint → main/serve → DB、repository、service、createApp | Configを検証し組立てる唯一の場所。Node HTTP timeoutと5秒の終了期限。運用modeもallowlist |
 | 2 [HTTP境界](../src/presentation/app.ts) | Node adapter → observation/protection/actorFor → handler | cookieからsessionを解決し、要求ごとにrequestId付きcontextを複製。グローバルな現在tenantを持たない |
-| 3 [form](../src/presentation/forms.ts)・[契約](../src/contracts/employee.ts) | POST/query → parseBody/parseEncoded → serviceのparseInput | bytes上限、UTF-8、重複key、Zod、Unicode文字数。tenant/番号を更新入力に含めない |
+| 3 [form](../src/presentation/forms.ts)・[契約](../src/contracts/employee.ts) | POST/query → parseBody/parseEncoded → serviceのparseInput | bytes上限、UTF-8、重複key、Zod、Unicode文字数。registrationDraftは登録失敗の有効な許可項目だけを表示へ戻す。tenant/番号を更新入力に含めない |
 | 4 [業務](../src/service/directory.ts) | handler → update/transition → get/requireVersion/applyAction/save | 退職部署変更、archive/restore、editor、期待versionを判断。復元と復職は別。SQLは書かない |
 | 5 [SQL](../src/repository/directory.ts) | service → authorize/get/list/create/save → SQLite | 全業務read/writeのmembership/tenant。番号一意、安定sort、LIMIT/OFFSET。saveは元のversion/状態をWHEREへ入れる |
 | 6 [DB](../src/repository/database.ts)・[migration](../src/repository/migrations/0001_directory.sql) | cmd/repository → openDatabase/transaction/seed | 新規schema/digest確認、FK、冪等seed。createのTxは採番からINSERTまで。saveは一つの条件付きSQLで原子的 |
@@ -18,6 +18,8 @@
 `make smoke`後にCompose logsのrequest_id/tenant_id/statusを読む。名前やtokenはログにないので、入力の全文を探す方法にはしない。HTTPルートからserviceの参照を検索し、そのserviceからrepositoryをたどる。repositoryのSQLのWHEREにtenantとversionがあるか、Txの開始/終了はどこかを自分の言葉で説明する。
 
 TSのreadonly/type importは実行時の防御ではない。JSON/formの境界はZod、認可はsessionとmembership、保存の競合はSQLで守る。type importがJSから消えてもserviceが具体repositoryへ依存する設計は変わらない。13のClean教材では、型の所有者や依存方向がどう変わるかを比較する。
+
+[セキュリティ監査](security-audit.md)では、この8地点を規約と試験へ対応させた。追加のsecurity試験は、拒否statusのほか業務呼出し0回と実SQLite不変を観測する。危険なHTMLのraw importは実ESLint設定で拒否する。
 
 `make lint`の独自AST ruleはコメント欠落・default export/enum・層飛越しを検出する。標準ruleの動作だけでなく、実際のESLint設定で欠落コメントを落とす回帰試験もある。通過は説明の正しさや本人の理解の証拠ではない。
 
@@ -36,3 +38,9 @@ Honoの[html helper](https://hono.dev/docs/helpers/html)と[body limit](https://
 TypeScriptの宣言はTSDocで記し、`@param name - 説明`のように型を重複させず、契約が必要な場合にタグを使う。module概要は通常のblock commentに分ける。`tsdoc/syntax`は構文、独自ruleは欠落と日本語を検査する。両方を通っても内容の正しさは人が確認する。
 
 `scripts/type-safety.test.mjs`は実tsconfigとTenantContextをcompilerへ渡し、暗黙any・null/undefined・未確認の配列要素・optional・unknown・tenantのreadonly変更を拒否する。`scripts/rules.test.mjs`は実ESLint設定でTSDoc違反、明示any、anyからの代入/メンバー参照/呼出/返却、未処理Promiseを拒否する。これらを弱める設定変更では`make check`が失敗する。実行時の外部入力は別にZodと業務/DB試験で守る。
+
+## 登録失敗からの戻り方
+
+POST /employees → readPost（Origin/CSRF）→ directory.create（editor/入力/一意）と進む。既知の400/409だけ、handler → registrationDraft → renderEmployeeへ戻す。各fieldのschemaを再利用して有効な値だけを残し、viewsのhtml tagがescapeする。再送では同じ認可・保存の検証を再び通る。未知キーや不正値をそのままテンプレートへ展開しない。
+
+この変更はpresentationとHTTP試験に閉じる。service/repository/schemaを変更せず初回案内と修正経路を改善できることが、層の責務の具体例になる。更新の古いversionは共通409へ残し、自動的に最新版へ差し替えない。[回帰試験](../tests/form-recovery.test.ts)は本文やCSRFを失敗ログへ出さず、保持/非表示とDB不変・修正後の保存を確認する。

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="360" viewBox="0 0 1040 360" role="img" aria-labelledby="title desc">
-<title id="title">01 図書館モノリスの構成</title><desc id="desc">ブラウザーから単一のGoバイナリ内のHTTP、業務サービス、SQLストアを順に呼び、SQLiteに保存する。</desc>
-<rect width="1040" height="360" rx="18" fill="#f6f5f0"/>
-<g font-family="system-ui,sans-serif" fill="#23332d"><text x="40" y="46" font-size="12" letter-spacing="3">ARCHITECTURE PRACTICE / 01</text><text x="40" y="88" font-size="28" font-weight="700">小さな図書館 · モノリス</text><text x="40" y="116" font-size="14" fill="#60766a">単一バイナリ・単一DB・ひとつのトランザクション</text>
-<rect x="218" y="144" width="570" height="160" rx="14" fill="#e6eee6" stroke="#abc4b4"/><text x="242" y="171" font-size="12" fill="#476b55">1 Go binary / 1 container</text>
-<g fill="#fffef9" stroke="#bdcabe"><rect x="40" y="202" width="142" height="66" rx="8"/><rect x="242" y="202" width="142" height="66" rx="8"/><rect x="428" y="202" width="142" height="66" rx="8"/><rect x="614" y="202" width="142" height="66" rx="8"/><rect x="844" y="202" width="152" height="66" rx="8"/></g>
-<g font-size="15" text-anchor="middle"><text x="111" y="241">ブラウザー</text><text x="313" y="241">web</text><text x="499" y="241">library</text><text x="685" y="241">store</text><text x="920" y="241">SQLite</text></g>
-<g stroke="#215f4c" stroke-width="2" fill="none"><path d="M182 235H231m-8-5 8 5-8 5M384 235H417m-8-5 8 5-8 5M570 235H603m-8-5 8 5-8 5M756 235H833m-8-5 8 5-8 5"/></g>
-<text x="40" y="332" font-size="12" fill="#60766a">localhost:18001 → HTTP handler → Book CRUD / BorrowBook / ReturnBook → SQL → books / loans</text></g></svg>

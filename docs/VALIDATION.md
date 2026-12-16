@@ -19,7 +19,7 @@
 | Terraform fmt/validate/test | terraformはtfenv shimだけが見つかり、本体versionが未選択。`TFENV_AUTO_INSTALL=false terraform version`と`terraform fmt -check -recursive`はversion解決失敗。依存導入は禁止範囲のためinstall/initはしない。将来本体/providerを用意して全root・両moduleを検証 |
 | tflint | 実行環境なし。将来組込みterraformルールでlintし警告も解消 |
 | provider lockfile | initしていないため未作成。将来実際のprovider hashで固定 |
-| Mermaid表示 | テキスト/fence確認のみ。rendererでの実描画は未実施。ブラウザー自動化は別の使い捨てVMが必要 |
+| Mermaid表示 | テキスト/fence確認のみ。rendererでの実描画は未実施。browser操作は最新AGENTS.mdに従い、UI画面の確認と図の描画確認を区別 |
 | 外部URL全件 | 検索・主要資料の取得は実施、全リンクのHTTP健全性は未検査 |
 | EC2/EBS東京単価 | 参考集計値は調査済み、公式SKUとの照合は未完了。実行前に再見積もり。Lambda/S3/Logs/転送は公式地域別Price Listを取得 |
 | アプリ型・lint・テスト | アプリコード/依存/設定は今回作っていない。tsc/ESLint/Go/Javaの検証は実装時 |
@@ -84,3 +84,9 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 - secret hookはSQLの主キー・外部キーを誤検知した。生成物とgeneratorにある既知の行だけをpathと全文の正規表現で限定し、一般的なfile除外や検査無効化は使わない。秘密鍵headerの合成fixtureは引き続き拒否する。
 
 当該コミット準備時はHosted CI未確認だった。PR更新後、head `bfce11ce66316fb5ab78b7a627317192f58f12fa`の[run 49459962662](https://github.com/maton369/architecture-practice/actions/runs/49459962662)がcompleted/successとなり、検査jobとPR-only no-op jobの両方を確認した。ローカル検査をGitHub Actions合格の代わりにはしていない。01の新tenant baselineと本人のQ01/Q09確認は未完了で、02の実装・AWS/deploy・Terraform実行には着手しない。
+
+## 2026-12-16: 01の範囲確定と02の継続実装
+
+ユーザーの「01はシンプルのままでいい」という指示で、01は追加tenant要件の遡及実装から外す。既存の所有者/role認可・整合性の検査は維持し、tenant分離を実装済みと偽らない。COMMON/TENANCY/CAPABILITIES/PLAN/QUALITY_TIER1と計画spec・01個別計画に明記した。上記の「01のtenant実装を測定」等は判断変更前の記録であり、現在の見積もりは02の実測を起点にする。
+
+02の最小機能の対応とUI改善、63試験・共通48試験の成功は[品質記録](../apps/02-layered/docs/quality.md#共通必須機能の対応)へ集約する。本人の理解、他教材の実装、Terraform本体の検証、AWS配備は確認済みとしない。

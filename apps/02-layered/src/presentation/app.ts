@@ -6,9 +6,9 @@ import { z } from "zod";
 import { parseInput, type TenantContext } from "../contracts/employee.ts";
 import { AppError } from "../contracts/errors.ts";
 import type { DirectoryService } from "../service/directory.ts";
-import { parseBody, parseEncoded } from "./forms.ts";
+import { parseBody, parseEncoded, registrationDraft } from "./forms.ts";
 import { Sessions, type Session } from "./sessions.ts";
-import { renderEmployee, renderError, renderList } from "./views.ts";
+import { renderEmployee, renderError, renderList, renderWelcome } from "./views.ts";
 
 /*
  * @file このファイルは Hono の route と共通 middleware を組み立て、HTTP と DirectoryService の境界を担当する。
@@ -98,7 +98,9 @@ const observation =
       "default-src 'self'; script-src 'none'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     );
     context.header("x-content-type-options", "nosniff");
-    context.header("referrer-policy", "no-referrer");
+    // no-referrerは通常のHTML form POSTでOriginをnullにし、厳密なOrigin/CSRF検査と衝突する。
+    // same-originで外部へのRefererを抑えつつ、同一Originのform送信を成立させる。null Originは許可しない。
+    context.header("referrer-policy", "same-origin");
     // Hono middlewareはnextをawaitした後に確定応答を読める。失敗応答も同じallowlistで観測する。
     await next();
     let level: LogEvent["level"] = "info";
@@ -210,8 +212,21 @@ const registerReads = (app: Hono<WebEnv>, options: AppOptions): void => {
 /** 値の検証・業務判断・保存はserviceへ委ね、成功後だけ303で読取画面へ戻す。 */
 const registerWrites = (app: Hono<WebEnv>, directory: DirectoryService): void => {
   app.post("/employees", (context) => {
-    const row = directory.create(actorFor(context), context.get("fields"));
-    return context.redirect(`/employees/${row.id}`, 303);
+    try {
+      const row = directory.create(actorFor(context), context.get("fields"));
+      return context.redirect(`/employees/${row.id}`, 303);
+    } catch (error) {
+      // 既知の登録エラーだけをformへ戻す。認可・CSRF・保存障害と更新のversion競合は共通の拒否経路に残す。
+      if (!(error instanceof AppError) || (error.status !== 400 && error.status !== 409))
+        throw error;
+      return context.html(
+        renderEmployee(context.get("session"), undefined, {
+          message: error.message,
+          draft: registrationDraft(context.get("fields")),
+        }),
+        error.status,
+      );
+    }
   });
   app.post("/employees/:id", (context) => {
     const row = directory.update(
@@ -253,6 +268,12 @@ export const createApp = (options: AppOptions): Hono<WebEnv> => {
       error instanceof AppError
         ? error
         : new AppError(503, "処理を完了できません。状態を確認してください。");
+    if (
+      safe.status === 401 &&
+      context.req.method === "GET" &&
+      context.req.path === "/employees"
+    )
+      return context.html(renderWelcome(context.get("session")), 401);
     return context.html(
       renderError(safe.message, safe.status, context.get("session")),
       safe.status,

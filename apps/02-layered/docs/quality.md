@@ -2,6 +2,10 @@
 
 2026-12-15作成、2026-12-16更新。合成データだけ・本人だけのlocalhost教材。目標は[Tier 1 Q01〜Q10](../../../docs/QUALITY_TIER1.md)。実装/自動検証と本人の操作/理解を分ける。実行記録は[exercise-log](exercise-log.md)。
 
+2026-12-16に追加したSQL・HTTP境界の規約に対する[セキュリティ監査](security-audit.md)を実施した。拒否後の業務呼出し・両tenant不変、実driverの値バインド、実TCPの本文上限、HTML属性escapeとログの検証を追加し、raw importを実ESLintで拒否する。監査の範囲・限界・故障を検出できる証拠は監査書へ集約する。本人の操作・理解の未確認は継続する。
+
+後続の[UI/UXレビュー](ui-ux-review.md)で実formの利用者切替が403となる不具合を発見し、Referrer-PolicyとOrigin検査の組合せを修正した。MCPで正常操作を再確認した。画像は後続のユーザー指示でローカル保持・Git除外とし、READMEは操作記録へ案内する。旧記録のUI未実施はそれぞれの作業時点の状態であり、現在の確認範囲と未確認はUI/UXレビューを正とする。
+
 | 条件 | 実装・確認の証拠 | 本人の確認・制約 |
 |---|---|---|
 | Q01 起動/停止/削除 | Docker dev/runtime、固定digest、排他launcher、専用volume、health、smoke。lifecycleの結果はexercise-log | 本人の手動起動/再起動/削除は未確認 |
@@ -12,7 +16,7 @@
 | Q06 Web防御/上限 | Origin/CSRF、escape、CSP/nosniff/no-store、timeout、120要求/分、128session/30分、512MiB、ログ保存量上限 | 公開TLS・本番認証なし。ASVS適用範囲は下表 |
 | Q07 故障検知/復旧 | host公開health＋container内CRUD smoke、read-only volumeの503、同一containerのhealthと実image IDによるcheckpoint、停止前にimageを準備するrollback、safe error/request_idログ | image rollbackはDBを戻さない |
 | Q08 合成データ再生成 | 冪等seed、停止付きSQLite snapshot、schema/digest・integrity/FK・fixture照合後の置換、破損/symlink拒否試験 | 全合成データは破棄可能。実データのbackup設計へ転用しない |
-| Q09 人の理解 | README、ADR、Code Tour8地点、依存/通信/sequence図、migration生成ER、debugging、変更演習 | 本人の説明・AIなし変更、実描画/VMでのUI自動操作は未確認 |
+| Q09 人の理解 | README、ADR、Code Tour8地点、依存/通信/sequence図、migration生成ER、debugging、変更演習、MCPでの実UI主要導線/desktop・狭幅の記録 | 本人の説明・AIなし変更・本人の操作は未確認。MCPの確認範囲はUI/UXレビューに限定 |
 | Q10 コメント | TSのnamed helper/class/method/type/interfaceの日本語TSDoc、moduleの概要block、mjsのJSDoc、匿名testの日本語シナリオ。欠落を実ESLintで拒否。外部ライブラリ/パターン/設定値の理由も使用箇所に補足 | 内容の正確さ/有用性と本人の理解はlintだけで証明しない |
 
 ## テナント分離
@@ -63,3 +67,25 @@ git-secretsのproviderがSQLの主キー宣言を誤検知する環境では、r
 ## host公開経路の追加検証
 
 container内smokeだけでは、Engine 29.9.2のinternal-only networkでhost公開portが生成されない問題を検出できなかった。専用の通常bridgeと127.0.0.1だけへの公開へ修正し、hostのhealth 200とCRUD smokeの成功を確認した。外向き通信のnetwork強制遮断は保証しない。launcherの追加3試験は修正前の2失敗/5 error（subtestを含む）から、既存を含む18試験の成功を確認した。CIにもruntimeの起動・host/CRUD smoke・常時停止を追加した。最終headの結果はPR #10を参照する。
+
+## 共通必須機能の対応
+
+2026-12-16の継続実装。[COMMON](../../../docs/COMMON.md)と[CAPABILITIES](../../../docs/CAPABILITIES.md)に照合した。01はユーザー指示により簡素な基準のままとし、02の最小要件を省略する理由にはしない。業務コードの変更はpresentationだけで、DB schema・tenant・状態/version契約は維持した。
+
+| 必須項目 | コード・自動試験 | 実画面の確認 |
+|---|---|---|
+| CRUD相当 | serviceのcreate/get/update/transition、repositoryのSQL、HTTP試験。削除は退職者のarchive、復元はrestore | 登録・詳細・部署編集・退職・削除・復元・復職を実操作 |
+| 一覧・検索・絞込 | list schemaとrepository.list。氏名部分一致、部署完全一致、status/archived、件数のtenant境界 | 氏名＋部署で1件、退職＋削除中だけで1件、通常一覧から非表示 |
+| 整列・上限page | name/department allowlist、ID tie-break、既定20/最大50/page1000、repository/HTTPの拒否試験 | 部署・氏名順の選択、3件表示で次/前、条件保持と行の変化 |
+| 合成identity・権限 | Sessions→identify→membership、service editor、repository再認可。security試験は拒否後のDB不変も確認 | A閲覧者の読取、保存buttonなし、所属不一致403、Bへの正当切替、logout |
+| tenant分離 | A/Bの同じlocal ID、B専用900のread/write404、副作用不変、全業務SQLのtenant条件 | 同じ詳細URLでA001/B001、B一覧は2件。直接改変の拒否はHTTP/実DBの試験 |
+| validation・安全なerror | Zod、Origin/CSRF、escape、番号一意、8KiB、form-recovery試験4件 | 初回401案内、重複409、番号修正で再登録。許可した有効項目だけ保持 |
+| 永続化・主要整合性 | 実SQLite、再接続/冪等seed、独立2接続version競合、書込失敗・回復、snapshot | 複数ページ間で変更値を参照。再起動/競合/故障は既存の実TCP・DB演習記録 |
+| 固有の業務操作 | 退職部署変更禁止、在籍中archive不可、番号再利用不可、restoreとreinstateの分離 | 復元直後は退職、別操作で復職、各保存でversion更新 |
+| 安全な追跡 | server生成request IDとallowlistログ、security試験 | browserのheader/body値は非収集。ログの契約はHTTP試験で確認 |
+
+追加したform-recovery試験はRed 4失敗→Green 4成功。失敗時にも本文/CSRFをassertionへ出さない。実UIは[レビュー](ui-ux-review.md)と[8captureの追加証拠](ui-review-followup-evidence.json)へ対応付けた。集計・CSV・一括処理・queue・cacheを全app必須とせず、担当教材で学ぶ。本人の操作/理解・AIなし変更は未確認のままであり、技術検証と総合Tier 1完了を区別する。
+
+今回の最終Docker内make checkは63試験・共通48試験、型/lint/TSDoc/整形/build/ER同期/secret scan/計画・metadata・Python検査が成功した。今回の差分のGitHub CIは未実行。通常の02へ既存volumeを保持して反映し、host公開healthと実TCP smokeも成功した。smokeは専用の合成社員を通常DBへ追加する既存の契約である。一時UI確認用app/DBは破棄した。
+
+2026-12-16の追加指示で全教材のscreenshotsフォルダを例外なくGit除外にした。READMEから画像の埋込みを除き、操作記録とAXの証拠は維持する。履歴中の画像掲載済みという記述は指示変更前の状態を表す。

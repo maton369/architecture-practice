@@ -275,6 +275,9 @@ tbody tr:hover {
 .error .button {
   margin-top: 1rem;
 }
+.form-feedback {
+  margin-bottom: 1.5rem;
+}
 .empty {
   padding: 2rem;
   text-align: center;

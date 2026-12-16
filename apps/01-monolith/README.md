@@ -39,10 +39,7 @@ make up
 
 コードのコメントは[main.goを見本にした形式](../../docs/COMMENT_STYLE.md)で、ファイルの役割と処理経路、必要な契約・判断理由を説明する。
 
-![単一Goバイナリ内のweb、library、storeとSQLiteの処理経路](docs/screenshots/architecture.svg)
-
-これは実装の構成図で、UIスクリーンショットではありません。通常の方針ではホストのブラウザー自動化は禁止です。この作業ではユーザーの明示承認を得た一回限りの例外としてPlaywrightでUIを確認しました。画面画像とJSON結果は無視対象の`.cache/playwright-ui-*`にあり、READMEやGitには含めていません。この実行は今後のホスト自動化を許可するものではありません。
-
+単一Goバイナリ内のweb、library、storeとSQLiteの処理経路は[構成図](docs/architecture.md)を参照する。2026-12-16のユーザー指示で、各教材のscreenshotsフォルダはGit管理対象外とし、構成図のSVGやUI画像もこのフォルダからは公開しない。実UIの操作記録は[演習記録](docs/exercise-log.md)に残す。browser操作の現在の方針は[共通規約](../../AGENTS.md)を正とする。
 
 データ構造は[生成されたER図とschema文書](docs/schema/README.md)を参照してください。migrationから再生成し、`make check`で差分を確認します。
 
