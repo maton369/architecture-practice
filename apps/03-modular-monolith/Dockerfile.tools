@@ -8,6 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
     && /opt/quality/bin/pip install --no-cache-dir ruff==0.15.14 \
     && rustup component add rustfmt clippy llvm-tools-preview
 ENV PATH="/opt/quality/bin:${PATH}" CARGO_BUILD_JOBS=1
+COPY tools/sql/requirements.txt /tmp/sql-requirements.txt
+RUN /opt/quality/bin/pip install --no-cache-dir -r /tmp/sql-requirements.txt
 WORKDIR /workspace/apps/03-modular-monolith
 COPY apps/03-modular-monolith/tools.lock.json ./
 COPY apps/03-modular-monolith/scripts/install_tools.py scripts/install_tools.py

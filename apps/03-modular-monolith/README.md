@@ -28,11 +28,14 @@ make test
 make coverage
 make bench
 make erd-check
+make sql-check
 make inspect
 make smoke
 ```
 
 型・rustfmt・Clippy/Cargo警告・private宣言を含むRustdoc・crate/SQL境界・実compilerの違反例・実SQLite・HTTP・secret scan・ER同期を`make check`へまとめます。`make smoke`はhostの公開healthを実TCPで確認後、container内の専用一時DBで実login→注文/再送→取消し→logout→削除を確認します。通常DBを使うHTTP CRUD試験ではありません。coverage/benchmarkはローカルの計測であり、方式間の性能比較ではありません。[debugging](docs/debugging.md)、[演習](docs/exercises.md)、[実施記録](docs/exercise-log.md)、[品質](docs/quality.md)で実施/未実施を区別します。
+
+SQLの読み方と書き方は[共通SQL規約](../../docs/SQL_STANDARDS.md)に従います。`make sql-format`は03のmigrationを整形してDDL/ERを再生成し、`make format`はこれにRustの整形も含めます。SQLFluffの整形・構文検査は`make check`とCIで実行します。既存01/02のmigrationやRust文字列内のSQLは今回の自動整形対象に含めません。
 
 ## 保持・復旧・撤収
 

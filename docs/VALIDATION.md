@@ -110,3 +110,9 @@ Docker runtimeの構築/公開health/smoke/checkpoint/down/backup/restore/rollba
 無料の公式公開資料3件から競合の料金/用途を確認し、[簡易事業計画](../apps/03-modular-monolith/docs/discovery/business-brief.md)に販売/検証の順序と採算未達への条件をまとめた。市場/価格/獲得/継続の自社入力は引き続き仮定で、LTV/CAC=2.3904を未達として維持。学習は続行、商用化と広告は保留と判断した。顧客への連絡・有料調査・広告・実販売は行っていない。
 
 Dockerのmake checkとsample図/採算・CAC閾値・文書参照/spec検査は成功。実行コードやインフラの変更はなく、今回の検証範囲と件数は[03品質記録](../apps/03-modular-monolith/docs/quality.md)へ記録した。
+
+## 2026-12-17: SQL規約と03への適用
+
+[SQL規約](SQL_STANDARDS.md)へ書式・命名・責務/判断コメント・制約・適用履歴の扱いを集約した。SQLFluffのSQLite方言をDocker内に固定し、03のmake check/formatと既存CIへ接続した。整形前の違反検出、整形後の成功、構文不備とinline抑制の拒否を確認。03の初期DDLはSQL tokenと実SQLite metadata・版番号が変更前後で一致し、02のdigest付きmigrationとDBデータは変更していない。
+
+make check、文書参照/spec、git diff --checkが成功。Rust 42・doctest 5・補助Python 5・共通Python 51試験、型/lint/整形/SQL/ER/secret scan等の結果と検査の限界は[03品質記録](../apps/03-modular-monolith/docs/quality.md)に記録した。本人の理解とhosted CIをローカル検査で代用しない。
