@@ -34,6 +34,19 @@ def checkpoint_results():
 class LaunchControlTests(unittest.TestCase):
     """lifecycle controllerの単一product・lock・削除安全性を検証する."""
 
+    def test_rust_smoke_checks_the_published_port_and_own_binary(self):
+        """03もhost到達性の確認後に専用CLIの整合性smokeを呼ぶ."""
+        with (
+            patch("labctl.active_projects", return_value=["arch-03-modular-monolith"]),
+            patch("labctl.exclusive_lock", return_value=nullcontext()),
+            patch("labctl.check_host_health") as health,
+            patch("labctl.subprocess.run") as run,
+        ):
+            execute("smoke", "03-modular-monolith")
+        health.assert_called_once_with("03-modular-monolith")
+        self.assertIn("/commerce", run.call_args.args[0])
+        self.assertEqual(run.call_args.args[0][-1], "smoke")
+
     def test_smoke_probes_host_before_container_business_checks(self):
         """container内だけ正常でもhostから到達しなければ成功にしない."""
         with (
@@ -104,8 +117,9 @@ class LaunchControlTests(unittest.TestCase):
         self.assertEqual(
             runtime_command("02-layered"), ["node", "/app/.build/cmd/directory.js"]
         )
+        self.assertEqual(runtime_command("03-modular-monolith"), ["/commerce"])
         with self.assertRaises(RuntimeError):
-            runtime_command("03-modular-monolith")
+            runtime_command("04-service-based")
 
     def test_node_checkpoint_checks_the_actual_node_http_health(self):
         """正常artifact保存前に02用の実行入口でhealthを確認する."""

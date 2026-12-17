@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 video metadata・asset・transcode jobのcreate/read/update/cancel/delete相当とtitle/status/date検索・created/video ID順pageを定義する。tenant contextはweb→outbox→worker→file/outputへ伝搬し、完了APIで再認可する。公開済み成果物は削除せず明示的なunpublish/retention操作を使う。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: fixture動画投稿、変換進捗・再生。公開済みの短い合成fixture（10秒・5MB以内）だけ使用。受信→検証→低解像度変換→公開。変換完了前は公開しない、job再送で公開結果1件。

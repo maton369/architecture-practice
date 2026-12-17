@@ -78,20 +78,25 @@ def runtime_command(slug):
     commands = {
         "01-monolith": ["/library"],
         "02-layered": ["node", "/app/.build/cmd/directory.js"],
+        "03-modular-monolith": ["/commerce"],
     }
     if slug not in commands:
         raise RuntimeError("No runtime command for this product")
     return commands[slug]
 
 
-def check_host_health():
-    """02の公開localhostをhostから確認し、container内だけの成功を除外する.
+def check_host_health(slug="02-layered"):
+    """実装済み02/03の公開localhostをhostから確認し、container内だけの成功を除外する.
 
-    smokeがDBへ試験用社員を追加する前に呼ぶ。固定URLだけへ接続し、redirectや
+    各教材固有の業務smokeを実行する前に呼ぶ。固定URLだけへ接続し、redirectや
     proxyを経由せず、5秒・1024byte以内の正常healthだけを受け付ける。
     応答本文や認証情報は例外へ含めない。
     """
-    connection = HTTPConnection("127.0.0.1", 18002, timeout=5)
+    ports = {"02-layered": 18002, "03-modular-monolith": 18003}
+    if slug not in ports:
+        raise RuntimeError("No published health port for this product")
+    port = ports[slug]
+    connection = HTTPConnection("127.0.0.1", port, timeout=5)
     try:
         connection.request("GET", "/health")
         response = connection.getresponse()
@@ -101,10 +106,12 @@ def check_host_health():
             or len(body) > 1024
             or json.loads(body) != {"status": "ok"}
         ):
-            raise RuntimeError("02 localhost health failed; check published port 18002")
+            raise RuntimeError(
+                f"{slug} localhost health failed; check published port {port}"
+            )
     except (OSError, HTTPException, ValueError) as exc:
         raise RuntimeError(
-            "02 localhost health failed; check published port 18002"
+            f"{slug} localhost health failed; check published port {port}"
         ) from exc
     finally:
         connection.close()
@@ -209,9 +216,10 @@ def execute(action, slug):
         if action in ["checkpoint", "rollback"] and slug not in {
             "01-monolith",
             "02-layered",
+            "03-modular-monolith",
         }:
             raise RuntimeError(
-                "Image checkpoints cover only the implemented 01/02 single-app products"
+                "Image checkpoints cover only the implemented 01/02/03 single-app products"
             )
         image = f"arch-{slug}-app"
         if action == "checkpoint":
@@ -250,13 +258,16 @@ def execute(action, slug):
                 "60",
             ]
         elif action == "smoke":
-            if slug != "02-layered":
+            if slug not in {"02-layered", "03-modular-monolith"}:
                 raise RuntimeError(
                     "Use the product-specific make smoke for this product"
                 )
             if f"arch-{slug}" not in active:
                 raise RuntimeError("Start the product before running its HTTP smoke")
-            check_host_health()
+            if slug == "02-layered":
+                check_host_health()
+            else:
+                check_host_health(slug)
             command = [
                 *compose,
                 "exec",

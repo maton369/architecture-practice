@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 画面2枚: 口座・残高・履歴、入出金。tenantごとの合成口座を開設し、口座一覧・照会・入出金・訂正・閉鎖をcommand/eventで表す。通常のupdate/deleteは履歴の正本と矛盾するため、訂正eventをupdate相当、閉鎖eventをdelete相当とし、過去eventは変更・削除しない。ledger一覧はtype filter・date range検索、stream sequence＋event ID順のstable paginationを持つ。入出金は1〜1000000の整数円、残高は負にしない。同じcommand_idで二重反映しない。送金・金利・複式簿記は対象外。
 
 tenant-qualified stream/account keyとmembershipを全command/queryで検証する。具体的なEvent Sourcingのread/write契約は[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。

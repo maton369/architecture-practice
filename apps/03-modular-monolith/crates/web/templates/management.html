@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/style.css"><title>店舗{{ tenant }}の管理</title>
+<body><main>
+<header><h1>店舗{{ tenant }}の管理</h1><p>{{ username }} ・ {% if editor %}編集可能{% else %}閲覧のみ{% endif %}</p>
+<nav aria-label="業務画面"><a href="/commerce?view=products">商品と在庫</a><a href="/commerce?view=orders">注文履歴</a>
+<form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>ログアウト</button></form></nav></header>
+{% if !feedback.is_empty() %}<p role="status" class="success">{{ feedback }}</p>{% endif %}
+{% if !message.is_empty() %}<p role="alert">{{ message }}</p>{% endif %}
+{% if !retained.key.is_empty() %}
+<section><h2>注文結果の確認・再送</h2><p>同じキーと内容で再送します。すでに確定していれば同じ注文が表示されます。表示後の価格へ黙って置き換えることはありません。</p>
+<form method="post" action="/orders">{% include "common-fields.html" %}
+<input type="hidden" name="product_id" value="{{ retained.product_id }}"><input type="hidden" name="product_version" value="{{ retained.product_version }}"><input type="hidden" name="key" value="{{ retained.key }}"><input type="hidden" name="quantity" value="{{ retained.quantity }}"><p>商品ID {{ retained.product_id }} / 数量 {{ retained.quantity }}</p><button>同じ注文を確認・再送する</button></form></section>
+{% endif %}
+{% if view == "products" %}{% include "products.html" %}
+{% else if view == "orders" %}{% include "orders.html" %}
+{% else %}{% include "detail.html" %}{% endif %}
+</main></body></html>

@@ -1,0 +1,35 @@
+<h2>商品と在庫</h2>
+{% if !checkout %}<p role="status">新規注文は停止中です。履歴の閲覧・取消しは利用できます。</p>{% endif %}
+<form method="get" action="/commerce" class="filters">
+<input type="hidden" name="view" value="products">
+<label>検索する商品名<input name="q" maxlength="100" value="{{ query.q }}"></label>
+<label>検索する分類<input name="category" maxlength="40" value="{{ query.category }}"></label>
+<label>在庫<select name="availability"><option value="all"{% if query.availability == "all" %} selected{% endif %}>すべて</option><option value="in_stock"{% if query.availability == "in_stock" %} selected{% endif %}>在庫あり</option><option value="sold_out"{% if query.availability == "sold_out" %} selected{% endif %}>在庫なし</option></select></label>
+<label>販売状態<select name="archived"><option value="active"{% if query.archived == "active" %} selected{% endif %}>販売中</option><option value="stopped"{% if query.archived == "stopped" %} selected{% endif %}>販売停止</option><option value="all"{% if query.archived == "all" %} selected{% endif %}>すべて</option></select></label>
+<label>並び順<select name="sort">
+<option value="name_asc"{% if query.sort == "name_asc" %} selected{% endif %}>名前の昇順</option><option value="name_desc"{% if query.sort == "name_desc" %} selected{% endif %}>名前の降順</option>
+<option value="category_asc"{% if query.sort == "category_asc" %} selected{% endif %}>分類の昇順</option><option value="category_desc"{% if query.sort == "category_desc" %} selected{% endif %}>分類の降順</option>
+<option value="price_asc"{% if query.sort == "price_asc" %} selected{% endif %}>価格の昇順</option><option value="price_desc"{% if query.sort == "price_desc" %} selected{% endif %}>価格の降順</option></select></label>
+<input type="hidden" name="size" value="{{ query.size }}"><button>検索する</button><a href="/commerce?view=products">条件をリセット</a></form>
+{% include "pagination.html" %}
+{% if editor %}
+<details{% if !message.is_empty() %} open{% endif %}><summary>商品を登録する（上限100件）</summary>
+<form method="post" action="/products">{% include "common-fields.html" %}
+<label>SKU（登録後は変更不可）<input name="sku" required pattern="[A-Za-z0-9-]{1,20}" maxlength="20" value="{{ retained.sku }}"></label>
+<label>登録する商品名<input name="name" required maxlength="100" value="{{ retained.name }}"></label><label>登録する分類<input name="category" required maxlength="40" value="{{ retained.category }}"></label>
+<label>登録する単価（円）<input type="number" name="price" required min="1" max="1000000" value="{{ retained.price }}"></label><label>初期在庫<input type="number" name="quantity" required min="0" max="10000" value="{{ retained.quantity }}"></label><button>商品と在庫を登録する</button></form></details>
+{% endif %}
+{% if products.is_empty() %}<p role="status">条件に一致する商品はありません。検索条件を変更してください。</p>{% endif %}
+{% for row in products %}
+<article><h3>{{ row.item.product.name }}</h3><p>{{ row.item.product.sku }} ・ {{ row.item.product.category }} ・ {{ row.item.product.price }}円 ・ 在庫 {{ row.item.stock.quantity }}個</p><p class="meta">商品ID {{ row.item.product.id }} / 商品version {{ row.item.product.version }} / 在庫version {{ row.item.stock.version }} ・ {% if row.item.product.archived %}販売停止{% else %}販売中{% endif %}</p>
+{% if editor %}
+{% if !row.item.product.archived && checkout %}<form method="post" action="/orders">{% include "common-fields.html" %}
+<input type="hidden" name="product_id" value="{{ row.item.product.id }}"><input type="hidden" name="product_version" value="{{ row.item.product.version }}"><input type="hidden" name="key" value="{{ row.key }}">
+<label>{{ row.item.product.name }}の注文数量<input type="number" name="quantity" required min="1" max="99" value="1"></label><button>{{ row.item.product.name }}を注文する</button></form>{% endif %}
+<details><summary>{{ row.item.product.name }}を編集・在庫補正する</summary>
+<form method="post" action="/products/{{ row.item.product.id }}">{% include "common-fields.html" %}<input type="hidden" name="version" value="{{ row.item.product.version }}">
+<label>{{ row.item.product.name }}の商品名<input name="name" required maxlength="100" value="{{ row.item.product.name }}"></label><label>{{ row.item.product.name }}の分類<input name="category" required maxlength="40" value="{{ row.item.product.category }}"></label><label>{{ row.item.product.name }}の単価（円）<input type="number" name="price" required min="1" max="1000000" value="{{ row.item.product.price }}"></label><button>{{ row.item.product.name }}を更新する</button></form>
+<form method="post" action="/products/{{ row.item.product.id }}/stock">{% include "common-fields.html" %}<input type="hidden" name="version" value="{{ row.item.stock.version }}"><label>{{ row.item.product.name }}の補正後の在庫<input type="number" name="quantity" required min="0" max="10000" value="{{ row.item.stock.quantity }}"></label><button>{{ row.item.product.name }}の在庫を補正する</button></form>
+{% if !row.item.product.archived %}<details><summary>販売停止の確認</summary><p>SKUと注文履歴を残して新規注文を止めます。</p><form method="post" action="/products/{{ row.item.product.id }}/archive">{% include "common-fields.html" %}<input type="hidden" name="version" value="{{ row.item.product.version }}"><button class="danger">販売停止を確定する</button></form></details>{% endif %}</details>
+{% endif %}</article>{% endfor %}
+{% include "pagination.html" %}

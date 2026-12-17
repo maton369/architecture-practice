@@ -2,7 +2,7 @@
 
 2026-12-16のユーザー指示で01は現状の簡素な基準教材として維持し、追加のtenant-aware要件を遡及実装しない。02〜25には共通の最小機能とtenant境界を適用する。01のテナント分離は実装済み・検証済みと扱わない。 01の既存の所有者/role認可と主要整合性の検査は維持する。
 
-決定日: 2026-12-14。全25プロダクトの実装目標を `quality-tier: 1` とする。**01は実装・技術検証済み。lockfileを含む単一リポジトリのcommit/pushは完了。本人による操作・学習確認が未完了のため、総合未達。02は実装・技術検証中で総合未達、03〜25は計画段階で未達。** S/A/Bは学習優先度で、品質Tierとは別の軸。
+決定日: 2026-12-14。全25プロダクトの実装目標を `quality-tier: 1` とする。**01は実装・技術検証済み。lockfileを含む単一リポジトリのcommit/pushは完了。本人による操作・学習確認が未完了のため、総合未達。02/03は実装・ローカル技術検証済みで本人の確認を含む総合完了は未達、04〜25は計画段階で未達。** S/A/Bは学習優先度で、品質Tierとは別の軸。
 
 読む順は[PLAN.md](PLAN.md) → 本書 → [COMMON.md](COMMON.md) → 個別計画。要件の根拠はquality-tierスキルの判定、tier-requirements.md、secure-coding.md、operations.md。共通基準は本書に集約し、各個別計画には固有の業務ルールと実験を残す。
 
@@ -10,7 +10,7 @@
 
 本人だけがこのPCで操作し、すべて合成データを使う学習用MVPである。実在の個人情報、他人の実アカウント、実決済、一般公開、配布、実際の金融・保険業務、認証基盤の提供は含まない。銀行・保険・人事・チャットというドメイン名だけで品質Tierを格上げしない。
 
-合成ユーザー切替とセッションは認可試験用fixtureに限定する。会員登録、実ユーザーのパスワード管理、独自のOIDC/認証サービスは実装しない。外部認証への依存も追加しない。fixtureはlocalhostの教材内だけで有効とし、公開サービスに使える認証方式として扱わない。
+01/02は既存の合成利用者切替を維持する。2026-12-17ユーザー指示により03〜25は[ローカルログイン](COMMON.md#03以降のローカルログイン)を必須とし、合成passwordのKDF検証・sessionの発行/失効を実装する。会員登録、実ユーザーのpassword管理、独自のOIDC/認証サービス、外部認証への依存は追加しない。localhostの教材内だけで有効とし、公開サービスの認証として扱わない。
 
 公開・配布・実データ・他人の利用を追加する場合は、その機能の着手前にTier判定を見直す。Tier 1のまま機能だけ広げない。現在の制約では全プロダクトの目標をTier 1とし、機能別のTier overrideは設定しない。
 
@@ -29,13 +29,13 @@
 | Q07 | ローカルで故障を見つけ、元に戻せる | エラーログと、主要HTTP導線またはCLIのsmoke checkを1本用意。故障注入で失敗を検知し、直前の正常artifact/ソース状態へ戻す手順をREADMEに記載。外部エラー収集・スマホ通知は導入しない |
 | Q08 | データを失ってよい範囲と再生成方法を明示 | 全データは破棄可能な合成データ。seedによる再生成を確認。演習途中の保存が必要なDB/fileは停止付きexport/backup・restore手順をREADMEへ記載し、使用するなら復元確認。自動backup基盤は要求しない |
 | Q09 | 人が動かし、理解・修正できる資料を残す | README、軽量ADR、Code Tour、依存/通信図、debugging、exercise-log。リレーショナルDBがあればmigrationから生成したER図を含め、`make check`で同期を確認。入口→業務→保存/送信の経路を本人が説明し、指定変更をAIなしで実施。人間の理解は別途確認 |
-| Q10 | 言語標準に沿うdocstring/doc commentをすべてのfirst-party module・名前付き宣言に付ける | Goの全function/method/type（private・testを含む）は識別子から始まる日本語doc comment、Pythonの全module/class/function/method（private・nested・testを含む）はGoogle形式の日本語docstringを付ける。Go/Python AST checkerとRuff、02のTypeScriptはnamed function/class/method/type/interfaceとtest helperの日本語TSDocを独自ESLintとtsdoc/syntaxで検査し、moduleは概要block comment、JS/mjsはJSDocとする。匿名test callbackは日本語シナリオ名とし、これらを `make check` で実行する。生成物・third-party/vendorは範囲外。意味の正確さと有用性は人がレビュー |
+| Q10 | 言語標準に沿うdocstring/doc commentをすべてのfirst-party module・名前付き宣言に付ける | Goの全function/method/type（private・testを含む）は識別子から始まる日本語doc comment、Pythonの全module/class/function/method（private・nested・testを含む）はGoogle形式の日本語docstringを付ける。Go/Python AST checkerとRuff、02のTypeScriptはnamed function/class/method/type/interfaceとtest helperの日本語TSDocを独自ESLintとtsdoc/syntaxで検査し、moduleは概要block comment、JS/mjsはJSDocとする。匿名test callbackは日本語シナリオ名とし、これらを `make check` で実行する。03のRustはcrate/moduleのRustdoc、公開宣言のmissing_docsとprivate/test/helperを含むsyn AST検査、実compilerのprivacy/寿命fixtureをmake checkで実行する。生成物・third-party/vendorは範囲外。意味の正確さと有用性は人がレビュー |
 
 一括の高いカバレッジ目標、全画面E2E、監視基盤、CI/CD、Kubernetes、HA、SLO、クラウド配備はTier 1達成の必須条件にしない。必要なサービス分割、RLS、Saga補償、grid、図やCode Tourはアーキテクチャの学習要件であり、Tier 1を理由に削除しない。
 
 ## スキルの既定と本教材での適用
 
-quality-tierの認証外部委譲は、本物の認証・決済を実装しないことで対応する。合成アカウントのfixtureを本番認証として数えない。外部サービス禁止のため、エラー収集・死活確認はローカルログとsmoke checkへ置き換える。通知やCIの導入ではなく、同じ失敗をローカルで検知できることを確かめる。
+03以降のローカルログインは、認証外部委譲というquality-tierの一般推奨より、ユーザーの外部認証禁止・ローカル完結・ログイン必須を優先する学習用の例外。安全な既存KDF/比較APIを使い、該当する認証/セッションのASVS項目も選別して確認する。合成アカウントの認証を本番認証の達成として数えない。外部サービス禁止のため、エラー収集・死活確認はローカルログとsmoke checkへ置き換える。通知やCIの導入ではなく、同じ失敗をローカルで検知できることを確かめる。
 
 ASVSの適用表では、非公開localhost HTTPと公開HTTPS、合成fixtureと実認証などの違いを明記する。「Tier 1目標」をASVS認証や公開サービスとしての安全性の証明とは呼ばない。
 
@@ -49,4 +49,4 @@ ASVSの適用表では、非公開localhost HTTPと公開HTTPS、合成fixture�
 
 Q03/Q04/Q06のSQL・HTTP境界には[セキュアコーディング規約](CODING_STANDARDS.md)を適用する。値バインドは採用する実DB/driver、middleware拒否は実際のrouter経由で確認し、statusだけでなく下流呼出し0回・保存状態不変を証拠に含める。静的ルールは危険例の失敗と安全例の成功を確かめる。規約追加だけでは検査導入済み・既存アプリ合格へ変更しない。
 
-この基準追加時点の作業は計画と文書検査まで。その後01、02の実装指示によりコード・必要依存・検査・CLAUDE.mdを作成した。02の技術検証と未達は[02品質記録](../apps/02-layered/docs/quality.md)に残す。03以降とAWSは未実施。Terraformの未検証事項は[VALIDATION.md](VALIDATION.md)に残し、将来AWSへの移植完了を判定する際には別途解消する。
+この基準追加時点の作業は計画と文書検査まで。その後01、02の実装指示によりコード・必要依存・検査・CLAUDE.mdを作成した。02の技術検証と未達は[02品質記録](../apps/02-layered/docs/quality.md)に残す。03は[Rust版の品質記録](../apps/03-modular-monolith/docs/quality.md)へ証拠を残した。04以降とAWSは未実施。Terraformの未検証事項は[VALIDATION.md](VALIDATION.md)に残し、将来AWSへの移植完了を判定する際には別途解消する。

@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 room/member管理のCRUD、message history read、postとtombstone、room/author/date検索・created/message ID順pageを定義する。routerがtenantをcellへ割当て、各cellも受入tenantとrowを照合する。セル内のpool分離を省略しない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: チャット（手動更新）、割当・セル状態。合成4社を各セル2社。投稿・履歴。tenant/roomの所属確認、message_idで二重投稿防止。リアルタイム配信・添付・社間DMは省く。

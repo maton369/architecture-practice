@@ -1,0 +1,10 @@
+<h2>注文履歴</h2><form method="get" action="/commerce" class="filters"><input type="hidden" name="view" value="orders">
+<label>注文時の商品名<input name="q" maxlength="100" value="{{ query.q }}"></label>
+<label>注文状態<select name="state"><option value="">すべて</option><option value="ordered"{% if query.state == "ordered" %} selected{% endif %}>注文中</option><option value="cancelled"{% if query.state == "cancelled" %} selected{% endif %}>取消済み</option></select></label>
+<label>履歴の範囲<select name="hidden"><option value="">通常の履歴</option><option value="true"{% if query.hidden == "true" %} selected{% endif %}>非表示履歴も含める</option></select></label>
+<label>並び順<select name="sort"><option value="created_desc"{% if query.sort == "created_desc" %} selected{% endif %}>作成日時の降順</option><option value="created_asc"{% if query.sort == "created_asc" %} selected{% endif %}>作成日時の昇順</option><option value="amount_desc"{% if query.sort == "amount_desc" %} selected{% endif %}>金額の降順</option><option value="amount_asc"{% if query.sort == "amount_asc" %} selected{% endif %}>金額の昇順</option></select></label>
+<input type="hidden" name="size" value="{{ query.size }}"><button>検索する</button><a href="/commerce?view=orders">条件をリセット</a></form>
+{% include "pagination.html" %}
+{% if orders.is_empty() %}<p role="status">条件に一致する注文はありません。</p>{% endif %}
+{% for order in orders %}<article><h3><a href="/orders/{{ order.id }}">注文 #{{ order.id }} — {{ order.name }}</a></h3><p>{{ order.price }}円 × {{ order.request.quantity }}個 = {{ order.total }}円</p><p>{% if order.state == "ordered" %}注文中{% else %}取消済み{% endif %}{% if order.hidden %} ・ 履歴非表示{% endif %} / UTC epoch {{ order.created_at }}</p></article>{% endfor %}
+{% include "pagination.html" %}

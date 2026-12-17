@@ -90,3 +90,11 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 ユーザーの「01はシンプルのままでいい」という指示で、01は追加tenant要件の遡及実装から外す。既存の所有者/role認可・整合性の検査は維持し、tenant分離を実装済みと偽らない。COMMON/TENANCY/CAPABILITIES/PLAN/QUALITY_TIER1と計画spec・01個別計画に明記した。上記の「01のtenant実装を測定」等は判断変更前の記録であり、現在の見積もりは02の実測を起点にする。
 
 02の最小機能の対応とUI改善、63試験・共通48試験の成功は[品質記録](../apps/02-layered/docs/quality.md#共通必須機能の対応)へ集約する。本人の理解、他教材の実装、Terraform本体の検証、AWS配備は確認済みとしない。
+
+## 2026-12-17: 03のRust実装とログイン契約
+
+ユーザーが承認した要件・設計・実装順序を、追加選択のRust＋Axum＋rusqliteへ対応させた。商品・在庫・注文の公開crate APIと同じSQLite Tx、実passwordログイン/店舗/役割、CRUD相当と検索/filter/sort/pageを実装した。[03品質記録](../apps/03-modular-monolith/docs/quality.md)に実行結果、[自己監査](../apps/03-modular-monolith/docs/security-audit.md)に規約/ASVSの選別、[一時MCPのUI/UX操作](../apps/03-modular-monolith/docs/ui-ux-review.md)に観測・改善・限界を集約する。
+
+Docker runtimeの構築/公開health/smoke/checkpoint/down/backup/restore/rollback/destroy/reseedを確認した。TTY設定した使い捨て4アカウントがrestoreで0へ戻り、削除後に53商品/5注文が再生成された。03は停止済み、通常volumeは未初期化の合成fixtureだけである。本人の演習・理解、Terraform本体のfmt/validate/mock test/tflint、AWS配備は未確認/未実施を維持する。
+
+03〜25の共通ローカルログイン契約はCOMMONへ集約し、23計画の参照欠落を検出する負例と検査を追加した。04以降のアプリは実装していない。Rust規約/AST/実compiler/CIの設定追加と、実行成功の証拠を分けて扱う。

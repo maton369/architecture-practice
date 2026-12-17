@@ -81,3 +81,14 @@
 3. WHEN sources are used THE SYSTEM SHALL provide working references and identify whether each is official guidance, a company report, or a sample; it SHALL NOT present an unverified claim as an adoption fact.
 4. WHEN static plan checks or tests are applicable THE SYSTEM SHALL run them and report exact results, including checks not run or human-only evidence that remains outstanding.
 5. THE SYSTEM SHALL preserve the distinction between curriculum-plan completion, application implementation status, and the learner's own completion of each project.
+
+### Requirement 8
+**User Story:** As a learner, I want 03以降で実際のローカルログインを体験したい, so that 合成利用者の選択だけに認証を隠さず認可との違いを学べる。
+
+2026-12-17ユーザー指示により追加。既存01/02には遡及しない。各アプリの内部設計と実装は着手時に具体化する。
+
+#### Acceptance Criteria
+1. THE SYSTEM SHALL 03〜25の全個別計画から共通のローカルログイン契約を参照し、利用者名/password検証・logout・sessionの回転/失効・認証後のtenant/role認可・拒否試験を最低要件にする。
+2. THE SYSTEM SHALL 外部認証を使わず、合成accountと安全な既存password KDFを利用する。CLIと内部workerの主体も区別し、認証のためだけに不要なDB/共通認証serviceを増やさない。
+3. THE SYSTEM SHALL 業務画面とは別に最小のログイン画面1枚を許可し、会員登録・メール・実顧客・実password・公開認証基盤へ範囲を広げない。
+4. WHEN 計画から03以降のログイン契約参照が欠落する THE SYSTEM SHALL 静的検査と負例試験で検出する。文書や参照検査の成功をアプリの認証実装・Tier達成と扱わない。

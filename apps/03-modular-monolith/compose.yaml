@@ -1,0 +1,37 @@
+name: arch-03-modular-monolith
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: apps/03-modular-monolith/Dockerfile
+    image: arch-03-modular-monolith-app:latest
+    ports:
+      - "127.0.0.1:18003:8080"
+    volumes:
+      - commerce-data:/data
+    environment:
+      PUBLIC_ORIGIN: http://127.0.0.1:18003
+      CHECKOUT_ENABLED: ${CHECKOUT_ENABLED:-true}
+      COMMERCE_READONLY: ${COMMERCE_READONLY:-false}
+    labels:
+      architecture.practice.lab: "03-modular-monolith"
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, /commerce, -mode, health]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+      start_period: 3s
+    stop_grace_period: 8s
+    logging:
+      driver: local
+      options:
+        max-size: "1m"
+        max-file: "2"
+volumes:
+  commerce-data:

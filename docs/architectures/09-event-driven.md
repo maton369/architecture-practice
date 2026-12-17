@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 sensor configurationとalarmのCRUD/acknowledge/close、readingのappend-only履歴を定義する。filterはsensor/time/severity、sortはoccurred_at/seq、page順は安定させる。tenant IDはeventと各consumerのstore/projectionへ含める。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 温度履歴、警報一覧。合成センサー3台、手動／定周期送信、閾値超過の警報作成。event_id重複で警報増加なし。古いseqで最新値を戻さない。外部通知なし。

@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 invoice draftとline itemのCRUD、number/status/date/customer検索・date/number順page、issue/voidを定義する。HTTP/CLI双方がtenant-aware portを通り、確定invoiceは削除せずvoid eventで訂正する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面1枚＋CLI: 明細入力・発行結果。下書きと確定。合計は整数円の数量×単価、税計算は対象外。確定後編集不可、請求書番号は一意。メール・PDF送信なし。

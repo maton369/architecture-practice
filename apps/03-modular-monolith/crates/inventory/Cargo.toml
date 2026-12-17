@@ -1,0 +1,14 @@
+[package]
+name = "lab-inventory"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+lab-core.workspace = true
+lab-identity.workspace = true
+rusqlite.workspace = true

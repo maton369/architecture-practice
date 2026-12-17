@@ -1,0 +1,54 @@
+{
+  "cargo-nextest": {
+    "version": "0.9.152",
+    "platforms": {
+      "arm64": {
+        "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-aarch64-unknown-linux-gnu.tar.gz",
+        "sha256": "ca1f81a5b86533eb45ab97e0064aa88e925e53aab9a698ca6331a7cad1f85f07"
+      },
+      "amd64": {
+        "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "d039b43c3e0958441b6ad0a39c8884d018b3d2e8fb9928f209074b1100b5e17a"
+      }
+    }
+  },
+  "cargo-llvm-cov": {
+    "version": "0.9.4",
+    "platforms": {
+      "arm64": {
+        "url": "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-aarch64-unknown-linux-gnu.tar.gz",
+        "sha256": "ec696360f94e7fca7ab941f4ac234edb5e6172c3132eff7fd6458b240f8d22b9"
+      },
+      "amd64": {
+        "url": "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.4/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "d01fe75620737e7319bedcee93cd3a44d312ed0c0702cff6d4ea3e1a1f98b482"
+      }
+    }
+  },
+  "cargo-chef": {
+    "version": "0.1.78",
+    "platforms": {
+      "arm64": {
+        "url": "https://github.com/LukeMathWalker/cargo-chef/releases/download/v0.1.78/cargo-chef-aarch64-unknown-linux-gnu.tar.xz",
+        "sha256": "a47e13fba89c2895f5a5c3d0844acd2a5fd416eceb3a6f9dfb26e28155099f4e"
+      },
+      "amd64": {
+        "url": "https://github.com/LukeMathWalker/cargo-chef/releases/download/v0.1.78/cargo-chef-x86_64-unknown-linux-gnu.tar.xz",
+        "sha256": "70ef940ef90d04d122f0176fdb8d6c39069191b484a1eaa29b327370c2e1c3c0"
+      }
+    }
+  },
+  "gitleaks": {
+    "version": "8.30.0",
+    "platforms": {
+      "arm64": {
+        "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_arm64.tar.gz",
+        "sha256": "b4cbbb6ddf7d1b2a603088cd03a4e3f7ce48ee7fd449b51f7de6ee2906f5fa2f"
+      },
+      "amd64": {
+        "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz",
+        "sha256": "79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e"
+      }
+    }
+  }
+}

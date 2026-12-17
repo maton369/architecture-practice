@@ -1,0 +1,20 @@
+# 一時DBはcontainer内/tmpだけ。通常のcommerce-data volumeを接続しない。
+name: arch-03-modular-monolith
+services:
+  review:
+    image: arch-03-modular-monolith-dev:local
+    working_dir: /workspace/apps/03-modular-monolith
+    command: [cargo, test, -p, lab-web, --locked, --offline, ui_review_server, --, --ignored, --nocapture]
+    ports: ["127.0.0.1:18003:8080"]
+    volumes:
+      - ./:/workspace/apps/03-modular-monolith
+      - arch-03-modular-monolith-tools_rust-target:/workspace/apps/03-modular-monolith/target
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+volumes:
+  arch-03-modular-monolith-tools_rust-target:
+    external: true

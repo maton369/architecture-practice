@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.data/
+.build/
+.runtime/
+node_modules/
+screenshots/
+screenshot/
+scrennshot/
+target/

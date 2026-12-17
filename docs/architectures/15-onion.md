@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 quoteの作成・参照・改訂・取消とage/rider/status検索・created/ID順pageを定義する。quote snapshotはtenant-scopedなJSON fileへ永続化し、料金表はversion付き共有read-only fixtureとする。計算後の変更は旧snapshotを上書きせず新versionとして保存する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面1枚: 見積入力と内訳。合成年齢18〜80、架空の基本料＋特約、整数円。対象年齢外は拒否、計算versionを記録。契約・引受審査・法令判断は扱わない。

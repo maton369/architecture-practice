@@ -2,7 +2,7 @@
 
 25候補は異なる分類軸を持つ。[PLAN.md](PLAN.md)の順で実装し、各方式は別の小ドメインとして作る。以下のメモリは未実測のアプリ＋依存serviceの予算で、Docker VM/OSの余裕は別に必要。原則1教材だけ起動する。AWSは実行せず、定義と図を読む。
 
-全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01と02は実装し、本人の確認と技術検証の範囲を各品質記録へ分けて残す。03〜25は未実装・未達。
+全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01〜03は実装し、本人の確認と技術検証の範囲を各品質記録へ分けて残す。03はRust/Axum/rusqliteで実passwordログインを持つ。[実測と限界](../apps/03-modular-monolith/docs/quality.md)を参照。04〜25は未実装・未達。
 
 ## 全候補の比較
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [01-monolith](architectures/01-monolith.md) | S | 図書館 | 一括配置・単一Tx | app 1 / SQLite | 0.5GB | 単一Tx | 1 |
 | [02-layered](architectures/02-layered.md) | A前提 | 社員名簿 | 水平3層、下向き依存、TypeScriptの境界schema | Node/Hono app 1 / SQLite | 0.5GB | 単一Tx | 1 |
-| [03-modular-monolith](architectures/03-modular-monolith.md) | S | EC | 公開module API、内部SQLの隠蔽 | app 1 / SQLite | 0.75GB | 跨る単一Tx | 1 |
+| [03-modular-monolith](architectures/03-modular-monolith.md) | S | EC | Rust crateの公開API、private store、同じTxへの束縛 | Rust/Axum app 1 / SQLite | 0.75GB | 跨る単一Tx | 1 |
 | [04-service-based](architectures/04-service-based.md) | S | 人事勤怠 | 粗粒度processと共有schema | edge+HR+勤怠 / PG | 1.5GB | 共有DB行lock | 4 |
 | [05-tenant-pool](architectures/05-tenant-pool.md) | S必須 | プロジェクト | tenant context＋行/RLS | app / PG | 1.5GB | 複合FK・RLS | 2 |
 | [06-tenant-bridge](architectures/06-tenant-bridge.md) | S必須 | 顧客 | schema/role/pool選択 | app / PG | 1.5GB | 各社制約・権限 | 2 |

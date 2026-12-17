@@ -24,6 +24,8 @@ Webが仕事を受け付け、キューから別workerが取り出して実行�
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 report jobとartifactの作成・参照・取消・retry・archiveを扱い、status/type/date検索、created/ID順pageを加える。受付時のtenant contextをoutbox/job/worker/outputへ伝搬し、workerとdownload APIで再認可する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 生成依頼・ジョブ一覧、結果。最大100行の集計帳票。job_idごとに成果物1つ、再試行で二重作成しない。状態はqueued/running/succeeded/failed。

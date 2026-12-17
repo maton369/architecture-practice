@@ -1,0 +1,5 @@
+<nav aria-label="ページ送り">
+{% if !previous.is_empty() %}<a href="{{ previous }}">前のページ</a>{% endif %}
+<span>{{ total }}件 ・ {{ query.page }}ページ目</span>
+{% if !next.is_empty() %}<a href="{{ next }}">次のページ</a>{% endif %}
+</nav>

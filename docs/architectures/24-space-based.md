@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 show/seat/bookingのCRUD相当とsection/row/status/show検索・seat key順pageを定義する。partition keyはtenant/show/seatを含み、reserve/cancelを同一entryのatomic operationで行う。負荷配分とload balancingを混同せず、node failure時の限定範囲を示す。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 座席一覧、予約結果。合成100席、1席の確保と取消。1席の有効確保は最大1件。課金・予約期限・大量ユーザーは省く。全node消失では再seedとし永続性の限界を明記。
