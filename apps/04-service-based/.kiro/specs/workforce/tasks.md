@@ -20,5 +20,6 @@
   - _Requirements: 1.4, 7.4_
 - [x] 9. 実コード教材・図/ER/ADR・自己監査と一時browserを仕上げる
   - _Requirements: 4.4, 8.1, 8.2, 8.3, 8.4_
-- [ ] 10. CIと同一headの検証後にPRをマージする
+- [x] 10. CIを追加しPRを作成する
+  - 同一headの最終検査とmerge結果は[PR #26](https://github.com/maton369/architecture-practice/pull/26)を正とする。ここはコミット時点の実装/準備状態を記録する。
   - _Requirements: 8.2, 8.4_

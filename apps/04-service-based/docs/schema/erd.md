@@ -40,9 +40,9 @@ erDiagram
         text username
         text password_hash
     }
-    employees ||--o{ attendance : "所属"
-    users ||--o{ memberships : "所属"
-    users ||--o{ sessions : "所属"
+    employees ||..o{ attendance : "所属"
+    users ||--o| memberships : "所属"
+    users |o..o{ sessions : "所属"
 ```
 
-PostgreSQL catalogから生成。値は含めない。
+PostgreSQL catalogから生成。値は含めない。実線はFK列が子のPKに含まれる関係、点線はそれ以外。端点はNULL許可と一意制約から生成する。

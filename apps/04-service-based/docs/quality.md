@@ -5,7 +5,7 @@
 ## 実施結果
 
 - product-kickoff L1/specの検査を実装開始前に通過。Python3.14.11/FastAPI0.166.0/Starlette1.10.0/Pydantic2.14.4/Psycopg3.3.10/pool3.3.4、PostgreSQL18.7/Caddy2.11.9をuv.lock/image digestへ固定。
-- `make check`：38試験、Ruff/format/mypy strict（32file）、SQLFluff/AST/ER同期/gitleaks、Tier静的7/7、rootの計画・docstring・54試験・Ruff/formatが成功。実型違反を実mypyが拒否することも確認した。
+- `make check`：39試験、Ruff/format/mypy strict（33file）、SQLFluff/AST/ER同期/gitleaks、Tier静的7/7、rootの計画・docstring・54試験・Ruff/formatが成功。実型違反を実mypyが拒否することも確認した。
 - 実PG・実KDF・HTTPでCRUD相当、別接続の二重出勤/退職競合、rollback、tenant/role/CSRF、session回転/期限/logout/上限、検索/JST半開境界、検索保持/固定通知、HTML escape、schema互換viewを検証。
 - coverageの総合表示75%（statementとbranchを合わせた値）。CLIはpytest計測では0%であり、運用コマンドの実行は別の証拠。高い一律coverage目標や全経路網羅の達成とは扱わない。XMLは`.build/reports/coverage.xml`、CI artifactへ保存する。
 - `make bench`は実PGで出勤→退勤を100回逐次実行。結果は`.build/reports/benchmark.json`。HTTP/認証/初期化を除く局所測定で、他方式の性能比較には使わない。

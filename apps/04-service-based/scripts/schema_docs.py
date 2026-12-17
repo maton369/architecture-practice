@@ -52,13 +52,24 @@ def render() -> tuple[str, str]:
                     diagram += f"        {kind} {column['column_name']}\n"
                 diagram += "    }\n"
             links = conn.execute(
-                "SELECT c.relname AS child, p.relname AS parent FROM pg_constraint AS k "
+                "SELECT c.relname AS child, p.relname AS parent, "
+                "EXISTS (SELECT 1 FROM pg_attribute AS a WHERE a.attrelid = k.conrelid "
+                "AND a.attnum = ANY(k.conkey) AND NOT a.attnotnull) AS optional_parent, "
+                "EXISTS (SELECT 1 FROM pg_constraint AS u WHERE u.conrelid = k.conrelid "
+                "AND u.contype IN ('p', 'u') AND u.conkey <@ k.conkey) AS unique_child, "
+                "EXISTS (SELECT 1 FROM pg_constraint AS u WHERE u.conrelid = k.conrelid "
+                "AND u.contype = 'p' AND k.conkey <@ u.conkey) AS identifying "
+                "FROM pg_constraint AS k "
                 "JOIN pg_class AS c ON c.oid = k.conrelid JOIN pg_class AS p ON p.oid = k.confrelid "
                 "WHERE k.contype = 'f' AND k.connamespace = 'schema_docs'::regnamespace "
                 "ORDER BY c.relname, p.relname"
             ).fetchall()
             for link in links:
-                diagram += f'    {link["parent"]} ||--o{{ {link["child"]} : "所属"\n'
+                # FK列のNULL許可・一意制約・PK包含を実catalogから読み、線の意味も固定しない。
+                parent = "|o" if link["optional_parent"] else "||"
+                child = "o|" if link["unique_child"] else "o{"
+                relation = "--" if link["identifying"] else ".."
+                diagram += f'    {link["parent"]} {parent}{relation}{child} {link["child"]} : "所属"\n'
     finally:
         database.close()
         with psycopg.connect(dsn, autocommit=True) as admin:
@@ -79,7 +90,8 @@ def main() -> None:
         "er.mmd": diagram,
         "erd.md": "# 04の実schema\n\n```mermaid\n"
         + diagram
-        + "```\n\nPostgreSQL catalogから生成。値は含めない。\n",
+        + "```\n\nPostgreSQL catalogから生成。値は含めない。実線はFK列が子のPKに含まれる関係、"
+        "点線はそれ以外。端点はNULL許可と一意制約から生成する。\n",
     }
     for name, content in files.items():
         path = directory / name

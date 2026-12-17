@@ -37,6 +37,6 @@ erDiagram
         text username
         text password_hash
     }
-    employees ||--o{ attendance : "所属"
-    users ||--o{ memberships : "所属"
-    users ||--o{ sessions : "所属"
+    employees ||..o{ attendance : "所属"
+    users ||--o| memberships : "所属"
+    users |o..o{ sessions : "所属"
