@@ -1,0 +1,40 @@
+<article>
+<h3>
+<a href="/entries/{{ item.local_id }}">打刻 #{{ item.local_id }}</a> · 社員ID {{ item.employee_id }}</h3>
+<p>出勤 {{ item.started_at | jst }}<br>退勤 {{ item.ended_at | jst }}</p>
+<p>{{ '無効' if item.voided else '退勤済み' if item.ended_at else '出勤中' }} · version {{ item.version }}</p>
+{% if actor.role == 'editor' and not item.voided %}
+{% if not item.ended_at %}
+<form method="post" action="/entries/{{ item.local_id }}/out">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<input type="hidden" name="version" value="{{ item.version }}">
+<button>打刻 #{{ item.local_id }}を退勤にする</button>
+</form>
+{% else %}
+<details>
+<summary>打刻 #{{ item.local_id }}を訂正する</summary>
+<p>タイムゾーン付きISO時刻で入力します。終了は開始より後、24時間以内です。</p>
+<form method="post" action="/entries/{{ item.local_id }}/correct">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<input type="hidden" name="version" value="{{ item.version }}">
+<label>出勤時刻<input name="started" value="{{ item.started_at.isoformat() }}" required>
+</label>
+<label>退勤時刻<input name="ended" value="{{ item.ended_at.isoformat() }}" required>
+</label>
+<button>時刻を訂正する</button>
+</form>
+</details>
+<details>
+<summary>打刻 #{{ item.local_id }}の無効化を確認する</summary>
+<p>履歴は残し、通常一覧から隠します。</p>
+<form method="post" action="/entries/{{ item.local_id }}/void">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<input type="hidden" name="version" value="{{ item.version }}">
+<button>打刻 #{{ item.local_id }}を無効にする</button>
+</form>
+</details>
+{% endif %}{% endif %}
+</article>

@@ -2,7 +2,7 @@
 
 2026-12-16のユーザー指示で01は現状の簡素な基準教材として維持し、追加のtenant-aware要件を遡及実装しない。02〜25には共通の最小機能とtenant境界を適用する。01のテナント分離は実装済み・検証済みと扱わない。 01の既存の所有者/role認可と主要整合性の検査は維持する。
 
-決定日: 2026-12-14。全25プロダクトの実装目標を `quality-tier: 1` とする。**01は実装・技術検証済み。lockfileを含む単一リポジトリのcommit/pushは完了。本人による操作・学習確認が未完了のため、総合未達。02/03は実装・ローカル技術検証済みで本人の確認を含む総合完了は未達、04〜25は計画段階で未達。** S/A/Bは学習優先度で、品質Tierとは別の軸。
+決定日: 2026-12-14。全25プロダクトの実装目標を `quality-tier: 1` とする。**01は実装・技術検証済み。lockfileを含む単一リポジトリのcommit/pushは完了。本人による操作・学習確認が未完了のため、総合未達。02/03は実装・ローカル技術検証済みで本人の確認を含む総合完了は未達、04は実装・技術検証を進め、本人の確認を含む総合完了は未達、05〜25は計画段階で未達。** S/A/Bは学習優先度で、品質Tierとは別の軸。
 
 読む順は[PLAN.md](PLAN.md) → 本書 → [COMMON.md](COMMON.md) → 個別計画。要件の根拠はquality-tierスキルの判定、tier-requirements.md、secure-coding.md、operations.md。共通基準は本書に集約し、各個別計画には固有の業務ルールと実験を残す。
 
@@ -49,4 +49,4 @@ ASVSの適用表では、非公開localhost HTTPと公開HTTPS、合成fixture�
 
 Q03/Q04/Q06のSQL・HTTP境界には[セキュアコーディング規約](CODING_STANDARDS.md)を適用する。値バインドは採用する実DB/driver、middleware拒否は実際のrouter経由で確認し、statusだけでなく下流呼出し0回・保存状態不変を証拠に含める。静的ルールは危険例の失敗と安全例の成功を確かめる。規約追加だけでは検査導入済み・既存アプリ合格へ変更しない。
 
-この基準追加時点の作業は計画と文書検査まで。その後01、02の実装指示によりコード・必要依存・検査・CLAUDE.mdを作成した。02の技術検証と未達は[02品質記録](../apps/02-layered/docs/quality.md)に残す。03は[Rust版の品質記録](../apps/03-modular-monolith/docs/quality.md)へ証拠を残した。04以降とAWSは未実施。Terraformの未検証事項は[VALIDATION.md](VALIDATION.md)に残し、将来AWSへの移植完了を判定する際には別途解消する。
+この基準追加時点の作業は計画と文書検査まで。その後01、02の実装指示によりコード・必要依存・検査・CLAUDE.mdを作成した。02の技術検証と未達は[02品質記録](../apps/02-layered/docs/quality.md)に残す。03は[Rust版の品質記録](../apps/03-modular-monolith/docs/quality.md)へ証拠を残した。04の技術検証と未確認は[04品質記録](../apps/04-service-based/docs/quality.md)へ残す。05以降とAWSは未実施。Terraformの未検証事項は[VALIDATION.md](VALIDATION.md)に残し、将来AWSへの移植完了を判定する際には別途解消する。

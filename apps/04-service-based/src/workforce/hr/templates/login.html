@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>在籍・打刻ノートにログイン</h1>
+<p>合成アカウントで操作します。実在する人の情報は入力しないでください。</p>
+<form method="post" action="/login">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>利用者名<input name="username" autocomplete="username" required maxlength="40">
+</label>
+<label>パスワード<input name="password" type="password" autocomplete="current-password" required maxlength="128">
+</label>
+<button>ログイン</button>
+</form>
+<p>a-editor / a-viewer / b-editor / b-viewer。初期化時に設定したパスワードを使います。</p>
+{% endblock %}

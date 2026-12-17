@@ -2,7 +2,7 @@
 
 Architecture_Practice全体を単一のpublicリポジトリ [maton369/architecture-practice](https://github.com/maton369/architecture-practice) で管理する。共通計画・起動/検査ツール・Terraform参照資料・各教材は同じ履歴に含める。`apps/` 配下は通常のディレクトリであり、submoduleではない。教材一覧と実装状態は [repositories.json](../repositories.json) を参照。
 
-01は実装・技術検証済みだが、本人の操作・学習確認は未完了。02は追加の実装/設計承認によりTypeScript/Docker版を実装し、[品質記録](../apps/02-layered/docs/quality.md)へ証拠を残す。03はユーザーのRust選択で店舗管理ECを実装し、[品質記録](../apps/03-modular-monolith/docs/quality.md)へ技術検証と本人の未確認を分けて残す。04〜25は計画段階であり、コードや架空の合格記録を作らない。全教材を取得しても同時起動はしない。
+01は実装・技術検証済みだが、本人の操作・学習確認は未完了。02は追加の実装/設計承認によりTypeScript/Docker版を実装し、[品質記録](../apps/02-layered/docs/quality.md)へ証拠を残す。03はユーザーのRust選択で店舗管理ECを実装し、[品質記録](../apps/03-modular-monolith/docs/quality.md)へ技術検証と本人の未確認を分けて残す。04はPython/FastAPI/PostgreSQL版を実装し、[品質記録](../apps/04-service-based/docs/quality.md)で技術検証と本人の未確認を区別する。05〜25は計画段階であり、コードや架空の合格記録を作らない。全教材を取得しても同時起動はしない。
 
 ## cloneと起動
 

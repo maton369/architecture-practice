@@ -1,0 +1,25 @@
+{
+    auto_https off
+    admin off
+}
+
+:8080 {
+    respond /health `{"status":"ok"}` 200
+    @attendance path /attendance /entries /entries/*
+    handle @attendance {
+        reverse_proxy attendance:8080 {
+            transport http {
+                dial_timeout 2s
+                response_header_timeout 5s
+            }
+        }
+    }
+    handle {
+        reverse_proxy hr:8080 {
+            transport http {
+                dial_timeout 2s
+                response_header_timeout 5s
+            }
+        }
+    }
+}

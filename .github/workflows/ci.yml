@@ -106,10 +106,44 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  checks04:
+    name: 04 Python PostgreSQL Docker checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check 04 inside Docker with disposable PostgreSQL
+        run: make -C apps/04-service-based check bench
+      - name: Build and verify 04 independent services
+        run: |
+          make -C apps/04-service-based up
+          make -C apps/04-service-based inspect smoke checkpoint rollback
+      - name: Stop 04 runtime and test database
+        if: always()
+        run: |
+          make -C apps/04-service-based down
+          docker compose -f apps/04-service-based/compose.tools.yaml down
+      - name: Keep 04 coverage and benchmark reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 04-python-reports
+          path: |
+            apps/04-service-based/.build/reports/coverage.xml
+            apps/04-service-based/.build/reports/benchmark.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   no-deployment:
     name: No deployment configured
-    if: github.event_name == 'pull_request' && needs.checks.result == 'success' && needs.checks02.result == 'success' && needs.checks03.result == 'success'
-    needs: [checks, checks02, checks03]
+    if: github.event_name == 'pull_request' && needs.checks.result == 'success' && needs.checks02.result == 'success' && needs.checks03.result == 'success' && needs.checks04.result == 'success'
+    needs: [checks, checks02, checks03, checks04]
     runs-on: ubuntu-latest
     timeout-minutes: 1
     permissions: {}

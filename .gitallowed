@@ -38,3 +38,19 @@
 ^apps/03-modular-monolith/(crates/db/migrations/0001_commerce\.sql|docs/schema/ddl\.sql):[0-9]+:    FOREIGN K[E]Y \(tenant_id, product_id\) REFERENCES catalog_products \(tenant_id, local_id\)$
 # The complete negative UTF-8 test line contains no usable credential.
 ^apps/03-modular-monolith/crates/web/src/tests\.rs:[0-9]+:[[:space:]]+format!\("csrf=\{token\}&username=%FF&pass[w]ord=value"\),$
+
+# Reviewed 04 PostgreSQL declarations and the variable-only driver argument.
+# Exact path and full line only; appended material must remain detectable.
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    version INTEGER PRIMARY K[E]Y,$
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    username TEXT PRIMARY K[E]Y,$
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    username TEXT PRIMARY K[E]Y REFERENCES users \(username\),$
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    id_hash TEXT PRIMARY K[E]Y,$
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    PRIMARY K[E]Y \(tenant_id, local_id\),$
+^apps/04-service-based/migrations/0001_workforce\.sql:[0-9]+:    FOREIGN K[E]Y \(tenant_id, employee_id\) REFERENCES employees \(tenant_id, local_id\),$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "PRIMARY K[E]Y \(tenant_id, local_id\)"$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "FOREIGN K[E]Y \(tenant_id, employee_id\) REFERENCES employees\(tenant_id, local_id\)"$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "PRIMARY K[E]Y \(username\)"$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "FOREIGN K[E]Y \(username\) REFERENCES users\(username\)"$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "PRIMARY K[E]Y \(version\)"$
+^apps/04-service-based/docs/schema/schema\.json:[0-9]+:        "definition": "PRIMARY K[E]Y \(id_hash\)"$
+^apps/04-service-based/src/workforce/cli\.py:[0-9]+:        pass[w]ord=pass[w]ord,$

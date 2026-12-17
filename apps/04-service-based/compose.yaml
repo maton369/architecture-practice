@@ -1,0 +1,102 @@
+name: arch-04-service-based
+x-backend: &backend
+  user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+  environment: &backend-env
+    DATABASE_HOST: db
+    DATABASE_NAME: workforce
+    PUBLIC_ORIGIN: http://127.0.0.1:18004
+  secrets: [db_app]
+  mem_limit: 256m
+  cpus: 1
+  pids_limit: 64
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    bootstrap: {condition: service_completed_successfully}
+  healthcheck:
+    test: [CMD, python, -m, workforce.cli, health]
+    interval: 3s
+    timeout: 4s
+    retries: 15
+    start_period: 3s
+  networks: [local]
+services:
+  db:
+    image: postgres:18.7-bookworm@sha256:d61945156bb80d74caf2b77220d826eca2c1bc4e28fc8d9a4b3b7addd490ad3d
+    environment:
+      POSTGRES_DB: workforce
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+    secrets: [db_admin]
+    volumes: [postgres-data:/var/lib/postgresql]
+    command: [postgres, -c, max_connections=20, -c, shared_buffers=32MB, -c, shared_preload_libraries=pg_stat_statements]
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d workforce]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks: [local]
+  bootstrap:
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    image: arch-04-service-based-hr:latest
+    build:
+      context: ../..
+      dockerfile: apps/04-service-based/Dockerfile
+      target: hr
+    environment: *backend-env
+    secrets: [db_app, db_admin]
+    command: [python, -m, workforce.cli, migrate]
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [local]
+  hr:
+    <<: *backend
+    image: arch-04-service-based-hr:latest
+    build:
+      context: ../..
+      dockerfile: apps/04-service-based/Dockerfile
+      target: hr
+  attendance:
+    <<: *backend
+    image: arch-04-service-based-attendance:latest
+    build:
+      context: ../..
+      dockerfile: apps/04-service-based/Dockerfile
+      target: attendance
+  edge:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "65532:65532"
+    ports: ["127.0.0.1:18004:8080"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro]
+    mem_limit: 64m
+    cpus: 1
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      hr: {condition: service_healthy}
+      attendance: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/health]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks: [local, ingress]
+volumes:
+  postgres-data:
+networks:
+  local:
+    internal: true
+  ingress:
+secrets:
+  db_admin:
+    file: .data/secrets/db_admin
+  db_app:
+    file: .data/secrets/db_app

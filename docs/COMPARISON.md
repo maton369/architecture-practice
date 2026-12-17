@@ -2,7 +2,7 @@
 
 25候補は異なる分類軸を持つ。[PLAN.md](PLAN.md)の順で実装し、各方式は別の小ドメインとして作る。以下のメモリは未実測のアプリ＋依存serviceの予算で、Docker VM/OSの余裕は別に必要。原則1教材だけ起動する。AWSは実行せず、定義と図を読む。
 
-全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01〜03は実装し、本人の確認と技術検証の範囲を各品質記録へ分けて残す。03はRust/Axum/rusqliteで実passwordログインを持つ。[実測と限界](../apps/03-modular-monolith/docs/quality.md)を参照。04〜25は未実装・未達。
+全候補の品質目標は[Tier 1](QUALITY_TIER1.md)。S/A/Bは学習優先度だけを表し、Bでも品質の完了条件は下げない。01〜03は実装し、本人の確認と技術検証の範囲を各品質記録へ分けて残す。03はRust/Axum/rusqliteで実passwordログインを持つ。[実測と限界](../apps/03-modular-monolith/docs/quality.md)を参照。04はPython/FastAPI/PostgreSQLで独立serviceと共有DBを実装。[実測と限界](../apps/04-service-based/docs/quality.md)を参照。05〜25は未実装・未達。
 
 ## 全候補の比較
 

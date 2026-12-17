@@ -1,0 +1,42 @@
+erDiagram
+    attendance {
+        text tenant_id
+        integer local_id
+        integer employee_id
+        timestamp_with_time_zone started_at
+        timestamp_with_time_zone ended_at
+        boolean voided
+        integer version
+    }
+    employees {
+        text tenant_id
+        integer local_id
+        text number
+        text name
+        text department
+        text status
+        boolean archived
+        integer version
+    }
+    memberships {
+        text username
+        text tenant_id
+        text role
+    }
+    schema_migrations {
+        integer version
+        text digest
+    }
+    sessions {
+        text id_hash
+        text csrf
+        text username
+        timestamp_with_time_zone expires_at
+    }
+    users {
+        text username
+        text password_hash
+    }
+    employees ||..o{ attendance : "所属"
+    users ||--o| memberships : "所属"
+    users |o..o{ sessions : "所属"

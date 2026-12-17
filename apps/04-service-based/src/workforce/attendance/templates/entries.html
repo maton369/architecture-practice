@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% block content %}
+<h2>打刻一覧</h2>
+<form method="get" class="fields">
+<label>検索する氏名<input name="q" value="{{ query.q }}" maxlength="100">
+</label>
+<label>部署<input name="department" value="{{ query.department }}" maxlength="80">
+</label>
+<label>日付（JST）<input type="date" name="day" value="{{ query.day }}">
+</label>
+<label>社員ID<input type="number" name="employee_id" value="{{ query.employee_id }}" min="0">
+</label>
+<label>打刻状態<select name="status">
+{% for value,text in [('', 'すべて'),('open','出勤中'),('closed','退勤済み')] %}
+<option value="{{ value }}" {{ 'selected' if query.status == value else '' }}>{{ text }}</option>
+{% endfor %}
+</select>
+</label>
+<label>並び順<select name="sort">
+{% for value,text in [('id_asc','IDの昇順'),('id_desc','IDの降順'),('date_asc','日時の昇順'),('date_desc','日時の降順')] %}
+<option value="{{ value }}" {{ 'selected' if query.sort == value else '' }}>{{ text }}</option>
+{% endfor %}
+</select>
+</label>
+<label>
+<input type="checkbox" name="hidden" value="true" {{ 'checked' if query.hidden else '' }}>無効な履歴も表示</label>
+<button>検索する</button>
+<a href="/attendance">条件をリセット</a>
+</form>
+<p>{{ total }}件 · {{ query.page }}ページ目</p>
+{% if actor.role == 'editor' %}
+<details>
+<summary>出勤を記録する</summary>
+<p>社員一覧でIDを確認してから入力します。</p>
+<form method="post" action="/entries">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<label>出勤する社員ID<input type="number" min="1" name="employee_id" required>
+</label>
+<button>出勤する</button>
+</form>
+</details>
+{% endif %}
+{% for item in items %}{% include 'entry-card.html' %}{% else %}
+<p>条件に合う打刻がありません。</p>
+{% endfor %}
+<nav aria-label="ページ送り">
+{% if query.page > 1 %}
+<a href="{{ previous }}">前のページ</a>
+{% endif %}{% if query.page * query.size < total %}
+<a href="{{ following }}">次のページ</a>
+{% endif %}
+</nav>
+{% endblock %}
