@@ -5,6 +5,7 @@ export RUFF_CACHE_DIR=/tmp/ruff-cache
 cargo fmt --all --check
 cargo check --workspace --all-targets --locked --offline
 cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+sqlfluff lint --config /workspace/.sqlfluff crates/db/migrations docs/schema/ddl.sql
 cargo nextest run --workspace --locked --offline
 cargo test --doc --workspace --locked --offline
 cargo build --workspace --locked --offline --message-format=json > .build/reports/artifacts.jsonl

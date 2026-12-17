@@ -50,3 +50,13 @@ LLVMのLCOV line coverageはworkspace全体1839/2233行（82.36%）、codecheck/
 [Issue #21](https://github.com/maton369/architecture-practice/issues/21)で公式公開資料3件と[事業判断](discovery/business-brief.md)を補足した。既存の市場/採算の入力は不変。Docker内のsample図/採算、DecimalによるCAC閾値、文書参照/specとmake checkが成功した。Rust 42・doctest 5・補助Python 2・共通Python 51試験、型/lint/整形/ER/secret scanを再確認。実行コード・schema・依存・インフラは変更していない。
 
 商用化/広告の保留と学習上の続行を分けた。今回の顧客面談/申込/購入は0件。coverage/benchmark・browser操作・runtime構築はローカルで再実施していない。hosted CIは変更PRのheadに対するChecksで追跡する。
+
+## SQLの可読性規約と検査（2026-12-17）
+
+[Issue #23](https://github.com/maton369/architecture-practice/issues/23)に対応し、[SQL規約](../../../docs/SQL_STANDARDS.md)、rootの.sqlfluff、固定SQLFluff 4.6.1、Dockerのsql-check/sql-formatを追加した。make checkと既存CIからmigration/生成DDLをlintする。整形前の2ファイルで空白・行長違反を検出後、03のSQLを整形して日本語の責務/判断コメントを補足し、生成DDLを更新した。01/02のmigrationは変更していない。
+
+変更前後のSQL code token、実SQLiteの5テーブルの列/FK/index metadata、user_version=1が一致した。実DBデータへの適用・削除・初期化は行っていない。git-secretsの確認済みSQL許可2行は空白だけを更新し、別pathと同一行への値追記を拒否する既存試験も成功した。
+
+Dockerのmake checkは成功。Rust 42試験・doctest 5件・補助Python 5件（SQL規約3件を含む）・共通Python 51件、型/Clippy/Rustdoc/境界/整形/SQL lint/ER同期/secret scan/Tier補助7項目を確認した。SQL規約の3試験はSTRICT/PRAGMAの受理、keyword/カンマ/長さ違反、parse失敗とnoqa抑制の拒否を実toolで検証する。文書参照/specとgit diff --checkも成功。coverage/benchmark・browser・runtimeは今回ローカルで再実施していない。hosted CIは変更PRで確認する。
+
+SQL文字列内の整形・コメントの意味・業務/認可の正しさはSQLFluffの保証範囲に含めない。本人の理解は未確認である。
