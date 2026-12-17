@@ -18,7 +18,25 @@
       "id": "E03",
       "kind": "assumption",
       "reference": "evidence.md",
-      "summary": "人物・行動・感情・実験計画は創作。調査・面談・購入は0件。"
+      "summary": "人物・行動・感情・実験計画は創作。顧客の面談・購入は0件。"
+    },
+    {
+      "id": "E04",
+      "kind": "public",
+      "reference": "https://www.zaico.co.jp/plans/",
+      "summary": "2026-12-17取得。公式プラン/料金を確認。顧客需要や市場規模の証拠ではない。"
+    },
+    {
+      "id": "E05",
+      "kind": "public",
+      "reference": "https://bcart.jp/plan",
+      "summary": "2026-12-17取得。公式料金と商品/会員/SKUの条件を確認。"
+    },
+    {
+      "id": "E06",
+      "kind": "public",
+      "reference": "https://bcart.jp/feature",
+      "summary": "2026-12-17取得。BtoB取引向けの公開提供範囲を確認。顧客の実効果は未確認。"
     }
   ],
   "artifacts": [
@@ -70,11 +88,14 @@
       "id": "F05",
       "path": "market.md",
       "status": "hypothesis",
-      "summary": "03の代替比較を学習用に整理。",
+      "summary": "一般の代替仮説と、公式資料で確認した具体的な料金/用途を区別して比較。",
       "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
       "evidence": [
         "E01",
-        "E02"
+        "E02",
+        "E04",
+        "E05",
+        "E06"
       ]
     },
     {

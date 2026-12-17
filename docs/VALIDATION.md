@@ -104,3 +104,9 @@ Docker runtimeの構築/公開health/smoke/checkpoint/down/backup/restore/rollba
 [03の文具卸サンプル](../apps/03-modular-monolith/docs/discovery/README.md)へGTM6手順・13図・市場と採算の仮定を追加した。実市場/顧客の実証は0件で、learning-sampleの形式/計算を検査し、事業用modeが拒否することを確認した。既存MVPとの対応を付け、追加機能は0と判断した。
 
 ユーザー指示により、段階ごとの確認待ちをagentの自律レビューへ置き換える[委任運用](SDD_WORKFLOW.md)をAGENTSへ反映した。spec/ADR/検査、本人の理解確認、AWS等の明示承認、toolの承認機構は区別する。Dockerのmake checkと文書参照/spec検査は成功。具体的な件数と未確認は[03品質記録](../apps/03-modular-monolith/docs/quality.md)へ集約した。
+
+## 2026-12-17: 03の代替調査と事業判断の補足
+
+無料の公式公開資料3件から競合の料金/用途を確認し、[簡易事業計画](../apps/03-modular-monolith/docs/discovery/business-brief.md)に販売/検証の順序と採算未達への条件をまとめた。市場/価格/獲得/継続の自社入力は引き続き仮定で、LTV/CAC=2.3904を未達として維持。学習は続行、商用化と広告は保留と判断した。顧客への連絡・有料調査・広告・実販売は行っていない。
+
+Dockerのmake checkとsample図/採算・CAC閾値・文書参照/spec検査は成功。実行コードやインフラの変更はなく、今回の検証範囲と件数は[03品質記録](../apps/03-modular-monolith/docs/quality.md)へ記録した。
