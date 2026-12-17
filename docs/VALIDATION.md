@@ -98,3 +98,9 @@ Goに関数長・複雑度・引数数などの検査を追加した際の6件�
 Docker runtimeの構築/公開health/smoke/checkpoint/down/backup/restore/rollback/destroy/reseedを確認した。TTY設定した使い捨て4アカウントがrestoreで0へ戻り、削除後に53商品/5注文が再生成された。03は停止済み、通常volumeは未初期化の合成fixtureだけである。本人の演習・理解、Terraform本体のfmt/validate/mock test/tflint、AWS配備は未確認/未実施を維持する。
 
 03〜25の共通ローカルログイン契約はCOMMONへ集約し、23計画の参照欠落を検出する負例と検査を追加した。04以降のアプリは実装していない。Rust規約/AST/実compiler/CIの設定追加と、実行成功の証拠を分けて扱う。
+
+## 2026-12-17: 03の事業設定とSDD段階判断の委任
+
+[03の文具卸サンプル](../apps/03-modular-monolith/docs/discovery/README.md)へGTM6手順・13図・市場と採算の仮定を追加した。実市場/顧客の実証は0件で、learning-sampleの形式/計算を検査し、事業用modeが拒否することを確認した。既存MVPとの対応を付け、追加機能は0と判断した。
+
+ユーザー指示により、段階ごとの確認待ちをagentの自律レビューへ置き換える[委任運用](SDD_WORKFLOW.md)をAGENTSへ反映した。spec/ADR/検査、本人の理解確認、AWS等の明示承認、toolの承認機構は区別する。Dockerのmake checkと文書参照/spec検査は成功。具体的な件数と未確認は[03品質記録](../apps/03-modular-monolith/docs/quality.md)へ集約した。

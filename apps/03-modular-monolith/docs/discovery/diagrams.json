@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "evidence": [
+    {
+      "id": "E01",
+      "kind": "project-plan",
+      "reference": "evidence.md",
+      "summary": "03の既存要件・設計・実装と技術検証。事業性の証拠ではない。"
+    },
+    {
+      "id": "E02",
+      "kind": "assumption",
+      "reference": "evidence.md",
+      "summary": "市場数・価格・原価・獲得費・転換・継続は全て仮定。実支出0円。"
+    },
+    {
+      "id": "E03",
+      "kind": "assumption",
+      "reference": "evidence.md",
+      "summary": "人物・行動・感情・実験計画は創作。調査・面談・購入は0件。"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "F01",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "03のセグメント分解を学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F02",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "03のバリューチェーンと関係者を学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F03",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "03のGTM比較を学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F04",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "03のTAM/SAM/SOMを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F05",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "03の代替比較を学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F06",
+      "path": "model.md",
+      "status": "hypothesis",
+      "summary": "03のリーンキャンバスを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "id": "F07",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "03のペルソナを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F08",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "03のエンパシーを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F09",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "03のAs-Isジャーニーを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F10",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "03のモチベーションを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F11",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "03の仮説検証ボードを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F12",
+      "path": "solution.md",
+      "status": "hypothesis",
+      "summary": "03のTo-Be体験と機能を学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "id": "F13",
+      "path": "solution.md",
+      "status": "hypothesis",
+      "summary": "03の画面遷移とワイヤーフレームを学習用に整理。",
+      "uncertainties": "市場・需要・支払い意思・継続は未検証。agentの段階判断と顧客の実証は別。",
+      "evidence": [
+        "E01",
+        "E03"
+      ]
+    }
+  ]
+}
