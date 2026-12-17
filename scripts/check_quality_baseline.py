@@ -1,4 +1,4 @@
-"""個人のSkill導入に依存しない実装済み01/02/03のTier 1設定補助検査を実行する."""
+"""個人のSkill導入に依存しない実装済み01〜04のTier 1設定補助検査を実行する."""
 
 import re
 from pathlib import Path
@@ -74,6 +74,31 @@ def check_rust_baseline(root):
         raise ValueError("03 Clippy must reject warnings")
 
 
+def check_python_baseline(root):
+    """04のlockと実checker呼出しを確認し、設定の存在だけを合格にしない."""
+    app = root / "apps/04-service-based"
+    if not (app / "pyproject.toml").is_file():
+        return
+    check_metadata(app)
+    check_environment_exclusions(app)
+    for name in ["uv.lock", ".python-version", "Dockerfile", "Makefile"]:
+        required_text(app / name)
+    checks = required_text(app / "scripts/check.sh").splitlines()
+    for command in [
+        "uv lock --check",
+        "ruff check",
+        "ruff format --check",
+        "mypy ",
+        "pytest --cov=workforce",
+        "python scripts/check_contracts.py",
+        "python scripts/schema_docs.py --check",
+        "sqlfluff lint",
+        "gitleaks dir",
+    ]:
+        if not any(line.startswith(command) for line in checks):
+            raise ValueError(f"04 checks must invoke {command}")
+
+
 def check_baseline(root):
     """実装済みappのmetadata・依存固定file・秘密対策設定を検査する.
 
@@ -102,6 +127,7 @@ def check_baseline(root):
         ):
             raise ValueError("02 checks must include the local gitleaks scan")
     check_rust_baseline(root)
+    check_python_baseline(root)
     for workflow in (root / ".github/workflows").glob("*.y*ml"):
         if re.search(r"^\s*pull_request_target\s*:", workflow.read_text(), re.M):
             raise ValueError(

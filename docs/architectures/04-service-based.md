@@ -1,8 +1,8 @@
 # 04 サービスベース：個別学習計画
 
-品質目標: **Tier 1**（現在は未実装・未達）。[共通の完了基準Q01〜Q09](../QUALITY_TIER1.md)を適用。
+品質目標: **Tier 1**。[実装・技術検証と本人の未確認](../../apps/04-service-based/docs/quality.md)を区別する。[共通の完了基準Q01〜Q10](../QUALITY_TIER1.md)を適用。
 
-元優先度S。分類: 配置・分割。[全体計画](../PLAN.md)の順に進める。本書の関数・パスは実装時に作る予定の名前で、現存コードではない。共通仕様は[COMMON.md](../COMMON.md)。
+元優先度S。分類: 配置・分割。[全体計画](../PLAN.md)の順に進める。2026-12-18にPython版を実装。[Code Tour](../../apps/04-service-based/docs/code-tour.md)が実ソースの入口。共通仕様は[COMMON.md](../COMMON.md)。
 
 ## 1. 定義・分類・採用例・参考資料
 
@@ -18,7 +18,7 @@
 
 ## 3. 設計上の特徴とコードの読み順
 
-`hr.RetireEmployee`がemployees更新。`attendance.ClockIn`→`attendance.Repository.LockEmployee`が共有employeesをFOR UPDATEで確認し打刻保存。`ClockOut`は開いている打刻を閉じる。
+`hr.service.HR.retire`がemployees更新。`attendance.service.Attendance.clock_in`が共有employeesをFOR UPDATEで確認し打刻保存。`clock_out`は開いている打刻を閉じる。実経路とlock順は[構成図](../../apps/04-service-based/docs/architecture.md)。
 
 ソースの依存契約: 両サービスは共有DBschemaに依存しコードの相互importは禁止。employees書込はhr、attendanceは参照・ロックのみ。service間APIがなくてもDB経由で結合することを示す。
 
@@ -32,7 +32,7 @@ employeeとattendanceのCRUD相当、department/status/date検索、date/ID順pa
 
 ## 5. 技術・データ・実行環境
 
-Goのhr/attendanceの2 app、PostgreSQL1台、HTTP配信proxy1個。メモリ予算1.5GB、入口18004。一般例よりサービス数を減らした最小実験。
+Python3.14/FastAPI/Psycopg/Jinja2のhr/attendanceの2 app、PostgreSQL18、Caddy。先行3教材と異なるbackendを使う。runtimeの上限合計は約1.2GiB（bootstrap含む）、toolsは別枠で最大2GiB。Docker VM/OSの余裕は別。入口18004。全version/digestはDockerfile/uv.lockで固定する。
 
 ## 6. ソフトウェア構成図とAWS参照配置
 
@@ -98,7 +98,7 @@ sequenceDiagram
 
 ## 10. 起動・停止・削除
 
-将来 `apps/04-service-based/` で `make up` → `make check` → `make down` → `make destroy`。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。今回はコマンドを作成／実行しない。
+`apps/04-service-based/` で `make up` → `make init-auth` → `make check` → `make down` → `make destroy`。実行例・backup/restore・複数imageのrollbackは[README](../../apps/04-service-based/README.md)。コマンド契約・削除範囲は[COMMON.md](../COMMON.md)。
 
 固有の対象: hr/attendance/dbを個別停止可能にする。destroyで当該PG volumeとproxyを撤収。
 

@@ -1,0 +1,47 @@
+name: arch-04-service-based-tools
+services:
+  pg:
+    image: postgres:18.7-bookworm@sha256:d61945156bb80d74caf2b77220d826eca2c1bc4e28fc8d9a4b3b7addd490ad3d
+    # 使い捨てtest DB専用。外部portを公開せず、このtools network以外へ接続させない。
+    environment:
+      POSTGRES_USER: lab_test
+      POSTGRES_DB: lab_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs: [/var/lib/postgresql]
+    mem_limit: 512m
+    cpus: 1
+    command: [postgres, -c, max_connections=20, -c, shared_buffers=32MB, -c, shared_preload_libraries=pg_stat_statements]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lab_test -d lab_test]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks: [tools]
+  dev:
+    build:
+      context: ../..
+      dockerfile: apps/04-service-based/Dockerfile
+      target: dev
+      args:
+        DEV_UID: ${LOCAL_UID:-1000}
+        DEV_GID: ${LOCAL_GID:-1000}
+    image: arch-04-service-based-dev:local
+    depends_on:
+      pg: {condition: service_healthy}
+    volumes:
+      - ../../:/workspace:ro
+      - ./:/workspace/apps/04-service-based
+    environment:
+      TEST_DATABASE_URL: postgresql://lab_test@pg:5432/lab_test
+      RUFF_CACHE_DIR: /tmp/ruff-cache
+      MYPY_CACHE_DIR: /tmp/mypy-cache
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 128
+    init: true
+    networks: [tools]
+networks:
+  tools:
+    internal: true

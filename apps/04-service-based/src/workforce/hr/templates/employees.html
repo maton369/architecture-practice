@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block content %}
+<h2>社員一覧</h2>
+<form method="get" class="fields">
+<label>検索する氏名<input name="q" value="{{ query.q }}" maxlength="100">
+</label>
+<label>部署<input name="department" value="{{ query.department }}" maxlength="80">
+</label>
+<label>在籍状態<select name="status">
+{% for value,text in [('', 'すべて'),('active','在籍'),('retired','退職')] %}
+<option value="{{ value }}" {{ 'selected' if query.status == value else '' }}>{{ text }}</option>
+{% endfor %}
+</select>
+</label>
+<label>並び順<select name="sort">
+{% for value,text in [('id_asc','IDの昇順'),('id_desc','IDの降順'),('name_asc','氏名の昇順'),('name_desc','氏名の降順')] %}
+<option value="{{ value }}" {{ 'selected' if query.sort == value else '' }}>{{ text }}</option>
+{% endfor %}
+</select>
+</label>
+<label>
+<input type="checkbox" name="hidden" value="true" {{ 'checked' if query.hidden else '' }}>削除済みも表示</label>
+<button>検索する</button>
+<a href="/employees">条件をリセット</a>
+</form>
+<p>{{ total }}件 · {{ query.page }}ページ目</p>
+{% if actor.role == 'editor' %}
+<details>
+<summary>社員を登録する</summary>
+<form method="post" action="/employees">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<label>登録する社員番号<input name="number" required maxlength="20" pattern="[A-Za-z0-9-]+">
+</label>
+<label>登録する氏名<input name="name" required maxlength="100">
+</label>
+<label>登録する部署<input name="department" required maxlength="80">
+</label>
+<button>社員を登録する</button>
+</form>
+</details>
+{% endif %}
+{% for item in items %}{% include 'employee-card.html' %}{% else %}
+<p>条件に合う社員がいません。</p>
+{% endfor %}
+<nav aria-label="ページ送り">
+{% if query.page > 1 %}
+<a href="{{ previous }}">前のページ</a>
+{% endif %}{% if query.page * query.size < total %}
+<a href="{{ following }}">次のページ</a>
+{% endif %}
+</nav>
+{% endblock %}

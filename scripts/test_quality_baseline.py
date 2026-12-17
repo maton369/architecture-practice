@@ -125,3 +125,34 @@ class QualityBaselineTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             check_baseline(self.root)
+
+    def test_python_product_requires_lock_and_actual_checks(self):
+        """04のmanifestだけを合格にせず、lockと実検査commandの欠落を拒否する."""
+        app = self.root / "apps/04-service-based"
+        files = {
+            "pyproject.toml": "[project]\nname='fixture'\n",
+            "CLAUDE.md": "quality-tier: 1\nstack: Python, Docker\n",
+            "AGENTS.md": "quality-tier: 1\nstack: Python, Docker\n",
+            ".gitignore": ".env\n.env.*\n",
+            ".dockerignore": ".env\n.env.*\n",
+            "uv.lock": "lockfile\n",
+            ".python-version": "3.14.11\n",
+            "Dockerfile": "FROM example\n",
+            "Makefile": "check:\n\tdocker compose run dev\n",
+            "scripts/check.sh": "uv lock --check --offline\nruff check src tests scripts\nruff format --check src tests scripts\nmypy src tests scripts\npytest --cov=workforce\npython scripts/check_contracts.py\npython scripts/schema_docs.py --check\nsqlfluff lint migrations\ngitleaks dir .\n",
+        }
+        for name, content in files.items():
+            path = app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        check_baseline(self.root)
+        (app / "uv.lock").unlink()
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)
+        (app / "uv.lock").write_text(files["uv.lock"])
+        script = app / "scripts/check.sh"
+        script.write_text(
+            files["scripts/check.sh"].replace("mypy src tests scripts\n", "")
+        )
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)

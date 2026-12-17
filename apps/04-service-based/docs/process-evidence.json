@@ -1,0 +1,30 @@
+{
+  "normal": {
+    "/employees": 200,
+    "/attendance": 200
+  },
+  "hr-down": {
+    "/employees": 502,
+    "/attendance": 200
+  },
+  "hr-recovered-first": {
+    "/employees": 502,
+    "/attendance": 200
+  },
+  "hr-recovered": {
+    "/employees": 200,
+    "/attendance": 200
+  },
+  "db-down": {
+    "/employees": 503,
+    "/attendance": 503
+  },
+  "db-recovered-first": {
+    "/employees": 200,
+    "/attendance": 200
+  },
+  "db-recovered": {
+    "/employees": 200,
+    "/attendance": 200
+  }
+}

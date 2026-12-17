@@ -5,7 +5,7 @@
     { "slug": "01-monolith", "path": "apps/01-monolith", "status": "implemented" },
     { "slug": "02-layered", "path": "apps/02-layered", "status": "implemented" },
     { "slug": "03-modular-monolith", "path": "apps/03-modular-monolith", "status": "implemented" },
-    { "slug": "04-service-based", "path": "apps/04-service-based", "status": "planned" },
+    { "slug": "04-service-based", "path": "apps/04-service-based", "status": "implemented" },
     { "slug": "05-tenant-pool", "path": "apps/05-tenant-pool", "status": "planned" },
     { "slug": "06-tenant-bridge", "path": "apps/06-tenant-bridge", "status": "planned" },
     { "slug": "07-tenant-silo", "path": "apps/07-tenant-silo", "status": "planned" },

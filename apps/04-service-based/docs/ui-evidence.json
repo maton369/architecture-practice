@@ -1,0 +1,494 @@
+[
+  {
+    "scenario": "04browserLogin",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "observe-login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      }
+    ],
+    "screenshot": {
+      "sha256": "194f6e59f57e6fd7e04d5b23afaa68e272d41d829a522d483951339c19cd711b",
+      "bytes": 40752
+    },
+    "page_errors": []
+  },
+  {
+    "scenario": "04browserCreated",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "synthetic-password",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "observe-employees",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "open-registration",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "number",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "name",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "department",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "create",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=0&day=&notice=saved"
+      },
+      {
+        "id": "search-name",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=0&day=&notice=saved"
+      },
+      {
+        "id": "search",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%83%BC%E7%A2%BA%E8%AA%8D%E7%A4%BE%E5%93%A1&department=&status=&sort=id_asc"
+      }
+    ],
+    "screenshot": {
+      "sha256": "c1cfed6e560877397cff872c98150a3a7be582525e584b2ddb302c6bf8590f52",
+      "bytes": 68910
+    },
+    "page_errors": []
+  },
+  {
+    "scenario": "04browserClockIn",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "synthetic-password",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "observe-employees",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "search-name",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "search",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%83%BC%E7%A2%BA%E8%AA%8D%E7%A4%BE%E5%93%A1&department=&status=&sort=id_asc"
+      },
+      {
+        "id": "open-edit",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%83%BC%E7%A2%BA%E8%AA%8D%E7%A4%BE%E5%93%A1&department=&status=&sort=id_asc"
+      },
+      {
+        "id": "change-department",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%83%BC%E7%A2%BA%E8%AA%8D%E7%A4%BE%E5%93%A1&department=&status=&sort=id_asc"
+      },
+      {
+        "id": "update",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees?q=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%83%BC%E7%A2%BA%E8%AA%8D%E7%A4%BE%E5%93%A1&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=0&day=&notice=saved"
+      },
+      {
+        "id": "attendance",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "open-clock-in",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "employee-id",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "clock-in",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=0&day=&notice=saved"
+      },
+      {
+        "id": "filter-id",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=0&day=&notice=saved"
+      },
+      {
+        "id": "filter",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&day=&employee_id=92&status=&sort=id_asc"
+      }
+    ],
+    "screenshot": {
+      "sha256": "8786ed65b8a10eecb3ac5904130f20d8d6e481b24656a9446cc87eea291fcab3",
+      "bytes": 70763
+    },
+    "page_errors": []
+  },
+  {
+    "scenario": "04browserClockOut",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "synthetic-password",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "observe-employees",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "attendance",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "filter-id",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "filter",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&day=&employee_id=92&status=&sort=id_asc"
+      },
+      {
+        "id": "clock-out",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&status=&sort=id_asc&hidden=False&page=1&size=20&employee_id=92&day=&notice=saved"
+      },
+      {
+        "id": "history",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/entries/92"
+      }
+    ],
+    "screenshot": {
+      "sha256": "bd93cc723cc864973a402f3c3e2e89581de72867b3b48beafec001492309c64b",
+      "bytes": 54796
+    },
+    "page_errors": []
+  },
+  {
+    "scenario": "04browserMobile",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "synthetic-password",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "observe-employees",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "attendance",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "filter-id",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance"
+      },
+      {
+        "id": "filter",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/attendance?q=&department=&day=&employee_id=92&status=&sort=id_asc"
+      },
+      {
+        "id": "history",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/entries/92"
+      }
+    ],
+    "screenshot": {
+      "sha256": "edd7dce6a5bab4ec6d3d3be100082c6cc2b73ca4db75b05a1df29753867e52bf",
+      "bytes": 45940
+    },
+    "page_errors": []
+  },
+  {
+    "scenario": "04browserViewer",
+    "browser": {
+      "mode": "launch",
+      "process_ownership": "provider-owned",
+      "cleanup": "terminated-owned-process",
+      "product": "Chromium",
+      "version": "159.0.8154.108"
+    },
+    "complete": {
+      "status": "complete",
+      "equality_eligible": true,
+      "missing_sections": [],
+      "truncated_sections": []
+    },
+    "steps": [
+      {
+        "id": "scenario_start",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "synthetic-password",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "observe-employees",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "logout-a",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "username-b",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "password-b",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/login"
+      },
+      {
+        "id": "login-b",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees"
+      },
+      {
+        "id": "employee-b",
+        "status": "completed",
+        "error": null,
+        "url": "http://127.0.0.1:18004/employees/1"
+      }
+    ],
+    "screenshot": {
+      "sha256": "988462c54713dd5887dd8731582ee000659bd8b56cdaf563f4d764062461776a",
+      "bytes": 36056
+    },
+    "page_errors": []
+  }
+]

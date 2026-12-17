@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Repository secrets (Docker)
+        language: system
+        entry: make secrets
+        pass_filenames: false

@@ -1,0 +1,32 @@
+<article>
+<h3>
+<a href="/employees/{{ item.local_id }}">{{ item.name }}</a>
+</h3>
+<p>{{ item.number }} · {{ item.department }} · {{ '在籍' if item.status == 'active' else '退職' }}{{ ' · 削除済み' if item.archived else '' }}</p>
+<p class="muted">社員ID {{ item.local_id }} / version {{ item.version }}</p>
+{% if actor.role == 'editor' and not item.archived %}
+<details>
+<summary>{{ item.name }}を編集する</summary>
+<form method="post" action="/employees/{{ item.local_id }}/edit">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<input type="hidden" name="version" value="{{ item.version }}">
+<label>{{ item.name }}の氏名<input name="name" value="{{ item.name }}" required maxlength="100">
+</label>
+<label>{{ item.name }}の部署<input name="department" value="{{ item.department }}" required maxlength="80">
+</label>
+<button>社員を更新する</button>
+</form>
+</details>
+<details>
+<summary>{{ '退職' if item.status == 'active' else '削除' }}の確認</summary>
+<p>未終了の打刻がある場合は退職できません。削除後も履歴は保持します。</p>
+<form method="post" action="/employees/{{ item.local_id }}/{{ 'retire' if item.status == 'active' else 'archive' }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="return_query" value="{{ return_query }}">
+<input type="hidden" name="version" value="{{ item.version }}">
+<button>{{ item.name }}を{{ '退職' if item.status == 'active' else '削除' }}する</button>
+</form>
+</details>
+{% endif %}
+</article>

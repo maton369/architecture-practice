@@ -19,6 +19,8 @@ from contextlib import contextmanager
 from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
+from service_lifecycle import execute as execute_services
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -213,6 +215,16 @@ def execute(action, slug):
             raise RuntimeError(
                 "Run make down before backup/restore; data is preserved."
             )
+        if slug == "04-service-based" and action in {
+            "inspect",
+            "smoke",
+            "backup",
+            "restore",
+            "checkpoint",
+            "rollback",
+        }:
+            execute_services(action, compose, app)
+            return
         if action in ["checkpoint", "rollback"] and slug not in {
             "01-monolith",
             "02-layered",

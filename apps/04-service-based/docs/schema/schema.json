@@ -1,0 +1,341 @@
+[
+  {
+    "table": "attendance",
+    "columns": [
+      {
+        "column_name": "tenant_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "local_id",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "employee_id",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "started_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "ended_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "voided",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "column_name": "version",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "1"
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "CHECK (NOT voided OR ended_at IS NOT NULL)"
+      },
+      {
+        "definition": "CHECK (ended_at IS NULL OR ended_at > started_at AND ended_at <= (started_at + '24:00:00'::interval))"
+      },
+      {
+        "definition": "NOT NULL employee_id"
+      },
+      {
+        "definition": "CHECK (local_id > 0)"
+      },
+      {
+        "definition": "NOT NULL local_id"
+      },
+      {
+        "definition": "PRIMARY KEY (tenant_id, local_id)"
+      },
+      {
+        "definition": "NOT NULL started_at"
+      },
+      {
+        "definition": "FOREIGN KEY (tenant_id, employee_id) REFERENCES employees(tenant_id, local_id)"
+      },
+      {
+        "definition": "NOT NULL tenant_id"
+      },
+      {
+        "definition": "CHECK (version > 0)"
+      },
+      {
+        "definition": "NOT NULL version"
+      },
+      {
+        "definition": "NOT NULL voided"
+      }
+    ]
+  },
+  {
+    "table": "employees",
+    "columns": [
+      {
+        "column_name": "tenant_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "local_id",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "number",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "name",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "department",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": "'active'::text"
+      },
+      {
+        "column_name": "archived",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "column_name": "version",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "1"
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "NOT NULL archived"
+      },
+      {
+        "definition": "CHECK (NOT archived OR status = 'retired'::text)"
+      },
+      {
+        "definition": "CHECK (length(department) >= 1 AND length(department) <= 80)"
+      },
+      {
+        "definition": "NOT NULL department"
+      },
+      {
+        "definition": "CHECK (local_id > 0)"
+      },
+      {
+        "definition": "NOT NULL local_id"
+      },
+      {
+        "definition": "CHECK (length(name) >= 1 AND length(name) <= 100)"
+      },
+      {
+        "definition": "NOT NULL name"
+      },
+      {
+        "definition": "CHECK (length(number) >= 1 AND length(number) <= 20)"
+      },
+      {
+        "definition": "NOT NULL number"
+      },
+      {
+        "definition": "PRIMARY KEY (tenant_id, local_id)"
+      },
+      {
+        "definition": "CHECK (status = ANY (ARRAY['active'::text, 'retired'::text]))"
+      },
+      {
+        "definition": "NOT NULL status"
+      },
+      {
+        "definition": "CHECK (tenant_id = ANY (ARRAY['A'::text, 'B'::text]))"
+      },
+      {
+        "definition": "NOT NULL tenant_id"
+      },
+      {
+        "definition": "UNIQUE (tenant_id, number)"
+      },
+      {
+        "definition": "CHECK (version > 0)"
+      },
+      {
+        "definition": "NOT NULL version"
+      }
+    ]
+  },
+  {
+    "table": "memberships",
+    "columns": [
+      {
+        "column_name": "username",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "tenant_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "role",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "PRIMARY KEY (username)"
+      },
+      {
+        "definition": "CHECK (role = ANY (ARRAY['editor'::text, 'viewer'::text]))"
+      },
+      {
+        "definition": "NOT NULL role"
+      },
+      {
+        "definition": "CHECK (tenant_id = ANY (ARRAY['A'::text, 'B'::text]))"
+      },
+      {
+        "definition": "NOT NULL tenant_id"
+      },
+      {
+        "definition": "FOREIGN KEY (username) REFERENCES users(username)"
+      },
+      {
+        "definition": "NOT NULL username"
+      }
+    ]
+  },
+  {
+    "table": "schema_migrations",
+    "columns": [
+      {
+        "column_name": "version",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "digest",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "NOT NULL digest"
+      },
+      {
+        "definition": "PRIMARY KEY (version)"
+      },
+      {
+        "definition": "NOT NULL version"
+      }
+    ]
+  },
+  {
+    "table": "sessions",
+    "columns": [
+      {
+        "column_name": "id_hash",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "csrf",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "username",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": null
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "NOT NULL csrf"
+      },
+      {
+        "definition": "NOT NULL expires_at"
+      },
+      {
+        "definition": "NOT NULL id_hash"
+      },
+      {
+        "definition": "PRIMARY KEY (id_hash)"
+      },
+      {
+        "definition": "FOREIGN KEY (username) REFERENCES users(username)"
+      }
+    ]
+  },
+  {
+    "table": "users",
+    "columns": [
+      {
+        "column_name": "username",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "password_hash",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      }
+    ],
+    "constraints": [
+      {
+        "definition": "PRIMARY KEY (username)"
+      },
+      {
+        "definition": "NOT NULL username"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+# 通常volumeを外す。停止/再開の故障実験後、review-dataだけを明示削除する。
+services:
+  db:
+    volumes: !override [review-data:/var/lib/postgresql]
+  bootstrap:
+    image: arch-04-service-based-dev:local
+    build:
+      target: dev
+      args:
+        DEV_UID: ${LOCAL_UID:-1000}
+        DEV_GID: ${LOCAL_GID:-1000}
+    working_dir: /workspace/apps/04-service-based
+    volumes:
+      - ./:/workspace/apps/04-service-based:ro
+    environment:
+      REVIEW_FIXTURE: "1"
+    command: [python, tests/review_bootstrap.py]
+volumes:
+  review-data:
+    name: arch-04-service-based-review-data
