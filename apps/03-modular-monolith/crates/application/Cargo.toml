@@ -1,0 +1,25 @@
+[package]
+name = "lab-application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+lab-core.workspace = true
+lab-db.workspace = true
+lab-identity.workspace = true
+lab-catalog.workspace = true
+lab-inventory.workspace = true
+lab-orders.workspace = true
+rusqlite.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[[bench]]
+name = "checkout"
+harness = false

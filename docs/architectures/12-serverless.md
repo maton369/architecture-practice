@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 image metadataとtransform jobのCRUD相当、format/dimensions/status検索・created/ID順page、idempotent transformを定義する。tenantごとの小さいprocess-local quotaで上限超過を429相当として拒否し、tenant・input hash・transform versionを含むcache keyで結果を保存する。source置換・削除・transform version変更時は該当cacheを無効化する。tenant-scoped object keyとcache keyを使い、handlerが合成identityを検証する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面1枚: 合成画像選択・変換結果。最大1MB・最大400万pixel、固定サムネイル、同一input hash＋変換versionで同一出力。任意URL読込・ユーザー写真・AI処理・複数形式は省く。

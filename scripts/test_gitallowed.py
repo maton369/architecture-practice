@@ -1,4 +1,4 @@
-"""01・02のDDLに限定した秘密検査の許可範囲を検証する.
+"""01〜03のDDLと03の不正入力fixtureだけの秘密検査の許可範囲を検証する.
 
 実migrationと生成ERを読み、既存教材の許可と新教材の追加を両立させる。
 別pathや同じ行への追記まで除外しないことも確認する。
@@ -11,16 +11,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def reviewed_ddl_rows():
-    """許可対象の主キー宣言を実ファイルのpath・行番号とともに返す."""
+def reviewed_scan_rows():
+    """確認済みDDLと不正UTF8の固定fixtureをpath・行番号付きで返す."""
     paths = [
         "apps/01-monolith/internal/store/migrations/0001_library.sql",
         "apps/02-layered/src/repository/migrations/0001_directory.sql",
         "apps/02-layered/docs/schema/erd.md",
+        "apps/03-modular-monolith/crates/db/migrations/0001_commerce.sql",
+        "apps/03-modular-monolith/docs/schema/ddl.sql",
+        "apps/03-modular-monolith/crates/web/src/tests.rs",
     ]
     for path in paths:
         for number, line in enumerate((ROOT / path).read_text().splitlines(), 1):
-            if "PRIMARY K" + "EY" in line:
+            if (
+                "PRIMARY K" + "EY" in line
+                or ("/03-" in path and "FOREIGN K" + "EY" in line)
+                or (path.endswith("tests.rs") and "username=%FF" in line)
+            ):
                 yield f"{path}:{number}:{line}"
 
 
@@ -47,16 +54,16 @@ class SecretAllowanceTests(unittest.TestCase):
     """既存DDLの誤検知防止と許可範囲の境界を守る."""
 
     def test_existing_and_new_product_ddl_remain_allowed(self):
-        """02の追加で01の既存主キー宣言の許可を失わない."""
-        rows = list(reviewed_ddl_rows())
-        self.assertEqual(len(rows), 12)
+        """03の追加で既存DDLの許可を失わず、固定の不正入力行だけを許可する."""
+        rows = list(reviewed_scan_rows())
+        self.assertEqual(len(rows), 27)
         for row in rows:
             with self.subTest(row=row):
                 self.assertEqual(allowance_status(row), 0)
 
     def test_other_paths_and_appended_values_are_not_allowed(self):
         """同じDDLでも別pathや値の追記は秘密検査から除外しない."""
-        for row in reviewed_ddl_rows():
+        for row in reviewed_scan_rows():
             with self.subTest(row=row):
                 self.assertEqual(
                     allowance_status("elsewhere.sql:" + row.split(":", 1)[1]), 1

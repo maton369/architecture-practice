@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 employeeとattendanceのCRUD相当、department/status/date検索、date/ID順pageを加える。clock-in/outは打刻状態を変えるdomain operation。tenantはHRとattendanceの両serviceでmembershipから確立し、共有PostgreSQLのすべてのqueryに適用する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 在籍社員、打刻一覧。社員退職、出勤・退勤。1社員の未終了打刻は1件、退職済みは新規出勤不可。給与・労務法規は扱わない。

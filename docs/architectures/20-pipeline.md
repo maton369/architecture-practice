@@ -24,6 +24,8 @@ CSV加工。読込→検証→正規化→集計→出力のデータ変化を�
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 dataset/import run/resultの作成・参照・取消・retry・archiveを定義し、source/status/date検索、created/job ID順pageを加える。tenant-scoped manifest・input/output fileとrun recordを`.data/`へ永続化し、同じrun keyの再処理を冪等にする。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面1枚＋CLI: fixture選択・結果/不正行。架空の商品売上CSV最大1MB。必須列・整数数量・整数単価を検証し日別集計。入力fileを上書きしない。不正行は別出力し理由を残す。

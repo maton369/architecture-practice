@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 bookingとparticipant stateの作成・参照・変更・取消、status/date/destination検索・created/ID順pageを定義する。tenantはcoordinatorが確立し、全participant command・resultにも固定して再検証する。各遷移と補償をaudit可能にする。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 旅行申込、進捗/補償状態。航空1区間＋宿泊1泊。部分確保のまま成功にしない。金銭・レンタカー・実予約APIはなし。各participantは実DBの在庫を更新する。

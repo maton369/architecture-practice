@@ -98,3 +98,30 @@ class QualityBaselineTests(unittest.TestCase):
         (app / "package-lock.json").unlink()
         with self.assertRaises(ValueError):
             check_baseline(self.root)
+
+    def test_rust_checks_require_private_docs_and_compiler_commands(self):
+        """Rustのmanifest存在だけでは合格せず、実検査呼出しの欠落を拒否する."""
+        app = self.root / "apps/03-modular-monolith"
+        files = {
+            "CLAUDE.md": "quality-tier: 1\nstack: Rust, Docker\n",
+            "AGENTS.md": "quality-tier: 1\nstack: Rust, Docker\n",
+            "Cargo.toml": "[workspace]\n",
+            "Cargo.lock": "lockfile\n",
+            ".gitignore": ".env\n.env.*\n",
+            ".dockerignore": ".env\n.env.*\n",
+            "Dockerfile": "FROM example",
+            "Makefile": "check:\n\tdocker compose run dev\n",
+            "rust-toolchain.toml": "[toolchain]\nchannel='1.100.1'\n",
+            "scripts/check.sh": "cargo check --workspace\ncargo clippy --workspace --all-targets -- -D warnings\ncargo run -p lab-codecheck\npython3 scripts/check_compiler_contracts.py\ngitleaks dir .\n",
+        }
+        for name, content in files.items():
+            path = app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        check_baseline(self.root)
+        script = app / "scripts/check.sh"
+        script.write_text(
+            files["scripts/check.sh"].replace("cargo run -p lab-codecheck\n", "")
+        )
+        with self.assertRaises(ValueError):
+            check_baseline(self.root)

@@ -1,0 +1,990 @@
+{
+  "date": "2026-12-17",
+  "scope": "Synthetic disposable DB; explicit user exception for this 03 password input; no personal credentials, stored browser state, header values, network bodies or DOM capture.",
+  "cases": [
+    {
+      "case": "03-ui-initial",
+      "evidence_id": "ev_a3f94cd9359dc2139d879cdc60a420e4050be93078dcbe95ab889e9aa82f8a21",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "observe-login",
+          "action": "wait_for_timeout",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗管理にログイン\" [level=1]\n    - paragraph: 学習用の合成アカウントで操作します。editorは更新、viewerは閲覧ができます。\n    - text: 利用者名\n    - textbox \"利用者名\"\n    - text: パスワード\n    - textbox \"パスワード\"\n    - button \"ログイン\"\n    - paragraph: a-editor / a-viewer / b-editor / b-viewer。初期化時に設定したパスワードを使います。",
+      "screenshot": {
+        "sha256": "1d9b1f70ed163c68b685c93b71488f81ab9bbfd5ae8478f6b5e0aba4ae2fec75",
+        "bytes": 40640
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-create-initial",
+      "evidence_id": "ev_d95b28e9a4dfc148055097094b0031a976dc8fe4ead03ebe2a0e68a66e614f23",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-username",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-synthetic-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "login",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "open-registration",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "enter-sku",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "enter-product-name",
+          "action": "fill",
+          "status": "failed",
+          "error": "locator.fill: Error: strict mode violation: getByRole('textbox', { name: '商品名', exact: true }) resolved to 2 elements:\n    1) <input name=\"q\" value=\"\" maxlength=\"100\"/> aka locator('input[name=\"q\"]')\n    2) <input value=\"\" name=\"name\" required=\"\" maxlength=\"100\"/> aka getByRole('group').filter({ hasText: '商品を登録する（上限100件） SKU' }).getByLabel('商品名')\n\nCall log:\n  - waiting for getByRole('textbox', { name: '商品名', exact: true })\n",
+          "url": "http://127.0.0.1:18003/commerce"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗Aの管理\" [level=1]\n    - paragraph: a-editor ・ 編集可能\n    - navigation \"業務画面\":\n      - link \"商品と在庫\":\n        - /url: /commerce?view=products\n      - link \"注文履歴\":\n        - /url: /commerce?view=orders\n      - button \"ログアウト\"\n    - heading \"商品と在庫\" [level=2]\n    - text: 商品名\n    - textbox \"商品名\"\n    - text: 分類\n    - textbox \"分類\"\n    - text: 在庫\n    - combobox \"在庫\":\n      - option \"すべて\" [selected]\n      - option \"在庫あり\"\n      - option \"在庫なし\"\n    - text: 販売状態\n    - combobox \"販売状態\":\n      - option \"販売中\" [selected]\n      - option \"販売停止\"\n      - option \"すべて\"\n    - text: 並び順\n    - combobox \"並び順\":\n      - option \"名前の昇順\" [selected]\n      - option \"名前の降順\"\n      - option \"分類の昇順\"\n      - option \"分類の降順\"\n      - option \"価格の昇順\"\n      - option \"価格の降順\"\n    - button \"検索する\"\n    - link \"条件をリセット\":\n      - /url: /commerce?view=products\n    - navigation \"ページ送り\":\n      - text: 26件 ・ 1ページ目\n      - link \"次のページ\":\n        - /url: /commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=2&size=20\n    - group:\n      - text: 商品を登録する（上限100件） SKU（登録後は変更不可）\n      - textbox \"SKU（登録後は変更不可）\": UI-REVIEW-1\n      - text: 商品名\n      - textbox \"商品名\"\n      - text: 分類\n      - textbox \"分類\"\n      - text: 単価（円）\n      - spinbutton \"単価（円）\"\n      - text: 初期在庫\n      - spinbutton \"初期在庫\"\n      - button \"商品と在庫を登録する\"\n    - article:\n      - heading \"店舗Aの商品01\" [level=3]\n      - paragraph: SKU-1 ・ 文具 ・ 101円 ・ 在庫 10個\n      - paragraph: 商品ID 1 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品01の注文数量\n      - spinbutton \"店舗Aの商品01の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品01を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品02\" [level=3]\n      - paragraph: SKU-2 ・ 文具 ・ 102円 ・ 在庫 10個\n      - paragraph: 商品ID 2 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品02の注文数量\n      - spinbutton \"店舗Aの商品02の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品02を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品03\" [level=3]\n      - paragraph: SKU-3 ・ 文具 ・ 103円 ・ 在庫 10個\n      - paragraph: 商品ID 3 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品03の注文数量\n      - spinbutton \"店舗Aの商品03の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品03を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品04\" [level=3]\n      - paragraph: SKU-4 ・ 文具 ・ 104円 ・ 在庫 10個\n      - paragraph: 商品ID 4 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品04の注文数量\n      - spinbutton \"店舗Aの商品04の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品04を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品05\" [level=3]\n      - paragraph: SKU-5 ・ 文具 ・ 105円 ・ 在庫 10個\n      - paragraph: 商品ID 5 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品05の注文数量\n      - spinbutton \"店舗Aの商品05の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品05を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品06\" [level=3]\n      - paragraph: SKU-6 ・ 文具 ・ 106円 ・ 在庫 10個\n      - paragraph: 商品ID 6 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品06の注文数量\n      - spinbutton \"店舗Aの商品06の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品06を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品07\" [level=3]\n      - paragraph: SKU-7 ・ 文具 ・ 107円 ・ 在庫 10個\n      - paragraph: 商品ID 7 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品07の注文数量\n      - spinbutton \"店舗Aの商品07の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品07を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品08\" [level=3]\n      - paragraph: SKU-8 ・ 文具 ・ 108円 ・ 在庫 10個\n      - paragraph: 商品ID 8 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品08の注文数量\n      - spinbutton \"店舗Aの商品08の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品08を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品09\" [level=3]\n      - paragraph: SKU-9 ・ 文具 ・ 109円 ・ 在庫 10個\n      - paragraph: 商品ID 9 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品09の注文数量\n      - spinbutton \"店舗Aの商品09の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品09を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品10\" [level=3]\n      - paragraph: SKU-10 ・ 文具 ・ 110円 ・ 在庫 10個\n      - paragraph: 商品ID 10 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品10の注文数量\n      - spinbutton \"店舗Aの商品10の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品10を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品11\" [level=3]\n      - paragraph: SKU-11 ・ 文具 ・ 111円 ・ 在庫 10個\n      - paragraph: 商品ID 11 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品11の注文数量\n      - spinbutton \"店舗Aの商品11の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品11を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品12\" [level=3]\n      - paragraph: SKU-12 ・ 文具 ・ 112円 ・ 在庫 10個\n      - paragraph: 商品ID 12 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品12の注文数量\n      - spinbutton \"店舗Aの商品12の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品12を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品13\" [level=3]\n      - paragraph: SKU-13 ・ 文具 ・ 113円 ・ 在庫 10個\n      - paragraph: 商品ID 13 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品13の注文数量\n      - spinbutton \"店舗Aの商品13の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品13を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品14\" [level=3]\n      - paragraph: SKU-14 ・ 文具 ・ 114円 ・ 在庫 10個\n      - paragraph: 商品ID 14 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品14の注文数量\n      - spinbutton \"店舗Aの商品14の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品14を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品15\" [level=3]\n      - paragraph: SKU-15 ・ 文具 ・ 115円 ・ 在庫 10個\n      - paragraph: 商品ID 15 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品15の注文数量\n      - spinbutton \"店舗Aの商品15の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品15を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品16\" [level=3]\n      - paragraph: SKU-16 ・ 文具 ・ 116円 ・ 在庫 10個\n      - paragraph: 商品ID 16 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品16の注文数量\n      - spinbutton \"店舗Aの商品16の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品16を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品17\" [level=3]\n      - paragraph: SKU-17 ・ 文具 ・ 117円 ・ 在庫 10個\n      - paragraph: 商品ID 17 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品17の注文数量\n      - spinbutton \"店舗Aの商品17の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品17を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品18\" [level=3]\n      - paragraph: SKU-18 ・ 文具 ・ 118円 ・ 在庫 10個\n      - paragraph: 商品ID 18 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品18の注文数量\n      - spinbutton \"店舗Aの商品18の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品18を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品19\" [level=3]\n      - paragraph: SKU-19 ・ 文具 ・ 119円 ・ 在庫 10個\n      - paragraph: 商品ID 19 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品19の注文数量\n      - spinbutton \"店舗Aの商品19の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品19を編集・在庫補正する\n    - article:\n      - heading \"店舗Aの商品20\" [level=3]\n      - paragraph: SKU-20 ・ 文具 ・ 120円 ・ 在庫 10個\n      - paragraph: 商品ID 20 / 商品version 1 / 在庫version 1 ・ 販売中\n      - text: 店舗Aの商品20の注文数量\n      - spinbutton \"店舗Aの商品20の注文数量\": \"1\"\n      - button \"この商品を注文する\"\n      - group: 店舗Aの商品20を編集・在庫補正する\n    - navigation \"ページ送り\":\n      - text: 26件 ・ 1ページ目\n      - link \"次のページ\":\n        - /url: /commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=2&size=20",
+      "screenshot": {
+        "sha256": "d71a65f5194f8341f1d434f363011d75c4f35f217451939a3228de8a0203cafc",
+        "bytes": 62622
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "incomplete",
+        "equality_eligible": false,
+        "missing_sections": [
+          "action"
+        ],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-order",
+      "evidence_id": "ev_ed1bf33c48af585c0ec708b7e9d23289a8ed49a1ecff410506c959d9399c9d41",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-username",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-synthetic-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "login",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "open-registration",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "sku",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "name",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "category",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "price",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "initial-stock",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "save-product",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-created"
+        },
+        {
+          "step_id": "search-new",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-created"
+        },
+        {
+          "step_id": "search",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&size=20"
+        },
+        {
+          "step_id": "open-edit",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&size=20"
+        },
+        {
+          "step_id": "rename",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&size=20"
+        },
+        {
+          "step_id": "new-price",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&size=20"
+        },
+        {
+          "step_id": "update",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-updated"
+        },
+        {
+          "step_id": "open-stock",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-updated"
+        },
+        {
+          "step_id": "stock",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-updated"
+        },
+        {
+          "step_id": "adjust-stock",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=stock-adjusted"
+        },
+        {
+          "step_id": "quantity",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=stock-adjusted"
+        },
+        {
+          "step_id": "place-order",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗Aの管理\" [level=1]\n    - paragraph: a-editor ・ 編集可能\n    - navigation \"業務画面\":\n      - link \"商品と在庫\":\n        - /url: /commerce?view=products\n      - link \"注文履歴\":\n        - /url: /commerce?view=orders\n      - button \"ログアウト\"\n    - 'heading \"注文 #3\" [level=2]'\n    - term: 注文時の商品名\n    - definition: 操作確認の商品・改\n    - term: 金額\n    - definition: 700円 × 2個 = 1400円\n    - term: 状態\n    - definition: 注文中\n    - term: version\n    - definition: \"1\"\n    - term: 作成日時（UTC epoch秒）\n    - definition: \"1797483256\"\n    - group: 取消しの確認\n    - link \"注文履歴へ戻る\":\n      - /url: /commerce?view=orders",
+      "screenshot": {
+        "sha256": "f95ff96bab5e30588059c7305235836174f4aa5f2d235f1427c57adfee87ae70",
+        "bytes": 50670
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/products"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-created"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&size=20"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/products/27"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=product-updated"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/products/27/stock"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=products&q=%E6%93%8D%E4%BD%9C%E7%A2%BA%E8%AA%8D%E3%81%AE%E5%95%86%E5%93%81&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=1&size=20&notice=stock-adjusted"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/orders"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-cancel",
+      "evidence_id": "ev_75976e4046ea69e50dd6a1fee5bbd33d38fd4b9d4f0a1674d0aaba4e3166bc0e",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-username",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-synthetic-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "login",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "orders",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=orders"
+        },
+        {
+          "step_id": "open-order",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "step_id": "confirm-cancel",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "step_id": "cancel",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗Aの管理\" [level=1]\n    - paragraph: a-editor ・ 編集可能\n    - navigation \"業務画面\":\n      - link \"商品と在庫\":\n        - /url: /commerce?view=products\n      - link \"注文履歴\":\n        - /url: /commerce?view=orders\n      - button \"ログアウト\"\n    - 'heading \"注文 #3\" [level=2]'\n    - term: 注文時の商品名\n    - definition: 操作確認の商品・改\n    - term: 金額\n    - definition: 700円 × 2個 = 1400円\n    - term: 状態\n    - definition: 取消済み\n    - term: version\n    - definition: \"2\"\n    - term: 作成日時（UTC epoch秒）\n    - definition: \"1797483256\"\n    - group: 履歴非表示の確認\n    - link \"注文履歴へ戻る\":\n      - /url: /commerce?view=orders",
+      "screenshot": {
+        "sha256": "d825327345e325a018dbaf9619c400a62a5f050cbafab127154b12615a6ef4ab",
+        "bytes": 52794
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=orders"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/orders/3/cancel"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-hide",
+      "evidence_id": "ev_28f0d4176558ea30ed343988e3a2514d10c93ca6e04d602a6f914c741327ffc5",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-username",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-synthetic-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "login",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "orders",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=orders"
+        },
+        {
+          "step_id": "open-order",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "step_id": "confirm-hide",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "step_id": "hide",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce?view=orders&q=&category=&availability=all&archived=active&sort=created_desc&state=&hidden=&page=1&size=20&notice=order-hidden"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗Aの管理\" [level=1]\n    - paragraph: a-editor ・ 編集可能\n    - navigation \"業務画面\":\n      - link \"商品と在庫\":\n        - /url: /commerce?view=products\n      - link \"注文履歴\":\n        - /url: /commerce?view=orders\n      - button \"ログアウト\"\n    - status: 取消済み注文を通常の一覧から非表示にしました。\n    - heading \"注文履歴\" [level=2]\n    - text: 注文時の商品名\n    - textbox \"注文時の商品名\"\n    - text: 注文状態\n    - combobox \"注文状態\":\n      - option \"すべて\" [selected]\n      - option \"注文中\"\n      - option \"取消済み\"\n    - text: 履歴の範囲\n    - combobox \"履歴の範囲\":\n      - option \"通常の履歴\" [selected]\n      - option \"非表示履歴も含める\"\n    - text: 並び順\n    - combobox \"並び順\":\n      - option \"作成日時の降順\" [selected]\n      - option \"作成日時の昇順\"\n      - option \"金額の降順\"\n      - option \"金額の昇順\"\n    - button \"検索する\"\n    - link \"条件をリセット\":\n      - /url: /commerce?view=orders\n    - navigation \"ページ送り\": 2件 ・ 1ページ目\n    - article:\n      - 'heading \"注文 #2 — 店舗Aの過去商品\" [level=3]':\n        - 'link \"注文 #2 — 店舗Aの過去商品\"':\n          - /url: /orders/2\n      - paragraph: 100円 × 1個 = 100円\n      - paragraph: 注文中 / UTC epoch 1800000002\n    - article:\n      - 'heading \"注文 #1 — 店舗Aの過去商品\" [level=3]':\n        - 'link \"注文 #1 — 店舗Aの過去商品\"':\n          - /url: /orders/1\n      - paragraph: 100円 × 1個 = 100円\n      - paragraph: 注文中 / UTC epoch 1800000001\n    - navigation \"ページ送り\": 2件 ・ 1ページ目",
+      "screenshot": {
+        "sha256": "e7b43bfa645582824021f868bf226821287ec32aae91abdb60bb14520c0ce386",
+        "bytes": 78614
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=orders"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/orders/3"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/orders/3/hide"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce?view=orders&q=&category=&availability=all&archived=active&sort=created_desc&state=&hidden=&page=1&size=20&notice=order-hidden"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-mobile-viewer",
+      "evidence_id": "ev_fc34331a8ded40187d5fa260d255e7f37aff8f9623a96694eb73875e3d8f4d6d",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-username",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "enter-synthetic-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "login",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "logout-a",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "b-viewer-user",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "b-viewer-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "keyboard-login",
+          "action": "press",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "step_id": "keyboard-next-field",
+          "action": "press",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/commerce"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗Bの管理\" [level=1]\n    - paragraph: b-viewer ・ 閲覧のみ\n    - navigation \"業務画面\":\n      - link \"商品と在庫\":\n        - /url: /commerce?view=products\n      - link \"注文履歴\":\n        - /url: /commerce?view=orders\n      - button \"ログアウト\"\n    - heading \"商品と在庫\" [level=2]\n    - text: 検索する商品名\n    - textbox \"検索する商品名\"\n    - text: 検索する分類\n    - textbox \"検索する分類\"\n    - text: 在庫\n    - combobox \"在庫\":\n      - option \"すべて\" [selected]\n      - option \"在庫あり\"\n      - option \"在庫なし\"\n    - text: 販売状態\n    - combobox \"販売状態\":\n      - option \"販売中\" [selected]\n      - option \"販売停止\"\n      - option \"すべて\"\n    - text: 並び順\n    - combobox \"並び順\":\n      - option \"名前の昇順\" [selected]\n      - option \"名前の降順\"\n      - option \"分類の昇順\"\n      - option \"分類の降順\"\n      - option \"価格の昇順\"\n      - option \"価格の降順\"\n    - button \"検索する\"\n    - link \"条件をリセット\":\n      - /url: /commerce?view=products\n    - navigation \"ページ送り\":\n      - text: 27件 ・ 1ページ目\n      - link \"次のページ\":\n        - /url: /commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=2&size=20\n    - article:\n      - heading \"B専用商品\" [level=3]\n      - paragraph: SKU-999 ・ 文具 ・ 1099円 ・ 在庫 10個\n      - paragraph: 商品ID 999 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品01\" [level=3]\n      - paragraph: SKU-1 ・ 文具 ・ 101円 ・ 在庫 10個\n      - paragraph: 商品ID 1 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品02\" [level=3]\n      - paragraph: SKU-2 ・ 文具 ・ 102円 ・ 在庫 10個\n      - paragraph: 商品ID 2 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品03\" [level=3]\n      - paragraph: SKU-3 ・ 文具 ・ 103円 ・ 在庫 10個\n      - paragraph: 商品ID 3 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品04\" [level=3]\n      - paragraph: SKU-4 ・ 文具 ・ 104円 ・ 在庫 10個\n      - paragraph: 商品ID 4 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品05\" [level=3]\n      - paragraph: SKU-5 ・ 文具 ・ 105円 ・ 在庫 10個\n      - paragraph: 商品ID 5 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品06\" [level=3]\n      - paragraph: SKU-6 ・ 文具 ・ 106円 ・ 在庫 10個\n      - paragraph: 商品ID 6 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品07\" [level=3]\n      - paragraph: SKU-7 ・ 文具 ・ 107円 ・ 在庫 10個\n      - paragraph: 商品ID 7 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品08\" [level=3]\n      - paragraph: SKU-8 ・ 文具 ・ 108円 ・ 在庫 10個\n      - paragraph: 商品ID 8 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品09\" [level=3]\n      - paragraph: SKU-9 ・ 文具 ・ 109円 ・ 在庫 10個\n      - paragraph: 商品ID 9 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品10\" [level=3]\n      - paragraph: SKU-10 ・ 文具 ・ 110円 ・ 在庫 10個\n      - paragraph: 商品ID 10 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品11\" [level=3]\n      - paragraph: SKU-11 ・ 文具 ・ 111円 ・ 在庫 10個\n      - paragraph: 商品ID 11 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品12\" [level=3]\n      - paragraph: SKU-12 ・ 文具 ・ 112円 ・ 在庫 10個\n      - paragraph: 商品ID 12 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品13\" [level=3]\n      - paragraph: SKU-13 ・ 文具 ・ 113円 ・ 在庫 10個\n      - paragraph: 商品ID 13 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品14\" [level=3]\n      - paragraph: SKU-14 ・ 文具 ・ 114円 ・ 在庫 10個\n      - paragraph: 商品ID 14 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品15\" [level=3]\n      - paragraph: SKU-15 ・ 文具 ・ 115円 ・ 在庫 10個\n      - paragraph: 商品ID 15 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品16\" [level=3]\n      - paragraph: SKU-16 ・ 文具 ・ 116円 ・ 在庫 10個\n      - paragraph: 商品ID 16 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品17\" [level=3]\n      - paragraph: SKU-17 ・ 文具 ・ 117円 ・ 在庫 10個\n      - paragraph: 商品ID 17 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品18\" [level=3]\n      - paragraph: SKU-18 ・ 文具 ・ 118円 ・ 在庫 10個\n      - paragraph: 商品ID 18 / 商品version 1 / 在庫version 1 ・ 販売中\n    - article:\n      - heading \"店舗Bの商品19\" [level=3]\n      - paragraph: SKU-19 ・ 文具 ・ 119円 ・ 在庫 10個\n      - paragraph: 商品ID 19 / 商品version 1 / 在庫version 1 ・ 販売中\n    - navigation \"ページ送り\":\n      - text: 27件 ・ 1ページ目\n      - link \"次のページ\":\n        - /url: /commerce?view=products&q=&category=&availability=all&archived=active&sort=name_asc&state=&hidden=&page=2&size=20",
+      "screenshot": {
+        "sha256": "0c812a624463096907f09b51fb737f4db72574716dd2eec1bff38bdddde06050",
+        "bytes": 44538
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/logout"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 303,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/commerce"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    },
+    {
+      "case": "03-ui-negative",
+      "evidence_id": "ev_dd845ab5fb37c53d25b91a8fc0fc93f0a5e11d62b5bff851121043933882e06d",
+      "browser": {
+        "mode": "launch",
+        "process_ownership": "provider-owned",
+        "cleanup": "terminated-owned-process",
+        "product": "Chromium",
+        "version": "159.0.8154.107"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "device_scale_factor": 1
+      },
+      "origin": "http://127.0.0.1:18003",
+      "network_content": {
+        "request_body": false,
+        "response_body": false,
+        "header_values": false
+      },
+      "steps": [
+        {
+          "step_id": "scenario_start",
+          "action": "goto_start",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "unknown-user",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "unknown-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "reject-unknown",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "known-user",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "wrong-password",
+          "action": "fill",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "step_id": "reject-wrong",
+          "action": "click",
+          "status": "completed",
+          "error": null,
+          "url": "http://127.0.0.1:18003/login"
+        }
+      ],
+      "accessibility": "- document:\n  - main:\n    - heading \"店舗管理にログイン\" [level=1]\n    - paragraph: 学習用の合成アカウントで操作します。editorは更新、viewerは閲覧ができます。\n    - alert: 利用者名またはパスワードを確認してください。上限時は少し待ってください。\n    - text: 利用者名\n    - textbox \"利用者名\": a-editor\n    - text: パスワード\n    - textbox \"パスワード\"\n    - button \"ログイン\"\n    - paragraph: a-editor / a-viewer / b-editor / b-viewer。初期化時に設定したパスワードを使います。",
+      "screenshot": {
+        "sha256": "c5b7bc8af050ff335d93f369ef5d51c1f6ca8b9434c60103361e33c457ee9e74",
+        "bytes": 53971
+      },
+      "page_errors": 0,
+      "request_failures": 0,
+      "response_statuses": [
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        },
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:18003/login"
+        },
+        {
+          "status": 200,
+          "url": "http://127.0.0.1:18003/style.css"
+        }
+      ],
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      }
+    }
+  ]
+}

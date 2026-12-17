@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 expense draftのCRUD、status/submitter/date/amount検索・date/ID順pageとsubmit/approve/reject/cancelを定義する。use caseがtenant、actor、roleを検査し、approval stateとauditを永続化する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 申請一覧・申請/承認詳細。整数円で申請、本人以外のapproverが承認。金額は1〜100000円、承認済み再承認は同じ結果、自分の申請は承認不可。支払・領収書OCRなし。

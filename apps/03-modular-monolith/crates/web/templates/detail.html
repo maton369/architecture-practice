@@ -1,0 +1,7 @@
+{% if let Some(order) = detail %}
+<h2>注文 #{{ order.id }}</h2><dl><dt>注文時の商品名</dt><dd>{{ order.name }}</dd><dt>金額</dt><dd>{{ order.price }}円 × {{ order.request.quantity }}個 = {{ order.total }}円</dd><dt>状態</dt><dd>{% if order.state == "ordered" %}注文中{% else %}取消済み{% endif %}{% if order.hidden %} ・ 履歴非表示{% endif %}</dd><dt>version</dt><dd>{{ order.version }}</dd><dt>作成日時（UTC epoch秒）</dt><dd>{{ order.created_at }}</dd></dl>
+{% if editor %}
+{% if order.state == "ordered" %}<details><summary>取消しの確認</summary><p>注文を取り消し、在庫を一度だけ返却します。</p><form method="post" action="/orders/{{ order.id }}/cancel">{% include "common-fields.html" %}<input type="hidden" name="version" value="{{ order.version }}"><button class="danger">注文取消しを確定する</button></form></details>
+{% else if !order.hidden %}<details><summary>履歴非表示の確認</summary><p>通常の一覧から隠します。注文と再送の記録は残ります。</p><form method="post" action="/orders/{{ order.id }}/hide">{% include "common-fields.html" %}<input type="hidden" name="version" value="{{ order.version }}"><button class="danger">履歴を非表示にする</button></form></details>{% endif %}
+{% endif %}<a href="/commerce?view=orders">注文履歴へ戻る</a>
+{% endif %}

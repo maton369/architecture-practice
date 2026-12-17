@@ -1,0 +1,62 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+
+[workspace.dependencies]
+lab-core = { path = "crates/core" }
+lab-db = { path = "crates/db" }
+lab-identity = { path = "crates/identity" }
+lab-catalog = { path = "crates/catalog" }
+lab-inventory = { path = "crates/inventory" }
+lab-orders = { path = "crates/orders" }
+lab-application = { path = "crates/application" }
+
+rusqlite = { version = "=0.44.0", features = ["bundled", "backup"] }
+thiserror = "2"
+syn = { version = "2", features = ["full", "visit"] }
+
+argon2 = { version = "=0.6.0", features = ["password-hash"] }
+getrandom = "0.4"
+subtle = "2"
+tempfile = "3"
+
+axum = "=0.8.9"
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+askama = "=0.16.1"
+serde = { version = "1", features = ["derive"] }
+serde_urlencoded = "0.7"
+tower-http = { version = "=0.7.1", features = ["timeout"] }
+rpassword = "7"
+tower = { version = "0.5", features = ["util"] }
+
+[workspace.lints.cargo]
+unused_dependencies = "deny"
+unused_workspace_dependencies = "deny"
+missing_lints_inheritance = "deny"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+await_holding_lock = "deny"
+todo = "deny"
+dbg_macro = "deny"
+unwrap_used = "warn"
+expect_used = "warn"
+too_many_lines = "warn"
+fn_params_excessive_bools = "warn"
+
+[profile.dev]
+debug = 1
+
+[profile.test]
+debug = 1

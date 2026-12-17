@@ -1,4 +1,4 @@
-"""個人のSkill導入に依存しない実装済み01/02のTier 1設定補助検査を実行する."""
+"""個人のSkill導入に依存しない実装済み01/02/03のTier 1設定補助検査を実行する."""
 
 import re
 from pathlib import Path
@@ -45,6 +45,35 @@ def check_environment_exclusions(app):
             raise ValueError(f"{name} must exclude .env and .env.*")
 
 
+def check_rust_baseline(root):
+    """03の型・警告・private説明・実compiler検査を呼ぶ設定が欠落していないか確認する."""
+    app = root / "apps/03-modular-monolith"
+    if not (app / "Cargo.toml").is_file():
+        return
+    check_metadata(app)
+    check_environment_exclusions(app)
+    for name in ["Cargo.lock", "rust-toolchain.toml", "Dockerfile", "Makefile"]:
+        required_text(app / name)
+    checks = [
+        line.strip()
+        for line in required_text(app / "scripts/check.sh").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    for command in [
+        "cargo check --workspace",
+        "cargo clippy --workspace --all-targets",
+        "cargo run -p lab-codecheck",
+        "python3 scripts/check_compiler_contracts.py",
+        "gitleaks dir",
+    ]:
+        if not any(line.startswith(command) for line in checks):
+            raise ValueError(f"03 checks must invoke {command}")
+    if not any(
+        line.startswith("cargo clippy ") and "-D warnings" in line for line in checks
+    ):
+        raise ValueError("03 Clippy must reject warnings")
+
+
 def check_baseline(root):
     """実装済みappのmetadata・依存固定file・秘密対策設定を検査する.
 
@@ -72,6 +101,7 @@ def check_baseline(root):
             r"^gitleaks\s+dir\b", required_text(second / "scripts/check.sh"), re.M
         ):
             raise ValueError("02 checks must include the local gitleaks scan")
+    check_rust_baseline(root)
     for workflow in (root / ".github/workflows").glob("*.y*ml"):
         if re.search(r"^\s*pull_request_target\s*:", workflow.read_text(), re.M):
             raise ValueError(

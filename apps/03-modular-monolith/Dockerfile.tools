@@ -1,0 +1,21 @@
+# ホストへRust/Pythonの依存を入れず、固定toolchainと検査toolを使う。
+FROM rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS dev
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/quality \
+    && /opt/quality/bin/pip install --no-cache-dir ruff==0.15.14 \
+    && rustup component add rustfmt clippy llvm-tools-preview
+ENV PATH="/opt/quality/bin:${PATH}" CARGO_BUILD_JOBS=1
+WORKDIR /workspace/apps/03-modular-monolith
+COPY apps/03-modular-monolith/tools.lock.json ./
+COPY apps/03-modular-monolith/scripts/install_tools.py scripts/install_tools.py
+RUN python3 scripts/install_tools.py
+COPY apps/03-modular-monolith/ ./
+# lock更新は明示したDockerコマンドに限定し、通常buildは既存lockを検証する。
+RUN cargo fetch --locked \
+    && mkdir -p target .build/reports /tmp/quality-home \
+    && chown -R ${DEV_UID}:${DEV_GID} /workspace /usr/local/cargo /usr/local/rustup /tmp/quality-home
+ENV HOME=/tmp/quality-home
+USER ${DEV_UID}:${DEV_GID}

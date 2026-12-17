@@ -1,0 +1,26 @@
+name: arch-03-modular-monolith-tools
+services:
+  dev:
+    build:
+      context: ../..
+      dockerfile: apps/03-modular-monolith/Dockerfile.tools
+      args:
+        DEV_UID: ${LOCAL_UID:-1000}
+        DEV_GID: ${LOCAL_GID:-1000}
+    image: arch-03-modular-monolith-dev:local
+    # app sourceと検査report以外に、host home・DB・資格情報・socketを渡さない。
+    volumes:
+      - ../../:/workspace:ro
+      - ./:/workspace/apps/03-modular-monolith
+      - rust-target:/workspace/apps/03-modular-monolith/target
+    environment:
+      RUFF_CACHE_DIR: /tmp/ruff-cache
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 128
+    init: true
+volumes:
+  rust-target:

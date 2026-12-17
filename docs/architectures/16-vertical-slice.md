@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 ticket CRUDとstatus/assignee/subject/date検索・updated/ID順pageに、assign/resolve/reopenを加える。各sliceが入口から保存queryまでtenantを確認し、routerによる振分けだけを認可とみなさない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 一覧、詳細。問い合わせ作成、担当割当、解決。担当者なしで解決不可、解決済み再解決は同じ結果。メール受信・通知・添付なし。

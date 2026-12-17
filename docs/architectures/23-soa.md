@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 purchase orderとwarehouse reservationのCRUD相当、status/supplier/date/SKU検索・created/ID順pageを定義する。canonical requestとlocal webhookのtenant/recipientを検証し、retriesは同じoperation keyで重複予約を防ぐ。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 購買発注、連携結果。購買→倉庫への在庫引当と照会。企業発注番号一意、未知コードは明示エラー、二重送信で引当を増やさない。取引先API・請求・支払なし。

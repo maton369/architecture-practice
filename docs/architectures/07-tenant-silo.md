@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 contract metadataのcreate/read/update/archive/restoreとrevision参照、title/status/date検索、updated/ID順pageを追加する。tenantはserver-side identityから専用app/DB/fileへroutingし、他tenantへのfallbackを禁止する。revision本文は上書きしない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 契約書一覧、本文・版。架空テキストの登録・改訂・閲覧。既存版は上書きしない。自社editorだけ更新。電子署名・PDF・法的効力は対象外。

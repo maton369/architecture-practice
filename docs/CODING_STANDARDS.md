@@ -123,3 +123,17 @@ TypeScriptの形式は[TSDoc公式](https://tsdoc.org/)と[構文検査plugin](h
 | 準備・後始末 | Cleanup / 必要時TestMain | fixture scope / before・after hooks / try-finally |
 | 通過箇所 | statement profile + 関数別/HTML | 使用toolのstatement/branch/function等の定義を区別 |
 | 処理費用 | B.Loop + allocs/op | warm-up、setup分離、反復・統計に対応するbenchmark runner |
+
+## Rust
+
+03で初採用する。Rust 1.100.1 / edition 2024、workspaceのlintsとrust-toolchain.tomlを正とし、導入・実行・検査はDocker内に限る。Rustfmt、cargo check、Clippy --workspace --all-targets --locked（警告0）を必須とする。unsafeは禁止。todo/dbg/unwrap/expect、awaitを跨ぐlock guard、長い関数/過剰な引数を設定で検査し、allowや設定緩和で回避しない。
+
+コメントはRustdoc（crate/module概要は`//!`、named function・method・type・trait・module・constant・static・test/helperは`///`）を使う。日本語で責務と契約・副作用・判断理由をmain.goと同じ自然な段落で書き、識別子の接頭辞やGo固有の文法説明は模倣しない。公開API/公開fieldのmissing_docsはコンパイラーで強制する。private宣言はsyn ASTの開発検査で補い、doc属性の存在だけで説明の正しさを保証したとは扱わない。生成物・外部依存は対象外。
+
+テストはnamed table casesと共通fixtureで正常/拒否・境界を比べ、失敗したcaseが分かるようにする。Example相当は実行doctest、公開禁止/寿命違反はcompile_fail doctestとする。nextestとcargo test --docを別に実行する。Goのt.Helper/TestMain/race detectorに相当する検査を行ったとは書かない。cargo-llvm-covでcoverageを保存し、安定版で動く代表benchmarkを実行する。fixtureの初期化・後片付けは所有権/Dropと明示的Resultで扱い、汚染やpanicの握潰しを避ける。
+
+SQLは固定文と値バインド、sortは固定allowlist。rusqlite/KDFは上限付きspawn_blockingに閉じ、開始済みblocking処理がHTTP timeoutで中断するとは仮定しない。busy_timeout・入力長・KDF cost・同時実行数を制限する。外部入力はSerdeのdeny_unknown_fields等で明示的に検証し、秘密をDebug/logへ含めない。private moduleや所有権はtenant/role認可の代替にしない。
+
+設定/検査の実装先: apps/03-modular-monolith/Cargo.toml、clippy.toml、rustfmt.toml、rust-toolchain.toml、crates/codecheck。現時点の実行結果・未達は03の演習/品質記録へ残す。
+
+Rust 1.100ではCargoの依存警告はrustc/Clippyの`-D warnings`とは別なので、workspace.lints.cargoのunused_dependencies/unused_workspace_dependenciesをdenyにする。[公式Cargo lints](https://doc.rust-lang.org/cargo/reference/lints.html)で確認した。dev-dependencyの未使用まで完全に検出するとは扱わない。compiler fixtureのartifact pathは内部build layoutを推測せず、CargoのJSON出力を使う。

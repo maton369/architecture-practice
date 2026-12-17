@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 announcementとsupply requestのCRUD相当、status/title/created-date検索・created/ID順page、publish/withdraw/submit/cancelを定義する。各frontendはUI上のtenant選択を認可とみなさず、backend APIがtrusted identityでtenant/roleを検査する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面3領域: shell、お知らせ、備品申請。tenant A/Bと同じlocal resource IDを持つ合成データを用意し、backend APIがtrusted local identity・membershipでテナントを分離する。備品申請の数量は1〜5個。備品成果物停止でもお知らせは表示する。Pool/Bridge等のtenant配置方式の比較は対象外だが、全resourceのtenant境界は適用する。

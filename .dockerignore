@@ -22,6 +22,9 @@
 **/.codex
 **/.cache
 **/.runtime
+**/screenshots
+**/screenshot
+**/scrennshot
 **/.terraform
 **/*.tfstate
 **/*.tfstate.*
@@ -33,3 +36,4 @@
 **/*.db-*
 **/crash.log
 **/crash.*.log
+**/target

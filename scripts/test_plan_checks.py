@@ -45,6 +45,21 @@ class SafetyContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_curriculum_coverage(plan_texts={plan.name: text})
 
+    def test_rejects_missing_login_contract_from_future_projects(self):
+        """03・CLI併用・末尾の教材でも必須loginの参照漏れを拒否する."""
+        for filename in (
+            "03-modular-monolith.md",
+            "20-pipeline.md",
+            "25-hybrid.md",
+        ):
+            with self.subTest(project=filename):
+                plan = ROOT / "docs/architectures" / filename
+                text = plan.read_text().replace(
+                    "../COMMON.md#03以降のローカルログイン", "../COMMON.md", 1
+                )
+                with self.assertRaisesRegex(ValueError, "missing local login contract"):
+                    check_curriculum_coverage(plan_texts={plan.name: text})
+
     def test_rejects_single_tenant_microfrontend_plan(self):
         """Microfrontend planが全教材共通の二tenant要件を弱めたら拒否する."""
         plan = ROOT / "docs/architectures/22-micro-frontends.md"

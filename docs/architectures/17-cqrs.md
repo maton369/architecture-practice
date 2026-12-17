@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 room/bookingのcreate/read/update/cancel相当とhotel/date/status/guest query、date/ID順pageを定義する。command側とprojectionの双方へtenant IDを伝え、availabilityの遅延・再構築を可視化する。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 空室一覧、予約詳細。1ホテル・3部屋・1泊単位、予約と取消。正本では同じroom/dateの有効予約は最大1件。表示が古ければ予約時に409。決済・変動料金なし。

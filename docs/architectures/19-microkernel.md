@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 article CRUDとtitle/tag/status検索・updated/ID順pageにpublish/unpublishを加える。plugin configはtenantごとにenable/order/version管理し、認可はcoreがplugin呼出し前に行う。pluginがtenant filterや認可を迂回できない。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 記事編集・preview、plugin一覧。信頼済みの目次／注意書きplugin2個。適用順を固定、plugin_id/version一意、記事の保存失敗をplugin成功で隠さない。未信頼コードのuploadは禁止。

@@ -24,6 +24,8 @@
 
 ## 4. 最小画面・機能・業務ルール
 
+ローカルログイン・ログアウト・session失効は[03以降の共通ログイン契約](../COMMON.md#03以降のローカルログイン)を必須とする。下記の画面数は業務画面だけを数え、ログイン画面を別に1枚加える。
+
 shipment・vehicle assignmentのCRUD相当、status/region/date検索、created/ID順pageを定義する。tenant ownershipは各service APIとinbox/outboxで検査し、REST入口と1つの内部REST/gRPC操作、2つのlocal stateless replicaを使った小さなload-balancing比較を行う。[共通契約](../COMMON.md)・[対応表](../CAPABILITIES.md)を参照。
 
 画面2枚: 配送受付・状態、配車一覧。配送申請、車両割当。1配送は1車両、車両は同時1配送。状態requested/assigned。地図・経路探索・料金・実配送は省く。

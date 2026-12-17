@@ -180,7 +180,7 @@ def check_image_security(text):
 
 
 def check_curriculum_coverage(capabilities_text=None, plan_texts=None):
-    """全architecture planが共通capabilityとtenant演習を網羅するか検査する."""
+    """共通capability・tenant演習と03以降のlogin参照の欠落を検査する."""
     capabilities_path = DOCS / "CAPABILITIES.md"
     if capabilities_text is None:
         capabilities_text = capabilities_path.read_text()
@@ -216,6 +216,11 @@ def check_curriculum_coverage(capabilities_text=None, plan_texts=None):
             "../common.md" in feature_text and "../capabilities.md" in feature_text,
             f"{name}: minimum requirements must refer to shared contracts",
         )
+        if int(name[:2]) >= 3:
+            require(
+                "../common.md#03以降のローカルログイン" in feature_text,
+                f"{name}: missing local login contract",
+            )
         require(
             "tenant" in feature_text or "テナント" in feature_text,
             f"{name}: primary resource is not explicitly tenant-aware",

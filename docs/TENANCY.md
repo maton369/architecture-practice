@@ -4,13 +4,13 @@
 
 02〜25に適用するtenant-awareの最低契約と、05 Pool・06 Bridge・07 Silo・11 Cellの方式別の深掘り演習を定義する。適用教材でtenant A/Bと同一local IDの合成データを使い、IDが全体で一意だから偶然安全になる設計を避ける。05/06/07ではviewer/editor、11では各cellに2社ずつ計4社を用意する。
 
-## 全25教材の最低契約
+## 適用教材の最低契約
 
-- 入口に適したローカル合成identityからmembershipを確認し、信頼済み `TenantContext{TenantID, UserID, Role}` を作る。実際のIdPや外部認証は導入しない。
+- 03〜25では[共通ログイン契約](COMMON.md#03以降のローカルログイン)で利用者名/passwordを検証した後に、02では既存の合成identity切替から、それぞれmembershipを確認し、信頼済み `TenantContext{TenantID, UserID, Role}` を作る。実際のIdPや外部認証は導入しない。
 - 共有データのすべてのread/write、一覧件数、search、filter、sort、paginationへtenant境界を適用する。tenant_idはtenant条件の代わりにならず、clientが任意値で切り替えられない。
 - 別tenantのresource IDは存在を示さず拒否し、返却値とDB・file・queue・projection等の副作用がないことを確認する。
 - background job、event、file、cacheを持つ教材はtenant contextを伝搬し、処理・読み出し側で再確認する。持たない教材は追加せず、N/Aと理由を記す。
-- 全25の計画と実装時テストにG01〜G06を適用する。T01〜T14は下記4方式の追加検査であり、未導入の経路はN/Aにする。
+- 01の明示例外を除く計画と実装時テストにG01〜G06を適用する。T01〜T14は下記4方式の追加検査であり、未導入の経路はN/Aにする。
 
 | ID | 操作 | 期待結果 |
 | --- | --- | --- |
