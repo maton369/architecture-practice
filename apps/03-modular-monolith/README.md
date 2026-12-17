@@ -2,7 +2,7 @@
 
 Rust＋Axum＋rusqlite＋SQLiteの学習用アプリです。商品・在庫・注文を別crateへ分け、公開APIを同じTransactionへ束縛します。ローカルpasswordログイン、店舗A/Bとeditor/viewer、商品CRUD、注文・取消し・履歴非表示、検索・filter・sort/pageを扱います。実装とローカル技術検証を実施しました。本人の理解・操作は未確認で、Tier 1総合完了とは判定していません。実施範囲は[品質記録](docs/quality.md)を参照してください。
 
-読む順番: [構成図](docs/architecture.md) → [Code Tour](docs/code-tour.md) → [要件](.kiro/specs/commerce/requirements.md)・[設計](.kiro/specs/commerce/design.md) → [ADR](docs/adr/)。GoからRustへの変更はユーザー選択による[ADR 0005](docs/adr/0005-rust-backend.md)を参照してください。
+読む順番: [文具卸の事業設定](docs/discovery/README.md) → [構成図](docs/architecture.md) → [Code Tour](docs/code-tour.md) → [要件](.kiro/specs/commerce/requirements.md)・[設計](.kiro/specs/commerce/design.md) → [ADR](docs/adr/)。事業設定は学習用の仮説で、月額課金や顧客調査の実施を意味しません。GoからRustへの変更はユーザー選択による[ADR 0005](docs/adr/0005-rust-backend.md)を参照してください。
 
 ## Dockerで始める
 

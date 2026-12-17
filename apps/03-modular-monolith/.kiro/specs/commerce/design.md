@@ -4,6 +4,8 @@
 
 ## Overview
 
+業務設定は[小規模文具卸の事業仮説](../../../docs/discovery/README.md)。2026-12-17にagentが既存要件との対応をレビューし、追加機能0・既存設計維持と判断した。SDDの段階判断はユーザーから委任済みで、次の段階へ進むための確認待ちを挟まない。課金・広告の仮説は実装契約に加えない。
+
 1つのRust/Axum HTTP appにcatalog・inventory・ordersと、それらを調整するcommerceを置く。identityはローカルログインの補助モジュールとし、別認証serviceやOIDC基盤にしない。ログイン1枚＋業務2種類。HTML formとtemplateを使い、画面をReact SPAへ分離しない。
 
 依存方向とテーブル所有権を先に決め、公開module API・実SQLiteのtransaction・違反fixtureで境界を確かめる。方針の理由は[ADR 0001](../../../docs/adr/0001-go-http.md)、[0002](../../../docs/adr/0002-module-transactions.md)、[0003](../../../docs/adr/0003-local-login.md)、[0004](../../../docs/adr/0004-docker-runtime.md)へ集約する。

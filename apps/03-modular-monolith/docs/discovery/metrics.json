@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "currency": "JPY",
+  "paying_unit": "store",
+  "market": {
+    "period": "year",
+    "geography": "国内を想定した仮想範囲、基準年2026。実統計ではない",
+    "horizon": "仮の発売後12か月",
+    "tam": {
+      "customers": 5000,
+      "annual_price": "59760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。対象5000店舗×月4980円×12。全数値は仮定。税抜。"
+    },
+    "sam": {
+      "customers": 500,
+      "annual_price": "59760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。単一拠点・100品以下・単品受注に適合すると仮定する500店舗。"
+    },
+    "som": {
+      "customers": 20,
+      "annual_price": "59760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。接触200店舗×商談50%×有料転換20%=20店舗。年24店舗の導入能力内。期限末契約数の年換算額。"
+    }
+  },
+  "economics": {
+    "status": "forecast",
+    "cohort": "仮の発売後12か月・同一地域・地域広告から個別デモ経路の新規有料店舗",
+    "monthly_arpa": "4980",
+    "gross_margin": "0.8",
+    "paid_lifetime_months": "12",
+    "ad_spend": "120000",
+    "other_acquisition_cost": "280000",
+    "new_paying_customers": 20,
+    "conversions": 20,
+    "conversion_event": "paying-customer",
+    "evidence": [
+      "E02"
+    ],
+    "basis": "E02。月額4980円、提供原価996円/月、継続12か月、広告120000円、営業/導入前対応112時間×2500円=280000円、有料20店舗は全て仮定。税抜・割引返金なし。実支出0円。"
+  }
+}

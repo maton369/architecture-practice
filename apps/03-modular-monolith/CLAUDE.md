@@ -10,3 +10,5 @@ application/webへ任意SQLを渡さず、uowが同じTransactionのmodule公開
 rusqlite/KDFは上限付きspawn_blockingへ閉じ、Tx/lockをawait越しに保持しない。unsafeを禁止し、Clippy警告をCIで失敗させる。
 実password login必須。原始暗号は実装せずArgon2idとserver-side session、認証後もtenant/roleを強制する。
 合成データ・同時1教材・AWS未承認。browserは一時contextと専用DBで操作。スクショフォルダはすべてGit除外。04以降の実装へ進まない。
+
+SDDの段階判断はユーザーから委任済み。[共通運用](../../docs/SDD_WORKFLOW.md)に従ってagentがレビューし、段階ごとの確認待ちを挟まない。本人の承認/理解と区別する。

@@ -36,3 +36,11 @@ AWS資源の作成/配備と課金サービスは使っていない。AWS図と�
 LLVMのLCOV line coverageはworkspace全体1839/2233行（82.36%）、codecheck/testファイルを除いた本番用Rustファイル1635/1929行（84.76%）。`cargo llvm-cov nextest --workspace --locked --offline --lcov --output-path .build/reports/coverage.lcov`の結果で、doctest/MCP/CLI runtimeの操作はこの比率に含めない。未通過のCLI設定/起動分岐等も分母へ含め、100%やbranch coverage達成とは呼ばない。`.build/reports/coverage.lcov`はGit除外、CIではreport artifactとして保存する。Rustdocの`cargo doc --workspace --no-deps --locked --offline`も成功した。
 
 初回commit準備時点ではhosted CIは未実施。本変更PRのChecksと本文へheadに対応する実行結果を残し、ローカル成功で代用しない。独立した第三者レビューと人間の理解は未確認。
+
+## 事業設定とSDD委任の補足（2026-12-17）
+
+実装の[PR #18](https://github.com/maton369/architecture-practice/pull/18)は[CI全4ジョブ成功](https://github.com/maton369/architecture-practice/actions/runs/50026923295)後にマージ済み。初回commit準備時点の未実施という上の記録と区別する。
+
+追加指示により[文具卸の事業仮説](discovery/README.md)をlearning-sampleとして補足し、[SDDの委任運用](../../../docs/SDD_WORKFLOW.md)を記録した。実行コード・DB schema・依存・インフラに変更はない。13図の形式/根拠と市場/採算をDocker内で再計算し、事業用modeでは拒否されることも確認。文書参照/specとmake checkが成功し、Rust 42・doctest 5・補助Python 2・共通Python 51試験、型/lint/整形/ER/secret scanを確認した。今回のcoverage/benchmark・browser操作・runtime再構築は新たに実施していない。
+
+この文書変更のhosted CIは変更PRのChecksで別に確認する。agentのSDD判断は本人の理解や顧客の実証を代行しない。
