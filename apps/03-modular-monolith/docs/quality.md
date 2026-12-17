@@ -44,3 +44,9 @@ LLVMのLCOV line coverageはworkspace全体1839/2233行（82.36%）、codecheck/
 追加指示により[文具卸の事業仮説](discovery/README.md)をlearning-sampleとして補足し、[SDDの委任運用](../../../docs/SDD_WORKFLOW.md)を記録した。実行コード・DB schema・依存・インフラに変更はない。13図の形式/根拠と市場/採算をDocker内で再計算し、事業用modeでは拒否されることも確認。文書参照/specとmake checkが成功し、Rust 42・doctest 5・補助Python 2・共通Python 51試験、型/lint/整形/ER/secret scanを確認した。今回のcoverage/benchmark・browser操作・runtime再構築は新たに実施していない。
 
 この文書変更のhosted CIは変更PRのChecksで別に確認する。agentのSDD判断は本人の理解や顧客の実証を代行しない。
+
+## 簡易事業計画の追加確認（2026-12-17）
+
+[Issue #21](https://github.com/maton369/architecture-practice/issues/21)で公式公開資料3件と[事業判断](discovery/business-brief.md)を補足した。既存の市場/採算の入力は不変。Docker内のsample図/採算、DecimalによるCAC閾値、文書参照/specとmake checkが成功した。Rust 42・doctest 5・補助Python 2・共通Python 51試験、型/lint/整形/ER/secret scanを再確認。実行コード・schema・依存・インフラは変更していない。
+
+商用化/広告の保留と学習上の続行を分けた。今回の顧客面談/申込/購入は0件。coverage/benchmark・browser操作・runtime構築はローカルで再実施していない。hosted CIは変更PRのheadに対するChecksで追跡する。
