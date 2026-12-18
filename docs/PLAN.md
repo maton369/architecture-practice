@@ -4,13 +4,15 @@
 
 ## 目的と対象
 
+2026-12-18の追加指示で05を開始し、まず[事業仮説と13図・採算](../apps/05-tenant-pool/docs/discovery/README.md)と[新stackの候補ADR](../apps/05-tenant-pool/docs/adr/0001-distinct-stack.md)を整理した。C#/.NET 10 LTS・ASP.NET Core Razor Pages・Npgsql・CockroachDB single-nodeを検証対象とする。05アプリとSDK/DBの実起動は未実施で、実顧客の事業検証やTier 1達成を意味しない。
+
 学習者が小さなアプリを操作し、ソース、依存方向、通信、データの所有者、実行単位を説明し、自力で変更・障害調査できるようにする。本番提供、集客、性能ランキングは対象外。ドメインは指定の25種類を維持し、複雑な実業務を架空の少数ルールへ絞る。
 
 読む順番は本書 → [比較表](COMPARISON.md) → [Tier 1完了基準](QUALITY_TIER1.md) → [共通教材契約](COMMON.md) → [テナント分離](TENANCY.md) → [機能対応表](CAPABILITIES.md) → 対象の個別計画。調査根拠は [SOURCES.md](SOURCES.md)、費用は [AWS.md](AWS.md)、判断と代替案は [ADR](adr/0001-learning-scope.md)。
 
 ## product-kickoff の適用
 
-2026-12-15、ユーザーの02開発開始指示に基づき、[02のkickoff](../apps/02-layered/docs/kickoff.md)と[要件案](../apps/02-layered/.kiro/specs/employee-directory/requirements.md)を作成した。[SNSの直近投稿取得の調査](research/02-social-research.md)も実施。02は後続のTypeScript/Node.js/Hono/SQLite選択と設計/実装順序の承認により実装へ進み、開発から実行までDockerを使用する。2026-12-16に02のPR #16をマージ後、追加指示により[03のkickoff](../apps/03-modular-monolith/docs/kickoff.md)と要件案へ進んだ。その後のユーザー指示で04のPython版を実装する。05以降の実装・事業検証・AWS配備へは範囲を広げない。
+2026-12-15、ユーザーの02開発開始指示に基づき、[02のkickoff](../apps/02-layered/docs/kickoff.md)と[要件案](../apps/02-layered/.kiro/specs/employee-directory/requirements.md)を作成した。[SNSの直近投稿取得の調査](research/02-social-research.md)も実施。02は後続のTypeScript/Node.js/Hono/SQLite選択と設計/実装順序の承認により実装へ進み、開発から実行までDockerを使用する。2026-12-16に02のPR #16をマージ後、追加指示により[03のkickoff](../apps/03-modular-monolith/docs/kickoff.md)と要件案へ進んだ。その後のユーザー指示で04のPython版を実装し、05は事業仮説から開始した。06以降の実装・実顧客の事業検証・AWS配備へは範囲を広げない。
 
 指定された product-kickoff を用い、前提整理、最小範囲、技術選択の代替案、完了条件、設計判断を文書化した。学習用には一律の steering・L1 ゲートを課さないという同スキルの規定を適用する。business-validation は対象外（目的が開発過程の学習であり、事業の需要検証を行わないため）。quality-tierスキルを適用し、全25プロダクトの実装目標をTier 1とする。テナント分離など明示された学習要件はその上で維持する。
 

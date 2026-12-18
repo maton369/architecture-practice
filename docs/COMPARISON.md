@@ -12,7 +12,7 @@
 | [02-layered](architectures/02-layered.md) | A前提 | 社員名簿 | 水平3層、下向き依存、TypeScriptの境界schema | Node/Hono app 1 / SQLite | 0.5GB | 単一Tx | 1 |
 | [03-modular-monolith](architectures/03-modular-monolith.md) | S | EC | Rust crateの公開API、private store、同じTxへの束縛 | Rust/Axum app 1 / SQLite | 0.75GB | 跨る単一Tx | 1 |
 | [04-service-based](architectures/04-service-based.md) | S | 人事勤怠 | 粗粒度processと共有schema | edge+HR+勤怠 / PG | 1.5GB | 共有DB行lock | 4 |
-| [05-tenant-pool](architectures/05-tenant-pool.md) | S必須 | プロジェクト | tenant context＋行/RLS | app / PG | 1.5GB | 複合FK・RLS | 2 |
+| [05-tenant-pool](architectures/05-tenant-pool.md) | S必須 | プロジェクト | tenant context＋行/RLS | 候補: C#/ASP.NET Core app / CockroachDB single-node | 約2.5GiB仮予算 | 複合FK・実RLS | 2 |
 | [06-tenant-bridge](architectures/06-tenant-bridge.md) | S必須 | 顧客 | schema/role/pool選択 | app / PG | 1.5GB | 各社制約・権限 | 2 |
 | [07-tenant-silo](architectures/07-tenant-silo.md) | S必須 | 契約書 | 専用app・DB・file | edge+専用app 2 / SQLite各1 | 1.5GB | 各社版管理 | 3 |
 | [08-web-queue-worker](architectures/08-web-queue-worker.md) | A前提 | 帳票 | job引渡し、lease、ack | web+worker / SQLite・NATS | 1.5GB | 冪等job・有限再試行 | 3 |
@@ -34,7 +34,7 @@
 | [24-space-based](architectures/24-space-based.md) | B | チケット | 実grid partition・backup・entry処理 | Java gateway+Ignite 2 / DBなし | 3〜4GB | atomic entry・loss時拒否 | 3 |
 | [25-hybrid](architectures/25-hybrid.md) | B総合 | 動画 | Web module＋pipeline worker | web+worker / SQLite・NATS・FFmpeg | 2GB | ready公開・job冪等 | 3 |
 
-軽量教材はHTTP/SQL/型の境界を中心にする。PGは04/05/06だけ、brokerは08/09/10/25だけ。24以外にgrid/cacheを足さない。12のRIEは関数の入口を試す道具で、AWS全体のエミュレーターではない。LocalStack/Kubernetesは導入しない。
+軽量教材はHTTP/SQL/型の境界を中心にする。PostgreSQLは04/06、05は新stack指定によりCockroachDBを候補とする。05のARM64/RLS/pool/メモリはまだ実測していない。brokerは08/09/10/25だけ。24以外にgrid/cacheを足さない。12のRIEは関数の入口を試す道具で、AWS全体のエミュレーターではない。LocalStack/Kubernetesは導入しない。
 
 ## 違いと重複の確認問題
 

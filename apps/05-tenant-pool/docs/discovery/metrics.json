@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "currency": "JPY",
+  "paying_unit": "company",
+  "market": {
+    "period": "year",
+    "geography": "国内5〜10人のWeb制作会社という仮想範囲、基準年2026。社数は実統計ではない",
+    "horizon": "仮の発売後12か月の期末契約数を年換算",
+    "tam": {
+      "customers": 5000,
+      "annual_price": "35760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。対象5000社×月2980円×12、社数と価格は仮定。税抜JPY。"
+    },
+    "sam": {
+      "customers": 500,
+      "annual_price": "35760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。日本語/社内利用/外部連携不要に適合すると仮定した500社。"
+    },
+    "som": {
+      "customers": 12,
+      "annual_price": "35760",
+      "evidence": [
+        "E02"
+      ],
+      "basis": "E02。接触120社×デモ50%×有料20%=12社、年24社という仮の導入能力内。期末ARR相当、初年度売上ではない。"
+    }
+  },
+  "economics": {
+    "status": "forecast",
+    "cohort": "仮の発売後12か月・国内広告→個別デモ経路で獲得した新規有料契約会社",
+    "monthly_arpa": "2980",
+    "gross_margin": "0.8",
+    "paid_lifetime_months": "12",
+    "ad_spend": "72000",
+    "other_acquisition_cost": "168000",
+    "new_paying_customers": 12,
+    "conversions": 12,
+    "conversion_event": "paying-customer",
+    "evidence": [
+      "E02"
+    ],
+    "basis": "E02。月2980円/社、提供原価596円/月、継続12か月、広告72000円、営業67.2時間×2500円=168000円、有料12社は全て仮定。提供中サポートと獲得前費用を分ける。税抜・割引返金なし。実支出0円。"
+  }
+}
