@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "mode": "learning-sample",
+  "evidence": [
+    {
+      "id": "E01",
+      "kind": "project-plan",
+      "reference": "evidence.md",
+      "summary": "05のPool/project/task/CRUD/CSV/login/RLSと、新stackの指示。事業需要の証拠ではない。"
+    },
+    {
+      "id": "E02",
+      "kind": "assumption",
+      "reference": "evidence.md",
+      "summary": "社数・価格・原価・継続・広告費・営業時間・有料転換は学習用の仮定。実支出0円。"
+    },
+    {
+      "id": "E03",
+      "kind": "assumption",
+      "reference": "evidence.md",
+      "summary": "人物/作業/感情/実験基準の仮説。面談/観察/購入0件。"
+    },
+    {
+      "id": "E04",
+      "kind": "public",
+      "reference": "https://backlog.com/ja/pricing/",
+      "summary": "2026-12-18本文取得。公式プランと契約日による料金変更を確認。"
+    },
+    {
+      "id": "E05",
+      "kind": "public",
+      "reference": "https://asana.com/ja/pricing",
+      "summary": "2026-12-18本文取得。無料/有料と提供範囲を確認。需要は未検証。"
+    },
+    {
+      "id": "E06",
+      "kind": "public",
+      "reference": "https://www.reddit.com/r/agencynewbies/comments/1wpis9p/how_were_you_managing_clients_before_you_had_any/",
+      "summary": "2026-12-18本文取得。情報散在の自己申告と重大な問題はないとの反対例。時刻/代表性の限界は台帳を参照。"
+    },
+    {
+      "id": "E07",
+      "kind": "public",
+      "reference": "https://www.reddit.com/r/Asana/comments/1rwl2f3/recommendations_for_asana_implementation_partner/",
+      "summary": "2026-12-18本文取得。15人agencyの導入支援/連携の質問。国内対象への代表性なし。"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "F01",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05のセグメント分解を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "id": "F02",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05のバリューチェーン・関係者を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "id": "F03",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05のGTM比較と市場選定を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "id": "F04",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05のTAM/SAM/SOMを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E02"
+      ]
+    },
+    {
+      "id": "F05",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05の既存代替を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F06",
+      "path": "market.md",
+      "status": "hypothesis",
+      "summary": "05のリーンキャンバスを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "id": "F07",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "05のペルソナを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E03",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F08",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "05のエンパシーマップを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E03",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F09",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "05のAs-Isジャーニーを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E03",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F10",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "05のモチベーショングラフを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E03",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F11",
+      "path": "customer.md",
+      "status": "hypothesis",
+      "summary": "05の仮説・検証ボードを学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E03",
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "id": "F12",
+      "path": "experience.md",
+      "status": "hypothesis",
+      "summary": "05の体験・機能・画面の関係を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "id": "F13",
+      "path": "experience.md",
+      "status": "hypothesis",
+      "summary": "05のワイヤーフレーム・遷移を学習用に具体化した。",
+      "uncertainties": "対象社数/負担/支払意思/継続/導入工数は未検証。公開記事や投稿を顧客面談/実証へ格上げしない。",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ]
+    }
+  ]
+}
